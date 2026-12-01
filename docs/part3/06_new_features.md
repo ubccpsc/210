@@ -1,8 +1,8 @@
 # Adding New Features
 
-The previous chapter dealt with behaviour that was supposed to work but did not. This chapter deals with behaviour that does not exist yet. Requests for new behaviour keep arriving for as long as people use a system, and are a sign of success.
+The previous chapter dealt with behaviour that was supposed to work but didn't. This chapter looks at adding new behaviour that does not yet exist. Requests for new behaviour will keep arriving for as long as people use any system, and are a sign the system is useful.
 
-Adding a feature draws on everything in Part 3. Most of the work is reasoning: working out what is actually being asked, building a model of the system, deciding where and how the design can accommodate the change, making the change without damaging the system in some unexpected way, and knowing when you are finished. After the reasoning, the code change should be straightforward.
+Adding a feature draws on everything in Part 3. Most of the work is reasoning: working out what is actually being requested, building a model of the system as it exists, deciding where and how the current design can accommodate the addition, making the change without degrading the system in some unexpected way, and knowing when you are finished. After coming up with a plan, the code change itself is often relatively straightforward.
 
 #### Two Requests
 
@@ -12,13 +12,13 @@ Our tracker has been in production for a year, and two requests arrive in the sa
 
 > As a shopper, I want to be told when a parcel is delayed, so that I can act before it becomes a problem.
 
-As requirements, these look similar. A plan that estimated both  as taking a couple of days to implement would seem reasonable in a meeting. In practice, one of them will take a couple of hours, and the other will take much longer. Most of the difference comes from our current software design, not from notifications being harder to build than carriers.
+In terms of difficulty, these changes look similar. A plan that estimated both as taking a couple of days to implement would seem reasonable. In practice, for our current system, one of them will take a couple of hours, and the other will take much longer. Most of the difference comes from our current design, not from one of the feature requests being inherently more difficult than the other.
 
 ## Feature Requests
 
-A _request_ states a need. It is neither a specification nor a design, and treating it as either is the first way this work goes wrong.
+A _request_ states a need. It is neither a specification nor a design.
 
-People who make requests usually cannot judge what they will cost. The reason for that is structural. Software has no physical form that shows its structure. If someone asks to move a wall in a building, everyone in the room understands that this is a bigger request than moving a desk. The difficulty of code changes is not so clear. As text, every line looks equally easy to edit. Only someone who knows the code can tell that one request fits what the system was built to accommodate and another does not.
+People who make requests usually cannot judge what they will cost. The reason for that is structural. Software has no physical form that shows its structure. If someone asks to move a wall in a building, everyone in the room understands that this is a bigger request than moving a desk. The difficulty of code change has no similar physical analogy. As text, every line looks equally easy to edit. Only someone who knows the code can determine whether a request fits what the system was built to accommodate.
 
 <details class="tooltip deep-dive">
 <summary>Changeability and Invisibility</summary>
@@ -27,8 +27,7 @@ Software can be changed in ways a building cannot, and that is its main advantag
 
 </details>
 
-Most features requests do not neatly map to a code change. For instance,
-"tell me when a parcel is delayed" leaves several decisions open:
+Most features requests do not neatly map to a code change. For instance, "tell me when a parcel is delayed" leaves several decisions underspecified:
 
 - What counts as delayed? It could be later than the carrier's estimate, no movement for two days, or an explicit exception status.
 - How do we tell the shopper? We could do it via email, push notification, or a badge in the app.
@@ -49,7 +48,7 @@ It's easy to skip the last question, but a feature with no stated boundary can g
 
 For the delay request, suppose the conversation settles the open decisions this way: a parcel counts as delayed when its carrier reports an `exception` status, the shopper is told once each time a parcel becomes delayed, through the existing notification channel, and other ways of being late are not included for now. 
 
-These answers  give acceptance criteria we can turn into tests: the first lookup that finds a parcel delayed sends exactly one message, and later lookups of the same delayed parcel send none.
+These answers provide acceptance criteria we can turn into tests: the first lookup that finds a parcel delayed sends exactly one message, and later lookups of the same delayed parcel send none.
 
 "This should not be built here" is also a legitimate answer. A request that would add a payment provider to a parcel tracker, or that duplicates something another team already publishes, is better answered with a conversation than with code.
  
@@ -381,9 +380,11 @@ The last criterion distinguishes a feature that was added cleanly from one that 
 Constructing correct software with change in mind is the crux of this course. 
 We introduced invariants, cohesion, encapsulation, interfaces, polymorphism, low coupling, small published surfaces, and regression suites for their own reasons. But they all affect how easily a design and its underlying implementation can change. A class that protects its invariant can be modified without checking the whole program. A small contract is a promise you can honour while changing an implementation. A test suite makes any change checkable to ensure its behaviour remains consistent. Several of these ideas also help a program be correct, but together they determine how amenable the program is to change.
 
-We chose to close the textbook on debugging and adding new features because these activities draw on all of these prio idea. Fixing bugs and adding new features, it turns out, makes up most professional software development.
+We chose to close the textbook on debugging and adding new features because these activities draw on all of these prior ideas. Fixing bugs and adding new features, it turns out, makes up most professional software development.
 
-The [introduction](../why-this-course) to this textbook argued that the skill of software construction matters, whoever or whatever writes the code, because someone has to decide what to build, judge whether it is correct, and keep it changeable. If this course has done its job, you can now read code you did not write, state precisely what it should do, and change it with confidence. Later courses build on this for larger systems, more people, and over longer timeframes.
+LLM-based tools make code faster to write, but programming is not the hard part of software construction. You decide precisely what should be built, using the types, contracts, and acceptance criteria you have practised in this course. You direct how it is built: which invariants must hold, what the design's boundaries are, and how it supports future evolution. And you establish what correct means, and whether the result meets that definition.
+
+The [introduction](../why-this-course) to this textbook argued that the skill of software construction matters, whoever or whatever writes the code. If this course has done its job, you can now read code and reason about designs you did not create, state precisely what it should do, and change it with confidence. Later courses build on this for larger systems, more people, and over longer timeframes.
 
 <details class="tooltip exercise">
   <summary>Exercise: A Feature for the Library System</summary>
