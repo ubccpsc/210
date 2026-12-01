@@ -43,7 +43,7 @@ Many chapters of this textbook have used a _user story_, which states a role, a 
 
 - Who is this for, and what will they do differently once they have it?
 - What does success look like, stated as something observable?
-- What is explicitly not included?
+- What is explicitly not included (i.e., beyond the scope of this feature)?
 
 It's easy to skip the last question, but a feature with no stated boundary can grow far beyond the original need, because every related improvement looks small from inside the work.
 
@@ -61,7 +61,7 @@ An important role in a software development team is someone who interacts with u
  
 ## Reading Unfamiliar Code
 
-Assume you did not write the system. This is actually the normal case, as systems we work on are often predate our involvement in them. However, you don't need to understand the whole software system before working on a new feature: you need a good model of the parts you'll touch when making the change. On any realistic software system, waiting until you understand everything means never starting.
+Assume you did not write the system. This is actually the normal case, as systems we work on often predate our involvement in them. However, you don't need to understand the whole software system before working on a new feature: you need a good model of the parts you'll touch when making the change. On any realistic software system, if you wait until you understand everything to start, you'll probably never start.
 
 Here are a few approaches for learning unfamiliar code, listed roughly in order of how much they return for the time spent:
 
@@ -89,7 +89,7 @@ After four files, we have built a foundational understanding of the system:
 - A raw status is converted to a `ShipmentStatus` in one place for each carrier, inside its adapter.
 - A shipment first exists as a value this system understands when an adapter returns it, which is the earliest point where anything about it could be noticed.
 
-The first request will only need the first of these facts. The second request needs the third.
+The first feature request (adding a new carrier) will only need the first of these facts. The second feature request (adding a delay notification) needs the third.
 
 If during analysis, you notice disagreements between a test and a comment, trust the test, because a comment can be years out of date but a passing test describes what the code does today. If you notice the code disagreeing with its documentation, write the disagreement down. It is either a defect or a place where the documentation misled you, and both matter to the next reader.
 
@@ -160,7 +160,7 @@ This change was cheap because of work we did earlier: defining `CarrierClient` i
 
 ## No Extension Point
 
-The notification request has no such extension point, and this is the usual case. No design anticipates everything, and a design that tried would be buried in indirection.
+The notification request has no such extension point, and this is the usual case. A design that tries to anticipate every change would end up unclear and buried in indirection.
 
 ### Forcing the Change In
 
@@ -357,7 +357,7 @@ stop
 ```
 <!-- caption="Adding a feature. The design either anticipated the change or it must first be made to. The red step changes structure without adding behaviour; the green step adds behaviour without changing working code." -->
 
-Before changing anything, find out who else is affected. Other callers, other teams, and anything published all limit what you can do. For our tracker, that is every client of the published library, which is why the observer parameter was added with a default value. If the change affects a published API, apply the compatibility analysis from [Chapter 19](./03_api_design#breaking-changes) before writing any code.
+Before changing anything, find out who else is affected. Other callers, other teams, and anything published all limit what you can do. For our tracker, that is every client of the published library, which is why we added the observer parameter with a default value. If the change affects a published API, apply the compatibility analysis from [Chapter 19](./03_api_design#breaking-changes) before writing any code.
 
 Then break the work into steps that each leave the system working and tested, as Chapter 20 did for structural change. Do the uncertain parts early, while there is still time to change approach. If the delay rule turns out to need data the carriers do not provide, it is much better to discover that on the first afternoon than the last.
 
@@ -373,15 +373,17 @@ Working code is only part of a finished feature, and features are often shipped 
 
 The last criterion distinguishes a feature that was added cleanly from one that was forced in. Our tracker now has an observer extension point it did not have before, so the next request of this kind will be cheap. If we had forced the notification in as a parameter and a conditional, the system would have been slightly worse afterwards, and the next request slightly more expensive. Repeated over many features, this is how a codebase becomes one that nobody wants to work in.
 
-#### What This Was All For
+#### Conclusion
 
 [Part 1](../part1/index) was about making programs correct: modelling information as types, stating contracts, maintaining invariants, and validating behaviour with tests. [Part 2](../part2/index) was about abstraction: bundling state with the operations that protect it, decomposing systems into cohesive classes, hiding what varies, and depending on contracts rather than implementations. [Part 3](../part3/index) was about evolution: managing dependencies, working across boundaries you do not control, and changing systems that already exist.
 
-This material makes a single argument. Invariants, cohesion, encapsulation, interfaces, polymorphism, low coupling, small published surfaces, and regression suites were each introduced for their own reasons, but all affect how easily a design and its underlying implementation can change. A class that protects its invariant can be modified without checking the whole program. A small contract is a promise you can honour while changing an implementation. A test suite makes any change checkable to ensure its behaviour remains consistent. Several of these ideas also help a program be correct, but together they determine how amenable the program is to change.
 
-That is why debugging and adding new features close out this textbook. Fixing something that isn't working, and adding new features draws on all of these ideas at once, and work of these kinds makes up most professional software development.
+Constructing correct software with change in mind is the crux of this course. 
+We introduced invariants, cohesion, encapsulation, interfaces, polymorphism, low coupling, small published surfaces, and regression suites for their own reasons. But they all affect how easily a design and its underlying implementation can change. A class that protects its invariant can be modified without checking the whole program. A small contract is a promise you can honour while changing an implementation. A test suite makes any change checkable to ensure its behaviour remains consistent. Several of these ideas also help a program be correct, but together they determine how amenable the program is to change.
 
-The [introduction](../why-this-course) to this textbook argued that the skill of software construction still matters, whoever or whatever writes the code, because someone has to decide what to build, judge whether it is correct, and keep it changeable. If this course has done its job, you can now read code you did not write, state precisely what it should do, and change it with confidence. Later courses build on this for larger systems, more people, and over longer timeframes.
+We chose to close the textbook on debugging and adding new features because these activities draw on all of these prio idea. Fixing bugs and adding new features, it turns out, makes up most professional software development.
+
+The [introduction](../why-this-course) to this textbook argued that the skill of software construction matters, whoever or whatever writes the code, because someone has to decide what to build, judge whether it is correct, and keep it changeable. If this course has done its job, you can now read code you did not write, state precisely what it should do, and change it with confidence. Later courses build on this for larger systems, more people, and over longer timeframes.
 
 <details class="tooltip exercise">
   <summary>Exercise: A Feature for the Library System</summary>
