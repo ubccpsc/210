@@ -636,16 +636,16 @@ Design a class for the scenario below, following the same path this chapter used
 
 For this task, design a class, name it, and determine its invariants. Decide what fields it should hold, and design the methods that update that state. There are many possible designs for a problem like this, so try to come up with more than one and compare their strengths and weaknesses.
 
-<!-- Potential unverified solution:
+<details class="tooltip deep-dive"><summary>Solution</summary>
+
+One design keeps the safe range in the thermostat and stops each nudge at the edge of that range. Its invariant is `minTarget <= target <= maxTarget`: the constructor establishes it, and both nudges preserve it.
+
+<CollapsibleCode>
 
 ```typescript
-import { describe, test, expect, beforeEach } from "vitest";
-
 /**
- * A thermostat whose target temperature can be nudged up or down but
- * never leaves a safe range.
- *
- * Class invariant: minTarget <= target <= maxTarget.
+ * A thermostat whose target temperature can be nudged up or down
+ * but never leaves a safe range.
  */
 class Thermostat {
     /** The lowest safe target, in degrees Celsius. */
@@ -656,8 +656,7 @@ class Thermostat {
     target: number;
 
     /**
-     * Creates a thermostat with the given safe range, starting at the
-     * middle of that range.
+     * Creates a thermostat with the given safe range, starting at the middle of that range.
      *
      * @param {number} minTarget the lowest safe target.
      * @param {number} maxTarget the highest safe target.
@@ -672,9 +671,7 @@ class Thermostat {
         this.target = (minTarget + maxTarget) / 2;
     }
 
-    /**
-     * Raises the target by one degree, stopping at the highest safe target.
-     */
+    /** Raises the target by one degree, stopping at the highest safe target. */
     nudgeUp(): void {
         if (this.target + 1 > this.maxTarget) {
             this.target = this.maxTarget;
@@ -683,9 +680,7 @@ class Thermostat {
         }
     }
 
-    /**
-     * Lowers the target by one degree, stopping at the lowest safe target.
-     */
+    /** Lowers the target by one degree, stopping at the lowest safe target. */
     nudgeDown(): void {
         if (this.target - 1 < this.minTarget) {
             this.target = this.minTarget;
@@ -708,7 +703,7 @@ describe("Thermostat", () => {
     let thermostat: Thermostat;
 
     beforeEach(() => {
-        thermostat = new Thermostat(15, 25);
+        thermostat = new Thermostat(18, 22);
     });
 
     test("starts in the middle of the safe range", () => {
@@ -723,37 +718,32 @@ describe("Thermostat", () => {
     test("nudging up stops at the highest safe target", () => {
         thermostat.nudgeUp();
         thermostat.nudgeUp();
-        thermostat.nudgeUp();
-        thermostat.nudgeUp();
-        thermostat.nudgeUp();
-        thermostat.nudgeUp();                        // a sixth nudge would pass 25
-        expect(thermostat.currentTarget()).to.equal(25);
+        thermostat.nudgeUp();                    // a third nudge would pass 22
+        expect(thermostat.currentTarget()).to.equal(22);
     });
 
     test("nudging down stops at the lowest safe target", () => {
         thermostat.nudgeDown();
         thermostat.nudgeDown();
-        thermostat.nudgeDown();
-        thermostat.nudgeDown();
-        thermostat.nudgeDown();
-        thermostat.nudgeDown();                      // a sixth nudge would pass 15
-        expect(thermostat.currentTarget()).to.equal(15);
+        thermostat.nudgeDown();                  // a third nudge would pass 18
+        expect(thermostat.currentTarget()).to.equal(18);
     });
 
     test("an empty range is refused", () => {
-        expect(() => new Thermostat(25, 15)).to.throw("minTarget must not exceed maxTarget");
+        expect(() => new Thermostat(22, 18)).to.throw("minTarget must not exceed maxTarget");
     });
 });
 ```
 
-One design, with the trade-offs a second design would change:
+</CollapsibleCode>
 
-1. Clamping versus refusing. The nudges above stop at the limit, as a physical dial does. The alternative refuses a nudge that would leave the range (a `Result`, as in Chapter 4, or an error) and so tells the caller the limit was hit; it costs every caller a check.
-2. Limits per thermostat versus fixed. Constructor arguments let each house choose its safe range; fixed limits remove a constructor argument and the empty-range check.
-3. Step size. `nudgeUp(amount)` is more flexible but adds a second rule to protect (the amount must be positive); a fixed one-degree step has none.
+Other designs change one decision at a time:
 
-In every design the invariant is `minTarget <= target <= maxTarget`, established by the constructor and preserved by both nudges. Nothing yet stops a caller writing `thermostat.target = 100`; Chapter 12 closes that gap.
--->
+- _Refusing instead of stopping at the edge._ A nudge past a limit could return a `Result` or throw an error. The caller then learns that the limit was reached, but every caller has to handle that outcome.
+- _Fixed limits._ Building the safe range into the class removes both constructor arguments and the empty-range check, but every thermostat then has the same range.
+- _A variable step._ `nudgeUp(amount: number)` is more flexible, but adds a second rule to protect: the amount must be positive.
+
+</details>
 
 </details>
 
