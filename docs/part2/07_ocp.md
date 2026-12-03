@@ -260,9 +260,9 @@ A system organised around contracts and polymorphic implementations grows by add
 
 Design and implement a text transformation pipeline from scratch.
 
-A _text transformer_ is any object that can take a string and return a transformed version of it. Design a `TextTransformer` interface with a single `transform(text: string): string` method.
+A _text transformer_ is any object that can take a string and return a transformed version of it. Design a `TextTransformer` interface <span class="hint">with a single `transform(text: string): string` method</span>.
 
-A _pipeline_ applies a sequence of transformers in order: the output of one becomes the input of the next. Implement an `applyAll` function that takes a list of `TextTransformer` objects and a starting string, applies each in sequence, and returns the final result.
+A _pipeline_ applies a sequence of transformers in order: the output of one becomes the input of the next. Implement an `applyAll` function <span class="hint">that takes a list of `TextTransformer` objects and a starting string</span>, applies each in sequence, and returns the final result.
 
 Implement two initial transformers: a `TrimTransformer` that strips leading and trailing whitespace, and an `UpperCaseTransformer` that converts its input to uppercase.
 
@@ -270,8 +270,8 @@ Work through the following:
 
 1. _Extension._ Add a `PrefixTransformer` that takes a fixed string in its constructor and prepends it to its input. List every class or function outside `PrefixTransformer` itself that needed to change.
 2. _Order matters._ Write a test showing that applying trim then uppercase to `"  hello  "` produces `"HELLO"`. Then use the `PrefixTransformer` from step 1: applying `PrefixTransformer("note: ")` and then `UpperCaseTransformer` to `"hello"` produces `"NOTE: HELLO"`, while the reverse order produces `"note: HELLO"`. Write a test for each order. What does this say about what `applyAll` guarantees?
-3. _Validation._ Write a `CapturingTransformer` that records the input it receives and returns it unchanged. Use it to confirm that `applyAll` passes the correct accumulated text to each transformer in sequence.
-4. _The axis._ Your pipeline is open for new transformers. Suppose the requirement is to skip a transformation when its input is shorter than a given length. What would need to change, and why does `TextTransformer` not help with this?
+3. _Validation._ Write a `CapturingTransformer` that records the input it receives and returns it unchanged. Use it to confirm that <span class="hint">`applyAll` passes the correct accumulated text to each transformer in sequence</span>.
+4. _The axis._ Your pipeline is open for new transformers. Suppose the requirement is to skip a transformation when its input is shorter than a given length. What would need to change? Can `TextTransformer` help with this?
 
 <details class="tooltip deep-dive"><summary>Solution</summary>
 

@@ -693,10 +693,10 @@ Two scoring schemes extend `QuizScorer`:
 
 Work through the following:
 
-1. _Implementing the scorers._ Each scorer supplies only `correctPoints()` and `incorrectPoints()`. Implement both classes. How many methods does each require, and which parts of `QuizScorer` does each inherit unchanged?
+1. _Implementing the scorers._ <span class="hint">Each scorer supplies only `correctPoints()` and `incorrectPoints()`.</span> Implement both classes. How many methods does each require, and which parts of `QuizScorer` does each inherit unchanged?
 2. _Abstract vs concrete._ `submit` is concrete while the two point methods are abstract. What would break if `submit` were abstract instead, and why is having it concrete beneficial?
 3. _Adding a scorer._ Write a `WeightedScorer` that awards 3 points per correct answer and 0 for incorrect ones. How many methods must you write, and how many existing lines must you change?
-4. _Testing._ Write tests for `NegativeMarkingScorer` covering three sequences: all correct, all incorrect, and one correct followed by one incorrect. Assert both `score()` and `count()` after each. What is the minimum number of sequences that exercises every branch in `submit`?
+4. _Testing._ Write tests for `NegativeMarkingScorer` <span class="hint">covering three sequences: all correct, all incorrect, and one correct followed by one incorrect</span>. <span class="hint">Assert both `score()` and `count()` after each.</span> What is the minimum number of sequences that exercises every branch in `submit`?
 
 <details class="tooltip deep-dive"><summary>Solution</summary>
 

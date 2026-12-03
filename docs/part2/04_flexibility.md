@@ -533,11 +533,11 @@ class Artwork {
 Work through the following:
 
 1. _Name the value._ Write the abstract value of `Artwork` as a documentation comment. Which of the four fields are part of what an artwork _is_, and which are information the gallery happens to record about it? Justify the boundary you draw, since there is more than one defensible answer.
-2. _Equality._ Implement `equals` for `Artwork`, consistent with the abstract value you named. Then write tests that would have caught the mistake from this chapter: two artworks that your `equals` must call the same despite differing in some field.
+2. _Equality._ Implement `equals` for `Artwork`, consistent with the abstract value you named. Then write tests that would have caught the mistake from this chapter<span class="hint">: two artworks that your `equals` must call the same despite differing in some field</span>.
 3. _What it would cost to get wrong._ Suppose `Exhibition` stored its artworks in an array and someone wrote its `equals` by walking both arrays in order. Name a change to `Exhibition`'s representation that would break this `equals`. Explain how a caller could come to depend on the array without the array ever being returned to it.
 4. _Immutability._ The `conservator` field is reassigned over time. Explain what could go wrong if `Artwork` objects are stored in an `Exhibition` and later mutated, and decide whether `Artwork` should be immutable. If you keep it mutable, state a rule about which fields `equals` may consult that keeps the hazard away.
 5. _Generalising the container._ `Exhibition` holds artworks and refuses duplicates. Rewrite it as a generic `Showcase<T>` that could hold artworks, sculptures on loan, or catalogue entries. Write its documentation, including its abstract value and invariant.
-6. _What the flexibility cost._ Your `Showcase<T>` needs to refuse duplicates but can no longer call `equals` on its members. Fix it using the approach from this chapter, then state what a caller must now understand to use `Showcase<T>` correctly that it did not have to understand for `Exhibition`, and say whether you think the trade was worth making here.
+6. _What the flexibility cost._ Your `Showcase<T>` needs to refuse duplicates but can no longer call `equals` on its members. Fix it<span class="hint"> using the approach from this chapter</span>, then state what a caller must now understand to use `Showcase<T>` correctly that it did not have to understand for `Exhibition`, and say whether you think the trade was worth making here.
 
 <details class="tooltip deep-dive"><summary>Solution</summary>
 
