@@ -1,6 +1,5 @@
 # Decomposing Systems into Cohesive Classes
 
-
 [Chapter 10](./01_abstraction#from-closures-to-classes) established the class as the unit of abstraction. A class bundles state that must respect an invariant with the operations that maintain that invariant, and gives the rest of the program a named type it can depend on. This lets us reason about one kind of thing at a time.
 
 Classes let us build abstractions, but not every class is a good abstraction. We still have to decide what classes we need, what state each maintains, and what operations each provides. Making these decisions is called **decomposition**: breaking a problem into smaller pieces with well-defined roles. In object-oriented programming, we decompose a problem by deciding where one class ends and another begins.
@@ -8,7 +7,6 @@ Classes let us build abstractions, but not every class is a good abstraction. We
 Classes only improve a design when each one makes sense on its own. A class that maintains several unrelated invariants is no longer a single thing someone can reason about. Deciding what state and operations belong together in a class is a question of **cohesion**, and cohesion is how we judge the quality of a decomposition and tell a good split from a bad one.
 
 ## How Classes Lose Cohesion
-
 
 Classes rarely start out doing too much. They gain responsibilities one reasonable change at a time. Our `Playlist` from the previous chapter contained a single invariant: the current index is always a valid position in the song list. Suppose we now add a new feature, remembering recently played songs:
 
@@ -147,9 +145,7 @@ That is still cohesion, where the unit is the smallest set of state that must st
 
 A poorly decomposed class can be recognized from its code: it enforces more than one invariant, it has fields the invariant never mentions, it has methods that maintain some other invariant, or its name does not match the fields and methods it contains.
 
-
 How do we spot these symptoms of poor decomposition? First, try to name the invariant the class claims to protect. Then, look at each part of the class (fields and methods), and analyse whether each of those parts serves the invariant. If a field is not used in the class invariant at all, this is an early symptom that a second responsibility has snuck into the class. (One common exception: a field that holds the object's identity, such as a name or id.)
-
 
 For a class that only represents a value, or a stateless helper, we can apply the same analysis, but using the single concept the class represents, rather than the invariant. A field that has nothing to do with that concept may signal a poor decomposition.
 
@@ -276,7 +272,6 @@ To delegate, an object needs a reference to its collaborator, usually held in a 
 
 TypeScript has no special syntax for either. Both are a field that holds a reference; the difference is who creates the collaborator and who else can use it.
 
-
 Visually, we can represent the two classes and the direction of delegation as follows:
 
 ```plantuml
@@ -304,8 +299,8 @@ Playlist *--> PlayHistory : delegates history
 
 @enduml
 ```
-<!-- caption="Playlist composes a PlayHistory and delegates the recording work to it. The filled diamond marks composition." -->
 
+<!-- caption="Playlist composes a PlayHistory and delegates the recording work to it. The filled diamond marks composition." -->
 
 The direction of composition comes from need. `Playlist` holds `PlayHistory` because `Playlist` needs to delegate the recording work. `PlayHistory`, on the other hand, needs nothing from `Playlist`. The class that needs a capability holds the class (as a field) that provides it. Decomposition splits a responsibility out, and composition combines the pieces into a working whole, without merging their invariants.
 
@@ -387,6 +382,7 @@ Playlist o--> PlayHistory : delegates history
 
 @enduml
 ```
+
 <!-- caption="Playlist aggregates a PlayHistory it is given. The hollow diamond marks aggregation." -->
 
 Use composition when the collaborator belongs to one object and nothing else needs it. Use aggregation when several objects must share a collaborator, or when the code that creates an object should choose its collaborator.
@@ -402,7 +398,6 @@ But what if we are designing a system for the first time? We can use the same pr
 4. Name each class for its single responsibility. (A cohesive class is easy to name because it does one thing; a class that is hard to name usually does too much. A vague name such as "MusicOrganiser" is a sign of this and does not help maintenance.)
 5. Where one responsibility needs another, have one class hold the other and delegate to it.
 
-
 If we were defining our music example from the ground up, we would get to the split we've been discussing as follows:
 
 1. We have two invariants: the current position must be valid, and the recently played list must be deduplicated and ordered.
@@ -410,8 +405,6 @@ If we were defining our music example from the ground up, we would get to the sp
 3. As we have two invariants, we should have two classes...
 4. ... `Playlist` and `PlayHistory`.
 5. `Playlist` needs to send information to `PlayHistory`, but not the other way around. So, `Playlist` should have `PlayHistory` as a collaborator and delegate to it.
-
-
 
 ## Judgement Calls
 
@@ -424,13 +417,11 @@ An `Article` has a title, a body, a set of tags, and a list of reader comments. 
 The comments are an easy decision. Keeping comments ordered, attributing each to an author, and later supporting editing or moderation is a complete responsibility with its own invariant and room to grow. It belongs in its own `CommentThread` class. The `Article` can hold and delegate to this class, as `Playlist` holds `PlayHistory`.
 
 Where the tags should live is less clear. "No duplicate tags" is a one-line rule over a single `string[]`. One engineer might extract a `TagSet` class for it. Another engineer might keep `tags: string[]` as a field on `Article` and enforce the rule in an `addTag` method. Both choices are reasonable. Which is best depends on how much the tag rules are likely to grow:
--  If tags will only ever be a deduplicated set of strings, a separate class adds an abstraction without adding clarity, and keeping the rule inline is better.
--  If tags will gain rules of their own, such as a maximum count or a fixed vocabulary, those rules belong in their own `TagSet` class.
 
+- If tags will only ever be a deduplicated set of strings, a separate class adds an abstraction without adding clarity, and keeping the rule inline is better.
+- If tags will gain rules of their own, such as a maximum count or a fixed vocabulary, those rules belong in their own `TagSet` class.
 
 Splitting a class into multiple classes that each own an invariant improves cohesion, but it has a cost: every new class is another name to learn and another unit of code to manage. Extracting a class for a rule that will never grow beyond one line may fragment the design without making it clearer.
-
-
 
 #### A Cohesive Decomposition
 
@@ -454,15 +445,247 @@ Work through a decomposition for a problem you have not seen before:
 
 As a starting point, <span class="hint">a message has an author, text, and a time</span>. <span class="hint">A conversation keeps its messages in order</span>. <span class="hint">Read receipts record how far each member has read</span>. <span class="hint">A mute setting belongs to a member rather than to the conversation</span>. The exercise is about deciding whether each of these becomes its own class.
 
-<!-- Potential unverified solution:
+<details class="tooltip deep-dive"><summary>Solution</summary>
 
-1. Invariants and the state each constrains. A conversation's messages are in time order (the message list). A member's read position never points past the last message and only moves forward (the read position and the message count). A mute names only a conversation the member belongs to (the member's mutes and their memberships). A message has an author, text and a time (the message's own properties).
+1. The system has three invariants:
+   - A conversation's messages are in the order they were sent. This constrains the message list.
+   - A member's read position never points past the last message and never moves backward. This constrains the read positions and the number of messages.
+   - A member can mute only a conversation they belong to. This constrains the member's mutes and memberships.
 
-2. Two decompositions. (A) `Message` (a value), `Conversation` (owns the ordered messages and every member's read position) and `Member` (owns mute settings). (B) `Message`, `Conversation` (ordered messages only), `ReadReceipts` (one per conversation: positions never past the last message, never moving backward) and `MuteSettings` (one per member).
+   A message itself holds an author, text, and a time, and has no rule beyond that.
 
-3. Clear-cut: `Message` apart from `Conversation`, and mutes apart from the conversation, since a mute is the member's own state and shares nothing with the message list. Judgement call: read receipts, because their invariant ("not past the last message") constrains the message count, which the receipts do not own.
+2. Two decompositions:
+   - `Message`, a value; `Conversation`, which owns the ordered messages and every member's read position; and `Member`, which owns that member's mutes.
+   - `Message`; `Conversation`, which owns only the ordered messages; `ReadReceipts`, one per conversation, which owns the read positions; and `MuteSettings`, one per member, which owns the mutes.
+3. Separating `Message` from `Conversation` is clear-cut, and so is keeping mutes out of the conversation: mutes are a member's own state and share nothing with the message list. Read receipts are a judgement call, because their invariant constrains the number of messages, which the conversation owns.
+4. Extract `ReadReceipts` once the rule grows, for example to unread counts, "seen by" lists, or a notice when everyone has read a message. Each of these is another operation on the same read positions. Keep the rule inline in `Conversation` while it is one array of positions kept within `messages.length`, since a separate class would have to be told the message count on every update.
 
-4. Extract `ReadReceipts` once the rule grows (unread counts, "seen by" lists, notifications when everyone has read), because each of those is another operation on the same positions. Keep it inline while it is one array of positions clamped to `messages.length`, because a separate class would have to be told the message count on every update, and that is the coupling Chapter 17 warns about.
--->
+Here is the second decomposition in code. `Conversation` composes its `ReadReceipts`, as `Playlist` composes its `PlayHistory`, and passes the message count on every update.
+
+<CollapsibleCode>
+
+```typescript
+/** One message in a conversation. */
+type Message = {
+  /** The member who sent the message. */
+  author: string;
+  /** What the message says. */
+  text: string;
+  /** When the message was sent, in milliseconds since 1 January 1970. */
+  sentAt: number;
+};
+
+/** How many messages one member has read, counting from the first. */
+type ReadPosition = {
+  /** The member. */
+  member: string;
+  /** The number of messages the member has read. */
+  count: number;
+};
+
+// Owns one invariant: a member's read count never decreases and never exceeds the number of messages.
+class ReadReceipts {
+  /** One position per member; each count is between 0 and the number of messages. */
+  positions: ReadPosition[] = [];
+
+  /**
+   * Records that a member has read the first `count` messages. A count below
+   * the member's current one changes nothing.
+   *
+   * Precondition: count is no greater than messageCount.
+   *
+   * @param {string} member the member who has read.
+   * @param {number} count the number of messages the member has now read.
+   * @param {number} messageCount the number of messages in the conversation.
+   */
+  markRead(member: string, count: number, messageCount: number): void {
+    // you can use exception here as well
+    assert(count <= messageCount, "cannot read past the last message");
+    const position: ReadPosition | undefined = this.positions.find(
+      (p: ReadPosition) => p.member === member,
+    );
+    if (position === undefined) {
+      this.positions.push({ member: member, count: count });
+    } else if (count > position.count) {
+      position.count = count;
+    }
+  }
+
+  /**
+   * Returns the members who have read a message.
+   *
+   * @param {number} index the message's position, counting from 0.
+   * @returns {string[]} the members who have read the message at `index`.
+   */
+  readersOf(index: number): string[] {
+    return this.positions
+      .filter((p: ReadPosition) => p.count > index)
+      .map((p: ReadPosition) => p.member);
+  }
+}
+
+// Owns one invariant: messages are kept in the order they were sent.
+class Conversation {
+  /** The members of the conversation. */
+  members: string[];
+  /** The messages, earliest first; none was sent before the message ahead of it. */
+  messages: Message[];
+  /** How far each member has read. */
+  receipts: ReadReceipts; // a collaborator
+
+  /**
+   * Creates a conversation with no messages.
+   *
+   * @param {string[]} members the members of the conversation.
+   */
+  constructor(members: string[]) {
+    this.members = members;
+    this.messages = [];
+    this.receipts = new ReadReceipts();
+  }
+
+  /**
+   * Adds a message to the end of the conversation.
+   *
+   * Precondition: the message was not sent before the last message.
+   *
+   * @param {Message} message the message to add.
+   */
+  send(message: Message): void {
+    if (this.messages.length > 0) {
+      const last: Message = this.messages[this.messages.length - 1];
+      assert(
+        message.sentAt >= last.sentAt,
+        "messages must be added in the order they were sent",
+      );
+    }
+    this.messages.push(message);
+  }
+
+  /**
+   * Records that a member has read every message so far.
+   *
+   * @param {string} member the member who has read.
+   */
+  markAllRead(member: string): void {
+    this.receipts.markRead(member, this.messages.length, this.messages.length); // delegate to the collaborator
+  }
+
+  /**
+   * Returns the members who have read a message.
+   *
+   * @param {number} index the message's position, counting from 0.
+   * @returns {string[]} the members who have read the message at `index`.
+   */
+  readersOf(index: number): string[] {
+    return this.receipts.readersOf(index);
+  }
+}
+
+// Owns one invariant: a member mutes only conversations they belong to, each at most once.
+class MuteSettings {
+  /** The member these settings belong to. */
+  member: string;
+  /** The muted conversations; member belongs to each, and none appears twice. */
+  muted: Conversation[] = [];
+
+  /**
+   * Creates settings with no conversations muted.
+   *
+   * @param {string} member the member these settings belong to.
+   */
+  constructor(member: string) {
+    this.member = member;
+  }
+
+  /**
+   * Mutes a conversation. Muting a conversation already muted does nothing.
+   *
+   * Precondition: the member belongs to the conversation.
+   *
+   * @param {Conversation} conversation the conversation to mute.
+   */
+  mute(conversation: Conversation): void {
+    assert(
+      conversation.members.includes(this.member),
+      "can only mute a conversation you belong to",
+    );
+    if (this.muted.includes(conversation) === false) {
+      this.muted.push(conversation);
+    }
+  }
+
+  /**
+   * Reports whether a conversation is muted.
+   *
+   * @param {Conversation} conversation the conversation to check.
+   * @returns {boolean} true when the conversation is muted.
+   */
+  isMuted(conversation: Conversation): boolean {
+    return this.muted.includes(conversation);
+  }
+}
+
+describe("Conversation", () => {
+  let chat: Conversation;
+
+  beforeEach(() => {
+    chat = new Conversation(["ana", "ben"]);
+    chat.send({ author: "ana", text: "lunch?", sentAt: 1000 });
+  });
+
+  test("refuses a message sent before the last one", () => {
+    expect(() =>
+      chat.send({ author: "ben", text: "sure", sentAt: 500 }),
+    ).to.throw("messages must be added in the order they were sent");
+  });
+
+  test("reports who has read each message", () => {
+    chat.markAllRead("ben");
+    chat.send({ author: "ben", text: "sure", sentAt: 2000 });
+    expect(chat.readersOf(0)).to.deep.equal(["ben"]);
+    expect(chat.readersOf(1)).to.deep.equal([]);
+  });
+});
+
+describe("ReadReceipts", () => {
+  test("a read position never moves backward", () => {
+    const receipts: ReadReceipts = new ReadReceipts();
+    receipts.markRead("ana", 2, 2);
+    receipts.markRead("ana", 1, 2);
+    expect(receipts.readersOf(1)).to.deep.equal(["ana"]);
+  });
+
+  test("refuses a position past the last message", () => {
+    const receipts: ReadReceipts = new ReadReceipts();
+    expect(() => receipts.markRead("ana", 3, 2)).to.throw(
+      "cannot read past the last message",
+    );
+  });
+});
+
+describe("MuteSettings", () => {
+  test("mutes a conversation the member belongs to", () => {
+    const chat: Conversation = new Conversation(["ana", "ben"]);
+    const settings: MuteSettings = new MuteSettings("ana");
+    settings.mute(chat);
+    settings.mute(chat);
+    expect(settings.isMuted(chat)).to.equal(true);
+    expect(settings.muted.length).to.equal(1);
+  });
+
+  test("refuses to mute a conversation the member does not belong to", () => {
+    const chat: Conversation = new Conversation(["ben", "cy"]);
+    const settings: MuteSettings = new MuteSettings("ana");
+    expect(() => settings.mute(chat)).to.throw(
+      "can only mute a conversation you belong to",
+    );
+  });
+});
+```
+
+</CollapsibleCode>
+
+</details>
 
 </details>
