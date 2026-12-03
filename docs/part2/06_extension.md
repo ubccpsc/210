@@ -698,7 +698,9 @@ Work through the following:
 3. _Adding a scorer._ Write a `WeightedScorer` that awards 3 points per correct answer and 0 for incorrect ones. How many methods must you write, and how many existing lines must you change?
 4. _Testing._ Write tests for `NegativeMarkingScorer` covering three sequences: all correct, all incorrect, and one correct followed by one incorrect. Assert both `score()` and `count()` after each. What is the minimum number of sequences that exercises every branch in `submit`?
 
-<!-- Potential unverified solution:
+<details class="tooltip deep-dive"><summary>Solution</summary>
+
+<CollapsibleCode>
 
 ```typescript
 import { test, expect } from "vitest";
@@ -781,7 +783,7 @@ test("negative marking: all incorrect", () => {
     expect(scorer.count()).to.equal(2);
 });
 
-test("negative marking: one correct then one incorrect", () => {
+test("negative marking: one correct, then one incorrect", () => {
     const scorer: NegativeMarkingScorer = new NegativeMarkingScorer();
     scorer.submit(true);
     expect(scorer.score()).to.equal(1);
@@ -804,10 +806,13 @@ test("standard and weighted scorers reuse submit unchanged", () => {
 });
 ```
 
-1. Each scorer writes two methods, `correctPoints()` and `incorrectPoints()`, and inherits `submit`, `score`, `count` and both fields unchanged.
-2. With `submit` abstract, every scorer would re-implement the tally and the correct/incorrect branch, and one could forget to count an answer. Concrete `submit` fixes the shared steps in one place, so a scheme can only vary the points.
-3. `WeightedScorer` is two methods and changes zero existing lines.
-4. One sequence, a correct answer followed by an incorrect one, exercises both branches of `submit`; the three sequences asked for also pin down the accumulated totals.
--->
+</CollapsibleCode>
+
+1. Each scorer writes two methods, `correctPoints()` and `incorrectPoints()`. It inherits `submit`, `score`, `count`, and both fields unchanged.
+2. If `submit` were abstract, every scorer would have to repeat the counting and the choice between correct and incorrect points, and any one of them could get it wrong, for example by forgetting to count an answer. With `submit` concrete, those steps are written once, and a scorer can vary only the points.
+3. `WeightedScorer` is two methods, shown above with the other scorers, and no existing line changes.
+4. One sequence, a correct answer followed by an incorrect one, exercises both branches of `submit`.
+
+</details>
 
 </details>
