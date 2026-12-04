@@ -349,10 +349,13 @@ The function is annotated to return `Promise<number>`. However, the `return thre
 
 Should the return type of `slowlyReturnsThree` be `number` or `Promise<number>`? Explain why in your own words.
 
-<!-- Potential unverified solution:
+<details class="tooltip deep-dive"><summary>Solution</summary>
 
-`Promise<number>`. An `async` function always returns a promise, whatever its `return` statement says: `return three` does not hand `3` to the caller, it fulfills the function's promise with `3`. The annotation describes what a caller receives at the call, which is a promise that will deliver a `number` once the ten seconds have passed; the caller gets the `3` by awaiting it. Writing `number` as the return type is a compile error: "The return type of an async function or method must be the global Promise<T> type. Did you mean to write 'Promise<number>'?". Calling `slowlyReturnsThree()` without `await` and printing the result shows `Promise { <pending> }`, and `await slowlyReturnsThree()` gives `3`.
--->
+`Promise<number>`. An `async` function always returns a promise. `return three` does not hand `3` to the caller; it fulfills the function's promise with `3`. The return type describes what the caller receives from the call, which is a promise that delivers a `number` once the ten seconds have passed. The caller gets the `3` by awaiting it.
+
+Writing `number` as the return type is a compile error: `The return type of an async function or method must be the global Promise<T> type. Did you mean to write 'Promise<number>'?` Printing `slowlyReturnsThree()` without `await` shows `Promise { <pending> }`, and `await slowlyReturnsThree()` gives `3`.
+
+</details>
 
 </details>
 
@@ -847,17 +850,18 @@ async function versionTwo(): Promise<number> {
 ```
 
 1. Both return the same number. Which finishes sooner, and roughly by how much, if each read takes 150 µs?
-2. Neither function has a loop, so the lint rule is silent about both. Is `versionOne` nevertheless the same mistake as `readAllInTurn`? Explain what makes the two equivalent.
+2. Neither function has a loop, so the lint rule is silent about both. Is `versionOne` nevertheless the same mistake as `readAllInTurn`? <span class="hint">Explain what makes the two equivalent.</span>
 3. In `versionTwo`, the three reads all start before the `await` on the line below them. What line does the first read actually start on?
 4. Suppose `b.txt` does not exist. In each version, does `a.txt` get read? Does `c.txt`?
 
-<!-- Potential unverified solution:
+<details class="tooltip deep-dive"><summary>Solution</summary>
 
-1. `versionTwo` finishes sooner, in about 150 µs against about 450 µs for `versionOne`: the three reads overlap instead of running one after another, so the wait is the slowest read rather than the sum of the three.
-2. Yes. Each `await` in `versionOne` collects one result before the next `readFile` call starts, so the second read cannot begin until the first has finished, exactly as in `readAllInTurn`. A loop is just a compact way of writing the same three awaited calls in sequence; the lint rule looks for the loop, not for the dependency, which is why it misses this version.
-3. On the line `readFile("a.txt", "utf8"),` inside the array literal. Calling `readFile` starts the read and returns a promise immediately; by the time the array is complete all three reads have started, and the `await Promise.all(reads)` line only collects the results.
-4. `versionOne` reads `a.txt`, then the `await` on `b.txt` rejects and the function stops there, so `c.txt` is never requested. `versionTwo` starts all three reads before awaiting anything, so `a.txt` and `c.txt` are both read; `Promise.all` rejects as soon as the `b.txt` promise rejects, and the other two results are discarded. (Checked with a wrapper around `readFile` that records the paths requested: `["a.txt", "b.txt"]` for `versionOne`, `["a.txt", "b.txt", "c.txt"]` for `versionTwo`.)
--->
+1. `versionTwo` finishes sooner, in about 150 µs against about 450 µs for `versionOne`. Its three reads overlap, so the wait is the slowest read, not the sum of the three.
+2. Yes. Each `await` in `versionOne` waits for one read to finish before the next `readFile` call starts, exactly as in `readAllInTurn`. The loop in `readAllInTurn` is a shorter way to write the same three awaited calls in sequence. The lint rule looks for an `await` inside a loop, so it misses `versionOne`.
+3. On the line `readFile("a.txt", "utf8"),` inside the array literal. Calling `readFile` starts the read and returns a promise immediately. By the time the array is built, all three reads have started, and `await Promise.all(reads)` only collects the results.
+4. `versionOne` reads `a.txt`, and then the `await` on the read of `b.txt` throws, so `c.txt` is never requested. `versionTwo` starts all three reads before awaiting anything, so `a.txt` and `c.txt` are both read. `Promise.all` rejects as soon as the read of `b.txt` fails, and the other two results are discarded.
+
+</details>
 
 </details>
 
@@ -880,10 +884,13 @@ The journal is a plain text file, one entry per line.
 2. Write `async function backUp(path: string): Promise<void>` that reads the journal and writes its contents to a new file at `path + ".bak"`. Write the doc comment: <span class="hint">record that the function modifies the file system, as [Chapter 6](./06_state-mutation#side-effects) required.</span> Note that <span class="hint">the two `await`s must run in order: the backup cannot be written before the contents have been read</span>.
 3. Write `async function restore(path: string): Promise<void>` that reads the backup <span class="hint">at `path + ".bak"`</span> and writes its contents back to `path`, replacing the journal with the backed-up copy. Write the doc comment: <span class="hint">document the file-system change,</span> and, <span class="hint">as in `backUp`, make sure the read finishes before the write begins</span>.
 
-<!-- Potential unverified solution:
+<details class="tooltip deep-dive"><summary>Solution</summary>
+
+<CollapsibleCode>
 
 ```typescript
 import { readFile, writeFile } from "fs/promises";
+import { test, checkExpect } from "@ubccpsc/210-toolkit/testing";
 
 /**
  * Counts the entries in a journal file, one entry per line.
@@ -898,8 +905,8 @@ async function lineCount(path: string): Promise<number> {
 }
 
 /**
- * Backs up a journal. Modifies the file system: creates or replaces the
- * file at path + ".bak" with a copy of the journal's contents.
+ * Backs up a journal.
+ * Modifies the file system: creates or replaces the file at path + ".bak" with a copy of the journal.
  *
  * @param {string} path the journal file to back up.
  */
@@ -909,8 +916,8 @@ async function backUp(path: string): Promise<void> {
 }
 
 /**
- * Restores a journal from its backup. Modifies the file system: replaces
- * the file at path with the contents of path + ".bak".
+ * Restores a journal from its backup.
+ * Modifies the file system: replaces the file at path with the contents of path + ".bak".
  *
  * @param {string} path the journal file to restore.
  */
@@ -947,12 +954,15 @@ test("restore replaces the journal with the backup",
         await backUp("diary.txt");
         await writeFile("diary.txt", "lost everything\n");
         await restore("diary.txt");
-        return await lineCount("diary.txt");
-    }, 2)
+        return await readFile("diary.txt", "utf8");
+    }, "one\ntwo\n")
 );
 ```
 
-The tests write the files they need inside the check, so each is self-contained. `lineCount` ignores empty lines, because a file that ends with a newline splits into one more string than it has entries.
--->
+</CollapsibleCode>
+
+Each test writes the files it needs inside its check, so no test depends on another. `lineCount` ignores empty lines, because a file that ends with a newline splits into one more string than it has entries.
+
+</details>
 
 </details>

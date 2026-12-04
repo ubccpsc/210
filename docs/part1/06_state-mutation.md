@@ -138,16 +138,23 @@ We said above that "No single `map`, `filter`, or `find` computes this", but `re
 2. Try writing `longestFreezingStreak` with `reduce`, with no mutation. If you're not sure where to start, try applying the design recipe from CPSC 110, then translate to TypeScript. Hint 1: <span class="hint">the trace table above shows how the simulated state should evolve.</span> Hint 2: <span class="hint"> Build your accumulator so it can store the same information as in the trace table, and build your reduce function argument so it updates the accumulator value as the trace table does.</span>
 3. If you manage to do this, compare the `reduce` solution to the iteration-and-mutation solution above. While they may produce the same result, which one do you think would be easier for another developer to read? Why?
 
-<!-- Potential unverified solution:
+<details class="tooltip deep-dive"><summary>Solution</summary>
+
+<CollapsibleCode>
 
 ```typescript
-/** The state of the scan so far: the streak ending at this reading, and the best streak seen. */
-type Streaks = { current: number; longest: number };
+import { test, checkExpect } from "@ubccpsc/210-toolkit/testing";
+
+/** The state of the scan so far. */
+type Streaks = {
+    /** The length of the freezing streak ending at the latest reading. */
+    current: number;
+    /** The length of the longest freezing streak seen so far. */
+    longest: number;
+};
 
 /**
- * Computes the length of the longest run of consecutive below-freezing
- * readings in a day, without mutation. The accumulator carries the two
- * values the loop version kept in variables.
+ * Computes the length of the longest run of consecutive below-freezing readings in a day.
  *
  * @param {Reading[]} day the readings to examine, in hour order.
  * @returns {number} the length of the longest freezing streak.
@@ -176,14 +183,17 @@ test("a streak at the end of the day is counted",
         { hour: 6, tempCelsius: 1 },
         { hour: 9, tempCelsius: -1 },
         { hour: 12, tempCelsius: -3 },
-        { hour: 15, tempCelsius: -8 },
+        { hour: 15, tempCelsius: -8 }
     ]), 3)
 );
 ```
 
-1. `map`, `filter` and `find` look at one element at a time and cannot carry anything from one element to the next. `reduce` threads an accumulator through the array: the value its function returns for one element is handed to the call for the next. That accumulator can hold whatever the loop kept in `current` and `longest`, so it simulates state without any variable being reassigned.
-3. Both give 2 for `day`. Most readers find the loop easier to follow: the trace table maps directly onto `current` and `longest`, whereas the `reduce` version makes the reader work out that each returned object is "the state after this reading", and it builds a new object per element. The `reduce` version has the advantage that nothing is mutated, so it cannot be affected by, or affect, aliases.
--->
+</CollapsibleCode>
+
+1. `map`, `filter`, and `find` look at one element at a time and carry nothing from one element to the next. `reduce` passes an accumulator through the array: the value its function returns for one element is handed to the call for the next. The accumulator can hold what the loop kept in `current` and `longest`, so it simulates state without reassigning any variable.
+3. Both versions give 2 for `day`. Many readers find the loop easier to follow, because the trace table maps directly onto `current` and `longest`. The `reduce` version makes the reader work out that each returned object is the state after one reading. In exchange, nothing in it is mutated.
+
+</details>
 
 </details>
 
@@ -658,11 +668,15 @@ In each part, create the robot inside the check that tests it, as the `calibrate
 1. Write `step(robot: Robot, dx: number, dy: number): void` that moves the robot by adding `dx` to its `x` and `dy` to its `y`, changing the robot in place. Create a robot at `{ x: 0, y: 0 }`, call `step(robot, 1, 2)`, and write one test per coordinate, each with a single `checkExpect`, confirming the caller's robot now has an `x` of 1 and a `y` of 2.
 2. Write `teleport(robot: Robot, x: number, y: number): void` that instead reassigns the parameter, with `robot = { x: x, y: y }`. Predict what the caller's robot looks like after `teleport(robot, 9, 9)`, then confirm it with `checkExpect`. Why does `step` change the caller's robot while `teleport` does not?
 3. Give a robot a second name with `const other: Robot = robot`. Call `step(other, 3, 0)`, and use `checkExpect` to show that `robot` sees the move, because `other` is an alias for the same object. Then build a separate robot `twin` with the same coordinates, and use `===` to confirm that `robot === other` is `true` but `robot === twin` is `false`.
-4. Write `walk(robot: Robot, steps: number[]): void` that uses a `for of` loop to apply each number in `steps` as an eastward move (one `step(robot, s, 0)` per element), so the position carries forward from one iteration to the next. Check the robot's final `x` against the sum of `steps`.
+4. Write `walk(robot: Robot, steps: number[]): void` that uses a `for of` loop to apply each number in `steps` as an eastward move <span class="hint">(one `step(robot, s, 0)` per element)</span>, so the position carries forward from one iteration to the next. Check the robot's final `x` against the sum of `steps`.
 
-<!-- Potential unverified solution:
+<details class="tooltip deep-dive"><summary>Solution</summary>
+
+<CollapsibleCode>
 
 ```typescript
+import { test, checkExpect } from "@ubccpsc/210-toolkit/testing";
+
 type Robot = { x: number; y: number };
 
 /**
@@ -678,8 +692,8 @@ function step(robot: Robot, dx: number, dy: number): void {
 }
 
 /**
- * Tries to move the robot by reassigning the parameter, which has no
- * effect on the caller's robot.
+ * Reassigns the robot parameter to a new robot at the given position.
+ * The caller's robot is not changed.
  *
  * @param {Robot} robot the robot to move.
  * @param {number} x the new x position.
@@ -690,8 +704,7 @@ function teleport(robot: Robot, x: number, y: number): void {
 }
 
 /**
- * Moves the robot east by each of the given distances in turn.
- * Modifies the robot in place.
+ * Moves the robot east by each of the given distances in turn. Modifies the robot in place.
  *
  * @param {Robot} robot the robot to move; changed in place.
  * @param {number[]} steps the eastward distances to apply, in order.
@@ -702,7 +715,6 @@ function walk(robot: Robot, steps: number[]): void {
     }
 }
 
-// 1. step changes the caller's robot
 test("step moves x",
     checkExpect(() => {
         const robot: Robot = { x: 0, y: 0 };
@@ -719,7 +731,6 @@ test("step moves y",
     }, 2)
 );
 
-// 2. teleport reassigns only its own parameter, so the caller's robot stays put
 test("teleport leaves the caller's robot unchanged",
     checkExpect(() => {
         const robot: Robot = { x: 0, y: 0 };
@@ -728,7 +739,6 @@ test("teleport leaves the caller's robot unchanged",
     }, { x: 0, y: 0 })
 );
 
-// 3. aliases and identity
 test("a move through an alias is seen through the original name",
     checkExpect(() => {
         const robot: Robot = { x: 0, y: 0 };
@@ -754,19 +764,19 @@ test("a twin with the same coordinates is a different object",
     }, false)
 );
 
-// 4. walk carries the position from one iteration to the next
 test("walk ends at the sum of its steps",
     checkExpect(() => {
         const robot: Robot = { x: 0, y: 0 };
-        const steps: number[] = [1, 2, 3];
-        walk(robot, steps);
-        const total: number = steps.reduce((sum: number, s: number) => sum + s, 0);
-        return robot.x === total;
-    }, true)
+        walk(robot, [1, 2, 3]);
+        return robot.x;
+    }, 6)
 );
 ```
 
-Part 2: the caller's robot is still `{ x: 0, y: 0 }`. `step` mutates the object both arrows point at; `teleport` points its own parameter at a new object and leaves the caller's arrow untouched.
--->
+</CollapsibleCode>
+
+In part 2, the caller's robot is still `{ x: 0, y: 0 }`. `step` changes the object that both the caller's variable and the parameter refer to. `teleport` makes its own parameter refer to a new object and leaves the caller's variable referring to the original.
+
+</details>
 
 </details>

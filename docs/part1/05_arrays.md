@@ -509,10 +509,20 @@ Write a small example `order` of three or four items to test against, then write
 
 Write a `test` holding a single `checkExpect` for each function against your example order, <span class="hint">including a case for `firstOutOfStock` where nothing is out of stock</span>.
 
-<!-- Potential unverified solution:
+<details class="tooltip deep-dive"><summary>Solution</summary>
+
+<CollapsibleCode>
 
 ```typescript
 import { test, checkExpect } from "@ubccpsc/210-toolkit/testing";
+
+type Item = {
+    name: string;
+    // unit price in dollars
+    price: number;
+    // how many were ordered
+    quantity: number;
+};
 
 const order: Item[] = [
     { name: "notebook", price: 4, quantity: 3 },
@@ -521,7 +531,15 @@ const order: Item[] = [
     { name: "eraser", price: 2, quantity: 1 }
 ];
 
-const inStock: Item[] = order.filter((item: Item) => item.quantity > 0);
+const inStock: Item[] = [
+    { name: "notebook", price: 4, quantity: 3 },
+    { name: "pen", price: 2, quantity: 10 }
+];
+
+const withDuplicate: Item[] = [
+    { name: "pen", price: 2, quantity: 1 },
+    { name: "pen", price: 3, quantity: 1 }
+];
 
 /**
  * Lists the name of every item in an order.
@@ -598,7 +616,7 @@ function cheapestFirst(order: Item[]): Item[] {
  * Determines whether any two items in an order share a name.
  *
  * @param {Item[]} order the items ordered.
- * @returns {boolean} true if two items at different positions have the same name, false otherwise.
+ * @returns {boolean} true if two different items have the same name, false otherwise.
  */
 function hasDuplicateName(order: Item[]): boolean {
     for (const first of order) {
@@ -612,11 +630,6 @@ function hasDuplicateName(order: Item[]): boolean {
     }
     return false; // every pair was checked; no shared names
 }
-
-const withDuplicate: Item[] = [
-    { name: "pen", price: 2, quantity: 1 },
-    { name: "pen", price: 3, quantity: 1 }
-];
 
 test("names lists every item", checkExpect(() => names(order), ["notebook", "pen", "backpack", "eraser"]));
 test("affordable keeps items priced at most the limit",
@@ -636,7 +649,10 @@ test("no duplicate names in the order", checkExpect(() => hasDuplicateName(order
 test("a repeated name is detected", checkExpect(() => hasDuplicateName(withDuplicate), true));
 ```
 
-`hasDuplicateName` tells two items apart by their positions, with `indexOf`, the way `hasRepeatedTemperature` used the hour. The second order, `withDuplicate`, exercises the `true` case, and `inStock` is the case where nothing is out of stock.
--->
+</CollapsibleCode>
+
+`hasDuplicateName` follows `hasRepeatedTemperature`, but an item has no hour to tell it apart from another, so it compares positions with `indexOf`. `withDuplicate` covers the `true` case, and `inStock` is an order where nothing is out of stock.
+
+</details>
 
 </details>
