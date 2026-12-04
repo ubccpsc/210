@@ -533,27 +533,35 @@ class Artwork {
 Work through the following:
 
 1. _Name the value._ Write the abstract value of `Artwork` as a documentation comment. Which of the four fields are part of what an artwork _is_, and which are information the gallery happens to record about it? Justify the boundary you draw, since there is more than one defensible answer.
-2. _Equality._ Implement `equals` for `Artwork`, consistent with the abstract value you named. Then write tests that would have caught the mistake from this chapter: two artworks that your `equals` must call the same despite differing in some field.
+2. _Equality._ Implement `equals` for `Artwork`, consistent with the abstract value you named. Then write tests that would have caught the mistake from this chapter<span class="hint">: two artworks that your `equals` must call the same despite differing in some field</span>.
 3. _What it would cost to get wrong._ Suppose `Exhibition` stored its artworks in an array and someone wrote its `equals` by walking both arrays in order. Name a change to `Exhibition`'s representation that would break this `equals`. Explain how a caller could come to depend on the array without the array ever being returned to it.
 4. _Immutability._ The `conservator` field is reassigned over time. Explain what could go wrong if `Artwork` objects are stored in an `Exhibition` and later mutated, and decide whether `Artwork` should be immutable. If you keep it mutable, state a rule about which fields `equals` may consult that keeps the hazard away.
 5. _Generalising the container._ `Exhibition` holds artworks and refuses duplicates. Rewrite it as a generic `Showcase<T>` that could hold artworks, sculptures on loan, or catalogue entries. Write its documentation, including its abstract value and invariant.
-6. _What the flexibility cost._ Your `Showcase<T>` needs to refuse duplicates but can no longer call `equals` on its members. Fix it using the approach from this chapter, then state what a caller must now understand to use `Showcase<T>` correctly that it did not have to understand for `Exhibition`, and say whether you think the trade was worth making here.
+6. _What the flexibility cost._ Your `Showcase<T>` needs to refuse duplicates but can no longer call `equals` on its members. Fix it<span class="hint"> using the approach from this chapter</span>, then state what a caller must now understand to use `Showcase<T>` correctly that it did not have to understand for `Exhibition`, and say whether you think the trade was worth making here.
 
-<!-- Potential unverified solution:
+<details class="tooltip deep-dive"><summary>Solution</summary>
+
+1. One defensible boundary makes the abstract value the catalogued work, identified by its catalogue number. The title and year describe the work, and the conservator is a record the gallery keeps about it. Another defensible boundary also includes the title and year, so two entries are the same work only if all three agree. The gallery then cannot correct a misrecorded title without the work becoming a different one.
+2. `equals` compares catalogue numbers only. The first two tests below would fail for an `equals` that compared every field.
+3. Suppose `Exhibition`'s `add` began to keep the array sorted by catalogue number. Two exhibitions holding the same works, added in different orders, compared unequal before the change and equal after it. No caller saw the array, but every caller of `equals` saw results that depended on its order, so a caller that relied on those results depended on the representation.
+4. If `equals` consulted `conservator`, a showcase would accept two objects for the same work with different conservators, since they would not be equal. Reassigning one conservator to match the other would then leave the showcase holding two equal items, breaking its no-duplicates invariant without any call to the showcase. `Artwork` can stay mutable under one rule: `equals` consults only fields that never change. Making `Artwork` immutable, so that a new conservator means a new object, removes the hazard, at the cost of replacing the object everywhere it is held.
+5. `Showcase<T>` follows the `Roster<T>` from this chapter, with the comparison passed to the constructor.
+6. A caller must now supply the comparison, and must understand that "the same" means whatever that function says. The function must not depend on anything that can change, for the reason in step 4. `Exhibition` asked nothing of its callers. For a gallery that only ever shows artworks, the trade is not worth making. It pays off once sculptures on loan and catalogue entries need the same rules.
+
+<CollapsibleCode>
 
 ```typescript
 import { describe, test, expect } from "vitest";
 import assert from "node:assert/strict";
-
 /**
  * A work in the gallery's catalogue.
  *
  * Abstract value: the catalogued work, identified by its catalogue number.
  * The title and year describe the work; the conservator is a record the
- * gallery keeps about it and may change without the work changing.
+ * gallery keeps about it.
  */
 class Artwork {
-    /** The catalogue number; unique to this work and never changes. */
+    /** The catalogue number; unique to this work. */
     private readonly catalogueNumber: string;
     /** The work's title. */
     private readonly title: string;
@@ -605,30 +613,25 @@ class Artwork {
     }
 
     /**
-     * Reports whether `other` stands for the same catalogued work.
-     * Consults only the catalogue number, which never changes.
+     * Reports whether `other` is the same catalogued work.
      *
      * @param {Artwork} other the artwork to compare with.
      * @returns {boolean} true when both have the same catalogue number.
      */
     public equals(other: Artwork): boolean {
-        return this.catalogueNumber === other.catalogueNumber;
+        return this.getCatalogueNumber() === other.getCatalogueNumber();
     }
 }
 
 /**
- * A bounded collection of items on show, each held at most once.
+ * The items in one show, each held at most once.
  *
- * Abstract value: the set of items on show, together with the number of
- * walls available.
- *
- * Class invariant: no two items are the same according to `sameItem`,
- * and never more than `walls` of them.
+ * Abstract value: the set of items on show, and the number of walls available.
  */
 class Showcase<T> {
     /** The number of walls, so the most items the showcase may hold; at least 1. */
     private readonly walls: number;
-    /** The items on show; no two the same according to `sameItem`, and never more than `walls`. */
+    /** The items on show; no two the same according to `sameItem`, and never more than `walls` of them. */
     private readonly items: T[];
     /** Decides whether two items are the same. */
     private readonly sameItem: (a: T, b: T) => boolean;
@@ -638,7 +641,7 @@ class Showcase<T> {
      *
      * @param {number} walls the number of walls available.
      * @param {function} sameItem reports whether two items are the same.
-     * @throws {Error} "walls must be at least 1" when there is no room for anything.
+     * @throws {Error} "walls must be at least 1" when walls is too small.
      */
     public constructor(walls: number, sameItem: (a: T, b: T) => boolean) {
         if (walls < 1) {
@@ -706,23 +709,23 @@ describe("Artwork.equals", () => {
         expect(after.equals(before)).to.equal(true);
     });
 
+    test("reassigning the conservator does not change equality", () => {
+        const a: Artwork = new Artwork("C-1042", "Harbour at Dusk", 1911, "Lee");
+        const b: Artwork = new Artwork("C-1042", "Harbour at Dusk", 1911, "Lee");
+        a.assignConservator("Singh");
+        expect(a.getConservator()).to.equal("Singh");
+        expect(a.equals(b)).to.equal(true);
+    });
+
     test("a different work with the same title and year is not equal", () => {
         const original: Artwork = new Artwork("C-1042", "Harbour at Dusk", 1911, "Lee");
         const study: Artwork = new Artwork("C-1043", "Harbour at Dusk", 1911, "Lee");
         expect(original.equals(study)).to.equal(false);
     });
-
-    test("reassigning the conservator does not change equality", () => {
-        const a: Artwork = new Artwork("C-1042", "Harbour at Dusk", 1911, "Lee");
-        const b: Artwork = new Artwork("C-1042", "Harbour at Dusk", 1911, "Lee");
-        a.assignConservator("Singh");
-        expect(a.equals(b)).to.equal(true);
-        expect(a.getConservator()).to.equal("Singh");
-    });
 });
 
-describe("Showcase<Artwork>", () => {
-    test("refuses a duplicate of a work already on show", () => {
+describe("Showcase", () => {
+    test("refuses a second copy of a work already on show", () => {
         const show: Showcase<Artwork> = new Showcase<Artwork>(2, (a: Artwork, b: Artwork) => a.equals(b));
         show.add(new Artwork("C-1042", "Harbour at Dusk", 1911, "Lee"));
         show.add(new Artwork("C-1042", "Harbour at Dusk", 1911, "Singh"));
@@ -730,27 +733,16 @@ describe("Showcase<Artwork>", () => {
         expect(show.isShowing(new Artwork("C-1042", "Harbour at Dusk", 1911, "Nobody"))).to.equal(true);
     });
 
-    test("fills its walls and then refuses more", () => {
-        const show: Showcase<Artwork> = new Showcase<Artwork>(2, (a: Artwork, b: Artwork) => a.equals(b));
+    test("refuses an item once every wall is taken", () => {
+        const show: Showcase<Artwork> = new Showcase<Artwork>(1, (a: Artwork, b: Artwork) => a.equals(b));
         show.add(new Artwork("C-1", "One", 1901, "Lee"));
-        show.add(new Artwork("C-2", "Two", 1902, "Lee"));
-        expect(show.isFull()).to.equal(true);
-        expect(() => show.add(new Artwork("C-3", "Three", 1903, "Lee"))).to.throw("cannot add an item to a full showcase");
-    });
-
-    test("works for strings with identity comparison", () => {
-        const labels: Showcase<string> = new Showcase<string>(3, (a: string, b: string) => a === b);
-        labels.add("north wall");
-        labels.add("north wall");
-        expect(labels.size()).to.equal(1);
+        expect(() => show.add(new Artwork("C-2", "Two", 1902, "Lee"))).to.throw("cannot add an item to a full showcase");
     });
 });
 ```
 
-1. The abstract value is the catalogued work, identified by its catalogue number. The title and year describe the work, and the conservator is a record the gallery keeps about it, so `equals` consults the catalogue number alone. A defensible alternative includes the title and year in the value, so two catalogue entries count as the same work only if all three agree; it costs the gallery the ability to correct a title without changing what the work is.
-3. Any change that stops the array's order from being the order works were added: storing the works in a `Set`, sorting them by catalogue number, or hanging them wall by wall. An `equals` that walks both arrays in order then reports two exhibitions with the same works as different. A caller depends on the array without seeing it whenever it relies on `equals`, or on the order of anything derived from the array, such as a printed list.
-4. If `equals` consulted `conservator`, reassigning a conservator after a work was added could leave a showcase holding two "different" artworks that stand for one work, and its no-duplicates invariant would break after the fact. The rule that keeps the hazard away: `equals` consults only `readonly` fields. Under that rule `Artwork` can stay mutable; making it immutable (`assignConservator` returning a new `Artwork`) is the safer choice if the gallery can live with replacing objects.
-6. A caller must now supply the comparison and understand that the showcase's notion of "the same" is whatever it passed in, including that the function must be symmetric. `Exhibition` asked for none of that. For a gallery with one kind of item the trade is not worth it; it pays off as soon as sculptures on loan and catalogue entries need the same rules.
--->
+</CollapsibleCode>
+
+</details>
 
 </details>

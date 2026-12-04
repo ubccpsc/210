@@ -662,12 +662,16 @@ class Leaderboard {
 The class works, but its encapsulation is weak. Consider it along three dimensions:
 
 1. _Visibility._ Which members should be `private`, and what can external code currently do to `entries` that it should not be able to?
-2. _Return types._ `topScores` returns `Entry[]`. What could a caller do with that value to corrupt the leaderboard, and how would you prevent it? Separately, what does exposing the `Entry` type commit you to that a more behavioural return type would not?
+2. _Return types._ `topScores` returns `Entry[]`. What could a caller do with that value to corrupt the leaderboard, and how would you prevent it? Separately, what does exposing the `Entry` type commit you to<span class="hint"> that a more behavioural return type would not</span>?
 3. _Parameter types._ `record` accepts a whole `Entry`. How does taking that shape tie callers to the way the leaderboard stores its data, and what parameters would avoid tying callers to it?
 
 Then think about the next version of the leaderboard. Suppose you later store the data as a `Map<string, number>` from player to best score, or keep only the top ten entries. Which of the design choices above would force callers to change when you switch, and which would let the change stay entirely inside the class? Revise the class so that such a change could be made without any caller noticing.
 
-<!-- Potential unverified solution:
+<details class="tooltip deep-dive"><summary>Solution</summary>
+
+The revised class keeps its entries `private`, takes the player and score as separate parameters, and returns only names and numbers.
+
+<CollapsibleCode>
 
 ```typescript
 import { describe, test, expect, beforeEach } from "vitest";
@@ -675,23 +679,18 @@ import { describe, test, expect, beforeEach } from "vitest";
 /** One player's best score. */
 type Entry = { player: string; score: number };
 
-/**
- * The best score each player has achieved.
- *
- * Class invariant: each player appears at most once, with their highest
- * recorded score.
- */
+/** The best score each player has achieved. */
 class Leaderboard {
     /** One entry per player, holding that player's best score. */
     private readonly entries: Entry[];
 
+    /** Creates an empty leaderboard. */
     public constructor() {
         this.entries = [];
     }
 
     /**
-     * Records a score for a player. A score below the player's current
-     * best changes nothing.
+     * Records a score for a player. A score below the player's current best changes nothing.
      *
      * @param {string} player the player's name.
      * @param {number} score the score achieved.
@@ -700,9 +699,7 @@ class Leaderboard {
         const existing: Entry | undefined = this.entries.find((e: Entry) => e.player === player);
         if (existing === undefined) {
             this.entries.push({ player: player, score: score });
-            return;
-        }
-        if (score > existing.score) {
+        } else if (score > existing.score) {
             existing.score = score;
         }
     }
@@ -757,7 +754,7 @@ describe("Leaderboard", () => {
         expect(board.scoreFor("cy")).to.equal(0);
     });
 
-    test("a caller cannot corrupt the board through the ranking", () => {
+    test("changing the returned ranking does not change the board", () => {
         const names: string[] = board.ranking();
         names.push("mallory");
         expect(board.ranking()).to.deep.equal(["ada", "bob"]);
@@ -765,11 +762,14 @@ describe("Leaderboard", () => {
 });
 ```
 
-1. Visibility. `entries` must be `private`. Today any code can push a second entry for a player, lower a score, or empty the array, so the invariant (one entry per player, holding their best) rests on every caller's good behaviour.
-2. Return types. The original `topScores()` returned the stored array, so a caller could `push`, `splice` or edit an `Entry` in place and the board would show it. Returning a copy (`slice`, or copies of the entries) prevents that. Exposing `Entry` also commits the board to that shape for as long as callers read it; `ranking(): string[]` and `scoreFor()` expose behaviour instead.
-3. Parameter types. `record(entry)` makes callers build the board's own record shape; `record(player, score)` asks only for the facts.
+</CollapsibleCode>
 
-Next version. With the class above, switching `entries` to a `Map<string, number>` or keeping only the top ten changes method bodies and nothing else, because no caller can see an `Entry`. With the original, any caller that read `entries` or held an `Entry` would break.
--->
+1. _Visibility._ `entries` must be `private`. While it is public, any code can add a second entry for a player, lower a score, or empty the array, so the rule that each player appears once with their best score depends on every caller.
+2. _Return types._ If `topScores` returns the stored array, a caller can `push` onto it, `splice` it, or change an entry's score, and the leaderboard changes too. Copying the array is not enough, because the copy still holds the same `Entry` objects. Returning `Entry[]` also commits the class to that shape for as long as callers read it. `ranking(): string[]` and `scoreFor` return only names and numbers, which give a caller no way back into the leaderboard.
+3. _Parameter types._ `record(entry: Entry)` makes callers build the leaderboard's storage shape. `record(player, score)` asks only for the two facts.
+
+With the revised class, switching to a `Map<string, number>` changes only the method bodies. Keeping only the top ten also stays inside the class, although `scoreFor` would then return 0 for a player who has dropped out of the top ten, which callers can observe. With the original class, any caller that read `entries`, built an `Entry`, or held one returned by `topScores` would have to change.
+
+</details>
 
 </details>

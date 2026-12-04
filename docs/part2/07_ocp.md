@@ -260,9 +260,9 @@ A system organised around contracts and polymorphic implementations grows by add
 
 Design and implement a text transformation pipeline from scratch.
 
-A _text transformer_ is any object that can take a string and return a transformed version of it. Design a `TextTransformer` interface with a single `transform(text: string): string` method.
+A _text transformer_ is any object that can take a string and return a transformed version of it. Design a `TextTransformer` interface <span class="hint">with a single `transform(text: string): string` method</span>.
 
-A _pipeline_ applies a sequence of transformers in order: the output of one becomes the input of the next. Implement an `applyAll` function that takes a list of `TextTransformer` objects and a starting string, applies each in sequence, and returns the final result.
+A _pipeline_ applies a sequence of transformers in order: the output of one becomes the input of the next. Implement an `applyAll` function <span class="hint">that takes a list of `TextTransformer` objects and a starting string</span>, applies each in sequence, and returns the final result.
 
 Implement two initial transformers: a `TrimTransformer` that strips leading and trailing whitespace, and an `UpperCaseTransformer` that converts its input to uppercase.
 
@@ -270,10 +270,12 @@ Work through the following:
 
 1. _Extension._ Add a `PrefixTransformer` that takes a fixed string in its constructor and prepends it to its input. List every class or function outside `PrefixTransformer` itself that needed to change.
 2. _Order matters._ Write a test showing that applying trim then uppercase to `"  hello  "` produces `"HELLO"`. Then use the `PrefixTransformer` from step 1: applying `PrefixTransformer("note: ")` and then `UpperCaseTransformer` to `"hello"` produces `"NOTE: HELLO"`, while the reverse order produces `"note: HELLO"`. Write a test for each order. What does this say about what `applyAll` guarantees?
-3. _Validation._ Write a `CapturingTransformer` that records the input it receives and returns it unchanged. Use it to confirm that `applyAll` passes the correct accumulated text to each transformer in sequence.
-4. _The axis._ Your pipeline is open for new transformers. Suppose the requirement is to skip a transformation when its input is shorter than a given length. What would need to change, and why does `TextTransformer` not help with this?
+3. _Validation._ Write a `CapturingTransformer` that records the input it receives and returns it unchanged. Use it to confirm that <span class="hint">`applyAll` passes the correct accumulated text to each transformer in sequence</span>.
+4. _The axis._ Your pipeline is open for new transformers. Suppose the requirement is to skip a transformation when its input is shorter than a given length. What would need to change? Can `TextTransformer` help with this?
 
-<!-- Potential unverified solution:
+<details class="tooltip deep-dive"><summary>Solution</summary>
+
+<CollapsibleCode>
 
 ```typescript
 import { test, expect } from "vitest";
@@ -291,7 +293,7 @@ interface TextTransformer {
 /**
  * Applies each transformer in order, feeding the output of one into the next.
  *
- * @param {TextTransformer[]} transformers the steps, in order.
+ * @param {TextTransformer[]} transformers the transformers, in the order to apply them.
  * @param {string} text the starting text.
  * @returns {string} the text after every transformer has been applied.
  */
@@ -343,15 +345,15 @@ class CapturingTransformer implements TextTransformer {
     }
 }
 
-test("trim then uppercase", () => {
+test("trim, then uppercase", () => {
     expect(applyAll([new TrimTransformer(), new UpperCaseTransformer()], "  hello  ")).to.equal("HELLO");
 });
 
-test("prefix then uppercase", () => {
+test("prefix, then uppercase", () => {
     expect(applyAll([new PrefixTransformer("note: "), new UpperCaseTransformer()], "hello")).to.equal("NOTE: HELLO");
 });
 
-test("uppercase then prefix", () => {
+test("uppercase, then prefix", () => {
     expect(applyAll([new UpperCaseTransformer(), new PrefixTransformer("note: ")], "hello")).to.equal("note: HELLO");
 });
 
@@ -365,10 +367,13 @@ test("each transformer receives the accumulated text", () => {
 });
 ```
 
-1. Nothing outside `PrefixTransformer` changes: `applyAll` and the other transformers are untouched.
-2. `applyAll` guarantees that the transformers run in list order, so a pipeline is defined by its order and not just by its members.
-3. The `CapturingTransformer` test above shows each step receiving the accumulated text, not the original input.
-4. Skipping short inputs is a rule about when a step applies, not about what a step does, and `TextTransformer` varies only the transformation. Either `applyAll` changes to know about lengths, and the pipeline is no longer closed, or the rule becomes a transformer itself: a wrapper that holds another `TextTransformer` and a minimum length, and returns the input unchanged when it is too short. The wrapper keeps `applyAll` closed by putting the new variation behind the existing interface.
--->
+</CollapsibleCode>
+
+1. Nothing outside `PrefixTransformer` changes. `applyAll` and the other transformers are untouched.
+2. `applyAll` guarantees that the transformers run in the order they are listed, so two pipelines with the same transformers in different orders can produce different results.
+3. The last test above gives each `CapturingTransformer` the text produced by the transformers before it, not the original input.
+4. Skipping short inputs is a rule about when a transformer runs, and `TextTransformer` only varies what a transformer does. Either `applyAll` changes to check lengths, so the pipeline is no longer closed, or the rule becomes a transformer itself: a class that holds another `TextTransformer` and a minimum length, and returns its input unchanged when it is too short. The second option adds a new class behind the existing interface and leaves `applyAll` unchanged.
+
+</details>
 
 </details>

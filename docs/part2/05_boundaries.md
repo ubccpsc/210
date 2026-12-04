@@ -95,9 +95,9 @@ for (const p of pets) {
 
 </CollapsibleCode>
 
-</details>
+For step 5, each species becomes a class that `implements Pet`. `petDialogue` is unchanged.
 
-<!-- Potential unverified solution:
+<CollapsibleCode>
 
 ```typescript
 import { test, expect } from "vitest";
@@ -106,14 +106,14 @@ interface Pet {
     /**
      * Returns the pet's name.
      *
-     * @returns {string} the name.
+     * @returns {string} the pet's name.
      */
     getName(): string;
 
     /**
      * Returns what the pet says.
      *
-     * @returns {string} the pet's sound.
+     * @returns {string} what the pet says.
      */
     say(): string;
 }
@@ -178,8 +178,9 @@ test("petDialogue works for every kind of Pet", () => {
 });
 ```
 
-Steps 1 to 4 are answered by the Solution deep dive above. Step 5 is the version above: `Pet` becomes an `interface`, each species a class that `implements` it, and `petDialogue` is unchanged between the two versions, which is the point.
--->
+</CollapsibleCode>
+
+</details>
 
 </details>
 
@@ -668,7 +669,11 @@ Work through the following:
 3. _Testability._ Write a `RecordingValidator` that records every input passed to `check` and always returns `true`. Use it to confirm that <span class="hint">`failedRules` calls `check` on every validator, even after an earlier one has failed</span>.
 4. _Interface size._ Suppose you need validators to carry a severity so that callers can display warnings differently from hard errors. What are the costs of adding a `severity(): string` method to `Validator`, compared with defining a separate `SeverityRated` interface that only some validators implement?
 
-<!-- Potential unverified solution:
+<details class="tooltip deep-dive"><summary>Solution</summary>
+
+`failedRules` checks every validator and keeps the `rule()` of each one that fails.
+
+<CollapsibleCode>
 
 ```typescript
 import { test, expect } from "vitest";
@@ -709,7 +714,7 @@ function failedRules(validators: Validator[], input: string): string[] {
 }
 
 class MinLengthValidator implements Validator {
-    /** The shortest input that passes; at least 1. */
+    /** The shortest input that passes. */
     private readonly minLength: number;
 
     /**
@@ -775,7 +780,10 @@ test("every validator is checked, even after an earlier one has failed", () => {
 });
 ```
 
-4. Adding `severity(): string` to `Validator` forces every implementation, including `RecordingValidator`, to answer a question that means nothing for it, and every existing validator has to change before the code compiles again. A separate `SeverityRated` interface lets only the validators that have a severity declare it, at the cost of a second type and a check at the point of display to find out which validators carry it, as `Confirmable` did for `SmsNotifier`.
--->
+</CollapsibleCode>
+
+Adding `severity(): string` to `Validator` forces every implementation, including `RecordingValidator`, to answer a question that may mean nothing for it, and every existing validator must change before the code compiles again. A separate `SeverityRated` interface lets only the validators that have a severity declare one, as `Confirmable` did for `SmsNotifier`. The cost is a second type: code that displays severities must ask for validators that are also `SeverityRated`, and cannot take any `Validator`.
+
+</details>
 
 </details>
