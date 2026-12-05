@@ -407,7 +407,10 @@ function toPassFail(s: number): string {
 2. Without executing the code, predict, for each input, what `toPassFail` would return.
 3. Execute `toPassFail(i)` for each input `i` you've decided on. Does its return value match your prediction? Why or why not?
 
-<!-- Potential unverified solution:
+<details class="tooltip deep-dive">
+<summary>Solution</summary>
+
+<CollapsibleCode>
 
 ```typescript
 import { test, checkExpect } from "@ubccpsc/210-toolkit/testing";
@@ -416,10 +419,12 @@ test("60 passes", checkExpect(() => toPassFail(60), "PASS"));
 test("20 fails", checkExpect(() => toPassFail(20), "FAIL"));
 test("-5 is reported as FAIL, not NEGATIVE", checkExpect(() => toPassFail(-5), "FAIL"));
 ```
+</CollapsibleCode>
 
 Three inputs cover the three apparent cases: `60`, `20` and `-5`. Read by its indentation, the code seems to return `"PASS"`, `"FAIL"` and `"NEGATIVE"`. It returns `"PASS"`, `"FAIL"` and `"FAIL"`. Without braces, the outer `if (s > 0)` governs only the one statement after it, `if (s > 50) return "PASS";`. The second inner `if` is a separate statement that runs for every input, and the `else` belongs to it, the nearest `if`, not to the outer one. So `"NEGATIVE"` is returned only when `s > 50` is false and `s <= 50` is false, which never happens. Blocks would make the intended structure the actual structure.
--->
 
+
+</details>
 </details>
 
 ### Combining Conditions
@@ -576,7 +581,11 @@ Write a function called `batteryStatus` that turns a battery percentage number i
 3. Write one `test` per status, each holding a single `checkExpect`, choosing one representative percentage per case. Predict each result before running the tests, then run them.
 4. What does the compiler report if you call `batteryStatus("low")`? Decide before you try it, then confirm.
 
-<!-- Potential unverified solution:
+
+<details class="tooltip deep-dive">
+<summary>Solution</summary>
+
+<CollapsibleCode>
 
 ```typescript
 import { test, checkExpect } from "@ubccpsc/210-toolkit/testing";
@@ -602,7 +611,10 @@ test("30 percent is ok (boundary)", checkExpect(() => batteryStatus(30), "ok"));
 test("80 percent is full (boundary)", checkExpect(() => batteryStatus(80), "full"));
 ```
 
+</CollapsibleCode>
+
 Step 4: the call `batteryStatus("low")` does not compile. The compiler reports `Argument of type 'string' is not assignable to parameter of type 'number'`, so the mistake is caught before the program runs.
--->
+
+</details>
 
 </details>
