@@ -389,7 +389,10 @@ Work through the following:
 5. _Judge the boundary._ Which parts of this function would you leave alone, and why? Name one improvement you can see but would not make as part of this task, and say what would have to change for it to become worth making.
 6. _Check the finish line._ After your refactoring, describe what adding the third format now involves, and how you would know whether the restructuring preserved behaviour.
 
-<!-- Potential unverified solution:
+<details class="tooltip deep-dive">
+<summary>Solution</summary>
+
+<CollapsibleCode>
 
 ```typescript
 import { describe, test, expect } from "vitest";
@@ -525,6 +528,17 @@ describe("characterisation of the original", () => {
     test("html without exceptions", () => {
         expect(buildSummaryOriginal(events, "html", false, false, "CAD")).to.equal("<li>o1</li><li>o2</li>");
     });
+    test("unexpected format with exceptions defaults to text", () => {
+        expect(
+            buildSummaryOriginal(events, "unexpected", false, true, "CAD")
+        ).to.equal("o1\n! x1\no2\n");
+    });
+
+    test("unexpected format without exceptions defaults to text", () => {
+        expect(
+            buildSummaryOriginal(events, "unexpected", false, false, "CAD")
+        ).to.equal("o1\no2\n");
+    });
     test("includeStaff and currency change nothing", () => {
         expect(buildSummaryOriginal(events, "text", true, true, "EUR")).to.equal(buildSummaryOriginal(events, "text", false, true, "CAD"));
     });
@@ -542,15 +556,17 @@ describe("the refactored summary preserves behaviour", () => {
     });
 });
 ```
-
+</CollapsibleCode>
 Model answers for the discussion parts.
 
 1. _Name the smells._ Long parameter list, two of them booleans (control coupling, Chapter 17; the options object, Chapter 19). Conditional on a type tag, `format === "html"`, repeated (replacing branches with polymorphism, Chapter 15). Duplicated code: the html/text pair appears once per event kind and the comment promises a third copy (Don't repeat yourself, Chapter 15). Magic number `1.05` (a documented constraint with a name, Chapter 3). Primitive obsession: `kind` and `format` are strings where a union or a type belongs (unions, Chapter 2; value objects, Chapter 13). Divergent change: a new format and a new event kind both edit this one function (tangling, Chapter 17). Dead code: `orders` and `total` are computed and never used, and `includeStaff` and `currency` are never read.
 2. _Establish a safety net._ Call the function as it is on a fixed list holding an order, an exception and an event of another kind, for each format (`"html"`, `"text"`, and one unexpected value), with `includeExceptions` true and false, and record the exact strings as expected values; add one test showing that `includeStaff` and `currency` change nothing. That is adequate because the only observable output is the returned string, and those inputs take every branch the formats have. The `1.05` affects nothing observable, since `total` is never returned, so no characterisation test can see it: write the suspicion down as a separate issue, leave it alone during the refactoring, and when `total` goes as dead code the suite confirms the output is unchanged. If totals are ever added to the output, the rate gets its own test then.
 3. _Sequence the work._ (1) Write the characterisation tests and run them. (2) Remove dead code: `orders`, `total` and the `1.05`; run. (3) Extract function: `orderLine(id, format)` and `exceptionLine(id, format)`, each holding one html/text conditional; run. (4) Replace conditional with polymorphism: introduce `SummaryFormat` with `TextFormat` and `HtmlFormat`, and have the two functions delegate; run. (5) Change the signature to take a `SummaryFormat` and drop `includeStaff` and `currency`; this changes callers, so adapt them in the same commit or keep a thin wrapper that maps the string to a class at the edge; run. (6) Inline the two one-line functions; run. Commit after each green run.
 4. See the code above: a third format is `CsvFormat`, a new class, and `buildSummary` does not change.
-5. _Judge the boundary._ Leave the event loop and the `kind` checks: event kinds are a second axis of change, and this request is about formats. Leave `includeExceptions`: it is control coupling, but it has two modes and nothing about a third format needs it gone. Leave the staff-hours comment. An improvement seen but not made: give each event kind its own class with a `render(format)` method, so a new kind is an addition too. It becomes worth making when a request for a new event kind arrives.
-6. _Check the finish line._ Adding the third format is one new class and one line where the format is chosen. Behaviour was preserved if the characterisation suite passed unchanged after every step, and the refactored function agrees with the original on the same inputs, which the last test above checks directly.
--->
+5. _Judge the boundary._ Leave the event loop and the `kind` checks: event kinds are a second axis of change, and this request is about formats. Leave `includeExceptions`: it is control coupling, but it has two modes and nothing about a third format needs it gone. An improvement seen but not made: give each event kind its own class with a `render(format)` method, so a new kind is an addition too. It becomes worth making when a request for a new event kind arrives.
+6. _Check the finish line._ Adding the third format is one new class and one line where the format is chosen. Behaviour was preserved if the characterisation suite passed unchanged after every step, and the refactored function agrees with the original on the same inputs, which the tests above check directly.
+
+
+</details>
 
 </details>
