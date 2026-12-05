@@ -685,9 +685,13 @@ Work through the following:
 6. _Test it._ Write a test double for your interface and two tests that use it: one where rates are available, and one where the service is unreachable. Neither test may make a network call.
 7. _Consider staleness._ A rate fetched an hour ago may no longer be correct. Describe one design that makes the age of the data visible to a caller. Say whether the existing `retrievedAt` field is enough to support it, and if not, what you would add to `RateTable`.
 
-<!-- Potential unverified solution:
+<details class="tooltip deep-dive">
+<summary>Solution</summary>
+
+<CollapsibleCode>
 
 ```typescript
+
 import { describe, test, expect } from "vitest";
 import { z } from "zod";
 
@@ -894,6 +898,20 @@ describe("PriceDisplay", () => {
         );
         expect(await display.describe(37, "USD", "CAD")).to.equal("rates unavailable (could not reach the rates service)");
     });
+    test("reports when the requested currency is unavailable", async () => {
+        const table: RateTable = {
+            base: "CAD",
+            retrievedAt: 1,
+            rates: { EUR: 0.68 }
+        };
+
+        const display: PriceDisplay = new PriceDisplay(
+            new StubRates({ ok: true, value: table })
+        );
+
+        expect(await display.describe(37, "USD", "CAD"))
+            .to.equal("no rate for USD");
+    });
 });
 
 describe("toRateTable", () => {
@@ -905,9 +923,40 @@ describe("toRateTable", () => {
         expect(toRateTable({ base: "CAD", retrievedAt: 1, rates: { USD: "0.74" } }))
             .to.deep.equal({ ok: false, error: "rate for USD is not a number" });
     });
+    test("rejects a negative rate", () => {
+        const raw: unknown = {
+            base: "CAD",
+            retrievedAt: 1,
+            rates: { USD: -0.74 }
+        };
+
+        expect(toRateTable(raw).ok).to.equal(false);
+        expect(toRateTableWithSchema(raw).ok).to.equal(false);
+    });
     test("rejects a zero rate and accepts an empty table", () => {
         expect(toRateTable({ base: "CAD", retrievedAt: 1, rates: { USD: 0 } }).ok).to.equal(false);
         expect(toRateTable({ base: "CAD", retrievedAt: 1, rates: {} }).ok).to.equal(true);
+    });
+    test("rejects responses with missing required fields", () => {
+        const missingBase: unknown = {
+            retrievedAt: 1,
+            rates: { USD: 0.74 }
+        };
+
+        const missingTimestamp: unknown = {
+            base: "CAD",
+            rates: { USD: 0.74 }
+        };
+
+        const missingRates: unknown = {
+            base: "CAD",
+            retrievedAt: 1
+        };
+
+        for (const raw of [missingBase, missingTimestamp, missingRates]) {
+            expect(toRateTable(raw).ok).to.equal(false);
+            expect(toRateTableWithSchema(raw).ok).to.equal(false);
+        }
     });
     test("the schema version agrees on all of these", () => {
         expect(toRateTableWithSchema(sample)).to.deep.equal({ ok: true, value: sample });
@@ -918,7 +967,10 @@ describe("toRateTable", () => {
         expect(toRateTableWithSchema({ base: "CAD", retrievedAt: 1, rates: {}, source: "ecb" }).ok).to.equal(true);
     });
 });
+
 ```
+
+</CollapsibleCode>
 
 Model answers for the discussion parts.
 
@@ -929,6 +981,7 @@ Model answers for the discussion parts.
 5. See `RateSource` and `RatesServiceClient` above. Switching provider means one new adapter (its URL, its JSON shape, its converter) and one line in the composition root. `RateSource`, `PriceDisplay`, its tests and `StubRates` do not change.
 6. See `StubRates` and the two `PriceDisplay` tests above; neither touches the network.
 7. _Consider staleness._ Record when the table was obtained and expose it, so a caller can show "rates as of 10:42" or refuse to convert when the table is older than a threshold. `retrievedAt` says when the service computed the rates, in the service's clock, which is a claim we did not make and cannot check against ours. Add our own `fetchedAt: number` (milliseconds since the epoch, our clock) to `RateTable`, set by the adapter from a time it is given rather than reads (controllability, Chapter 12), and keep `retrievedAt` as the service's statement.
--->
+
+</details>
 
 </details>

@@ -340,7 +340,10 @@ Work through the following:
 5. _Ask why it was possible._ The documentation says that both parameters are hours from 0 to 23, but nothing enforces this. Describe a design change, using an idea from an earlier chapter, that would have made this fault impossible or caught it at the edge.
 6. _Guard it._ Write the regression test, and say what you would check about that test before trusting the fix. Then decide whether this function belongs in a published API, and if it did, what the compatibility consequences of your fix would be.
 
-<!-- Potential unverified solution:
+<details class="tooltip deep-dive">
+<summary>Solution</summary>
+
+<CollapsibleCode>
 
 ```typescript
 import { describe, test, expect } from "vitest";
@@ -397,14 +400,18 @@ describe("shiftLength", () => {
 });
 ```
 
+</CollapsibleCode>
+
 Model answers for the discussion parts.
 
 1. _Separate the two._ The fault is `return endHour - startHour`, which ignores that a shift can cross midnight. The failure is the report showing `-17` hours and payroll rejecting the run, and the failure is what the supervisor observed. Between them is the incorrect state: the negative length that the call produced and whatever stored it.
 2. _Reproduce it._ `shiftLength(22, 5)` returns `-17`. Overnight shifts are the ones where `endHour < startHour`. Because two valid hours produce the wrong answer from a pure function, the reproduction has already ruled out the time clock, payroll, and anything about the particular employee or day.
 3. _Form a hypothesis._ "For every pair with `endHour < startHour`, `shiftLength` returns `endHour - startHour`, a negative number, instead of the elapsed `endHour - startHour + 24`." A single such pair returning a positive value would falsify it. To distinguish it from bad time-clock data, call the function directly with `(22, 5)` in a test, where no clock is involved, and read the employee's raw clock record: if it holds `22` and `5`, the data is valid and the function is at fault.
-4. _Fix the fault._ See `shiftLength` above. The same fault produces every overnight shift wrong: `23` to `0` reports `-23` instead of `1`, `16` to `2` reports `-14`, weekly totals that add these are wrong by a multiple of 24, and overtime detection never fires for an overnight shift.
-5. _Ask why it was possible._ Make the shift a value: a `Shift` value object (Chapter 13) built from its two hours, whose constructor refuses anything outside 0 to 23 (the edge, Chapter 18) and which computes its own length, so an invalid hour cannot reach the arithmetic. Or record clock-in and clock-out as timestamps in milliseconds since the epoch, so the subtraction is right for any shift and there is no wraparound to get wrong.
+4. _Fix the fault._ See `shiftLength` above. The same fault produces every overnight shift wrong: `23` to `0` reports `-23` instead of `1`, `16` to `2` reports `-14`, weekly totals that add these are wrong by a multiple of 24, and this also affects any further calculation based on these wrong hours.
+5. _Ask why it was possible._ Make the shift a value: a `Shift` value object (Chapter 13) built from its two hours, whose constructor refuses anything outside 0 to 23 (the edge, Chapter 18) and which computes its own length, so an invalid hour cannot reach the arithmetic. However, this does not prevent the overnight shift fault. Or record clock-in and clock-out as timestamps in milliseconds since the epoch, so the subtraction is right for any shift and there is no wraparound to get wrong.
 6. _Guard it._ The regression test is "an overnight shift from 22 to 5 is 7 hours". Before trusting it, run it against the unfixed function and watch it fail with `-17`; the first test above records that. If `shiftLength` were a published operation, the fix changes the result for every input with `endHour < startHour`. A client that compensated by adding 24 to a negative result keeps working, because that branch no longer fires, but a client that used the negative sign to detect overnight shifts silently stops detecting them. Of Chapter 19's options, ship it as a fix with release notes describing the old and new behaviour, since a negative length could not have been relied on as correct. The added assertions are different: they reject inputs outside 0 to 23 that used to be accepted, which is a breaking tightening, so either keep them out of the published version or treat them as a major change.
--->
+
+
+</details>
 
 </details>

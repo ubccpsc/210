@@ -424,7 +424,10 @@ Work through the following:
 5. _Create the extension point, then use it._ Describe the two commits: the structural one that adds no feature, and the behavioural one that adds it. Say exactly what evidence would show that the first commit changed no behaviour.
 6. _Judge completion._ List what would have to be true for you to call the second request done. Then answer the long-term question: is the next feature of this kind cheaper or more expensive than it was before you started?
 
-<!-- Potential unverified solution:
+<details class="tooltip deep-dive">
+<summary>Solution</summary>
+
+<CollapsibleCode>
 
 ```typescript
 import { describe, test, expect } from "vitest";
@@ -509,7 +512,7 @@ class LendingDesk {
     private readonly loans: LoanStore;
     private readonly rule: OverdueRule;
     private readonly observers: LoanObserver[];
-
+    private counter: number = 1;
     /**
      * Creates a desk over a loan store.
      *
@@ -529,19 +532,29 @@ class LendingDesk {
                 return { ok: false, error: "holding " + holdingId + " is already on loan" };
             }
         }
-        const loan: Loan = { id: "L" + (this.loans.all().length + 1), memberId: memberId, holdingId: holdingId, checkedOutAt: now };
+        const loan: Loan = { id: "L" + (this.counter++), memberId: memberId, holdingId: holdingId, checkedOutAt: now };
         this.loans.add(loan);
         return { ok: true, value: loan };
     }
 
     public checkIn(loanId: string, now: number): Result<Loan, string> {
+        /**
+         * Checks in an item and notifies the registered observers.
+         * Observer failures are logged and do not affect the
+         * success of the check-in.
+         */
         const loan: Loan | undefined = this.loans.find(loanId);
         if (loan === undefined) {
             return { ok: false, error: "no loan " + loanId };
         }
         this.loans.remove(loanId);
         for (const observer of this.observers) {
-            observer.loanEnded(loan, now);
+            try {
+                observer.loanEnded(loan, now);
+            } catch (error) {
+                console.log("Loan observer failed:");
+                console.log(error);
+            }
         }
         return { ok: true, value: loan };
     }
@@ -606,6 +619,11 @@ class RecordingNotifier implements Notifier {
     public readonly sent: string[] = [];
     public send(memberId: string, message: string): void { this.sent.push(memberId + ": " + message); }
 }
+class FailingNotifier implements Notifier {
+    public send(memberId: string, message: string): void {
+        throw new Error("Notification channel unavailable");
+    }
+}
 
 class FixedReservations implements ReservationStore {
     private readonly queue: { [holdingId: string]: string[] };
@@ -630,6 +648,7 @@ describe("ShortLoanRule", () => {
 });
 
 describe("LendingDesk with observers", () => {
+    
     test("with no observers, a desk behaves as before", () => {
         const desk: LendingDesk = new LendingDesk(new MemoryLoans(), new StandardRule());
         const loan: Result<Loan, string> = desk.checkOut("m1", "H7", 0);
@@ -658,8 +677,47 @@ describe("LendingDesk with observers", () => {
         desk.checkIn("L1", dayMs);
         expect(notifier.sent).to.deep.equal([]);
     });
+    test("check-in succeeds even when notification fails", () => {
+        const loans: LoanStore = new MemoryLoans();
+        const desk: LendingDesk = new LendingDesk(
+            loans,
+            new StandardRule(),
+            [
+                new ReservationNotifier(
+                    new FixedReservations({ H7: ["m2"] }),
+                    new FailingNotifier()
+                )
+            ]
+        );
+
+        desk.checkOut("m1", "H7", 0);
+
+        expect(desk.checkIn("L1", dayMs).ok).to.equal(true);
+        expect(loans.find("L1")).to.equal(undefined);
+    });
+    test("loan identifiers remain unique after check-in", () => {
+        const loans: LoanStore = new MemoryLoans();
+        const desk: LendingDesk = new LendingDesk(
+            loans, new StandardRule()
+        );
+
+        desk.checkOut("m1", "H7", 0);
+        desk.checkOut("m2", "H8", 0);
+        desk.checkIn("L1", dayMs);
+        desk.checkOut("m3", "H9", dayMs);
+
+        expect(loans.all().map((loan: Loan) => loan.id))
+            .to.deep.equal(["L2", "L3"]);
+    });
 });
 ```
+
+</CollapsibleCode>
+
+
+
+
+
 
 Model answers for the discussion parts.
 
@@ -667,8 +725,8 @@ Model answers for the discussion parts.
 2. _Predict the cost._ Short loans are cheap: `OverdueRule` is an interface the desk receives through its constructor, so the change is a new implementation and one line where the desk is built. Reservations are expensive: the desk has `checkIn`, but it announces nothing, and there is no reservation store, no notifier, and no concept of an item becoming available.
 3. _Use the extension point._ See `ShortLoanRule` above. Created: `ShortLoanRule.ts` and its test file. Edited: one line in the composition root, where `new StandardRule()` becomes `new ShortLoanRule(shortLoanHoldings, new StandardRule())`. `LendingDesk`, `Loan` and `LoanStore` do not change.
 4. _Find the missing extension point._ Forced in: `checkIn(loanId: string, now: number, reservations?: ReservationStore, notifier?: Notifier)`, which after removing the loan looks up the holding's queue and sends a message. Problems: `checkIn` is now a command that also runs a notification policy, so who is told and what is said live in the desk, where the next policy question will be added beside them; two parameters travel through every caller of `checkIn`, carried by code that never uses them (scattering, Chapter 17); every test of `checkIn` now has to consider notifications, and testing a notification needs a whole desk; the desk gains two concrete collaborators it did not need (coupling, Chapter 17); and because both parameters are optional, some callers will notify and others will silently not.
-5. _Create the extension point, then use it._ First commit: `LoanObserver`, an `observers` constructor parameter with a default of `[]`, and a loop in `checkIn` that tells each observer. No feature is added. The evidence that nothing changed: the existing suite passes with no test edited, the diff touches no test file, and a new test (the first `LendingDesk` test above) shows a desk built with no observers behaves exactly as before, because the loop runs zero times. Second commit: `ReservationNotifier`, its two collaborators' contracts, the tests above, and one line in the composition root.
+5. _Create the extension point, then use it._ First commit: `LoanObserver`, an `observers` constructor parameter with a default of `[]`, and a loop in `checkIn` that tells each observer. No feature is added. The evidence that nothing changed: the existing suite passes with no test edited, and a new test (the first `LendingDesk` test above) shows a desk built with no observers behaves exactly as before, because the loop runs zero times. Second commit: `ReservationNotifier`, its two collaborators' contracts, the tests above, and one line in the composition root.
 6. _Judge completion._ Done when: the notifier has tests for a waiting member, for nobody waiting, and for a channel that fails; the whole suite passes; `LendingDesk`'s documentation says it tells its observers when a loan ends, and `ReservationStore` and `Notifier` are documented; no new smells (the desk did not grow a conditional); and the composition root wires it in. The next feature of this kind, such as telling staff when an overdue item comes back or updating a display, is cheaper than before: it is one more `LoanObserver`.
--->
 
+</details>
 </details>
