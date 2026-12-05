@@ -54,7 +54,7 @@ Terms introduced in **bold** throughout the textbook, linked to the section wher
 
 - **Call Stack** — [Designing for Failure § Throwing an Exception](/part1/08_errors#throwing-an-exception)
 - **Callback** — [Asynchronous Effects and Time § Callbacks](/part1/07_async#callbacks)
-- **Characterisation Test** — [Code Quality and Refactoring § Risk Now, Benefit Later](/part3/04_refactoring#risk-now-benefit-later)
+- **Characterization Test** — [Code Quality and Refactoring § Risk Now, Benefit Later](/part3/04_refactoring#risk-now-benefit-later)
 - **Class** — [Building Abstractions with Classes](/part2/01_abstraction#building-abstractions-with-classes)
 - **Client** — [Maintaining Invariants § Constructor Functions](/part1/04_maintaining-invariants#constructor-functions)
 - **Closed for Modification** — [Growing Systems with the Open/Closed Principle § Open and Closed](/part2/07_ocp#open-and-closed)

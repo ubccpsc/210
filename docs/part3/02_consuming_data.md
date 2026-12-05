@@ -691,11 +691,10 @@ Work through the following:
 <CollapsibleCode>
 
 ```typescript
-
 import { describe, test, expect } from "vitest";
 import { z } from "zod";
 
-// Chapter 18 exercise: Consuming a Currency Service (questions 2, 3, 5 and 6)
+// Chapter 18 exercise: Consuming a Currency Service (steps 2, 3, 5 and 6)
 
 type Result<T, E> = { ok: true; value: T } | { ok: false; error: E };
 
@@ -711,10 +710,10 @@ type RateTable = {
     rates: { [currency: string]: number };
 };
 
-// Question 2: closing the type hole by hand.
+// Step 2: closing the type hole by hand.
 // Decisions: a rate of 0 or below is rejected, since a non-positive multiplier cannot be
 // a price; an empty rates object is accepted, since a table with no rates is still a
-// well-formed answer, and the display will simply have nothing to convert.
+// well-formed answer, and the display will have nothing to convert.
 
 /**
  * Converts an unvalidated response body into a RateTable.
@@ -759,7 +758,7 @@ function toRateTable(raw: unknown): Result<RateTable, string> {
     return { ok: true, value: { base: base, retrievedAt: retrievedAt, rates: checked } };
 }
 
-// Question 3: the same checks as a schema. The type is derived from the schema.
+// Step 3: the same checks as a schema. The type is derived from the schema.
 const RateTableSchema: z.ZodObject<{
     base: z.ZodString;
     retrievedAt: z.ZodNumber;
@@ -772,6 +771,13 @@ const RateTableSchema: z.ZodObject<{
 
 type RateTableFromSchema = z.infer<typeof RateTableSchema>;
 
+/**
+ * Converts an unvalidated response body into a RateTable by using the schema.
+ *
+ * @param {unknown} raw the parsed body, of unknown shape.
+ * @returns {Result<RateTableFromSchema, string>} ok: true with a valid table, or ok: false
+ * with a description of the problems found.
+ */
 function toRateTableWithSchema(raw: unknown): Result<RateTableFromSchema, string> {
     const parsed: z.ZodSafeParseResult<RateTableFromSchema> = RateTableSchema.safeParse(raw);
     if (parsed.success === false) {
@@ -780,7 +786,7 @@ function toRateTableWithSchema(raw: unknown): Result<RateTableFromSchema, string
     return { ok: true, value: parsed.data };
 }
 
-// Question 5: the contract the rest of the program depends on.
+// Step 5: the contract the rest of the program depends on.
 /**
  * A source of current exchange rates.
  */
@@ -864,7 +870,7 @@ class PriceDisplay {
     }
 }
 
-// Question 6: a test double and two tests that make no network call.
+// Step 6: a test double and three tests that make no network call.
 class StubRates implements RateSource {
     /** The answer every call returns. */
     private readonly answer: Result<RateTable, string>;
@@ -967,20 +973,26 @@ describe("toRateTable", () => {
         expect(toRateTableWithSchema({ base: "CAD", retrievedAt: 1, rates: {}, source: "ecb" }).ok).to.equal(true);
     });
 });
-
 ```
 
 </CollapsibleCode>
 
 Model answers for the discussion parts.
 
-1. _Name the failures._ The network is down or the host does not resolve: `fetch` rejects, nothing catches it, and the caller receives a rejected promise. The service answers with an error status: not detected, `response.json()` parses the error body (or rejects if it is not JSON), and the caller receives whatever that was, labelled a `RateTable`. The body is not valid JSON: `response.json()` rejects, uncaught. The body is JSON of the wrong shape (a missing `rates`, rates sent as strings, a renamed field in a new version): not detected, because the `as` claim hands the caller a value typed `RateTable` that is not one, and the failure appears later, for example as `NaN` prices. An unknown base currency: whatever the service does about it (a `400`, or an empty `rates`), the code treats it like any other response. Stale data is not a failure of the call; see question 7.
-2. See `toRateTable` above. Decisions: a rate of `0` or below is rejected, because a non-positive multiplier cannot be a price; an empty `rates` object is accepted, because a table with no rates is still a well-formed answer and the display simply has nothing to convert.
+1. _Name the failures._
+   - The network is down or the host does not resolve: `fetch` rejects, nothing catches it, and the caller receives a rejected promise.
+   - The service answers with an error status: not detected. `response.json()` parses the error body (or rejects if it is not JSON), and the caller receives whatever that was, labelled a `RateTable`.
+   - The body is not valid JSON: `response.json()` rejects, uncaught.
+   - The body is JSON of the wrong shape (a missing `rates`, rates sent as strings, a renamed field in a new version): not detected, because the `as` claim hands the caller a value typed `RateTable` that is not one. The failure appears later, for example as `NaN` prices.
+   - The base currency is unknown: whatever the service does about it (a `400`, or an empty `rates`), the code treats it like any other response.
+
+   Stale data is not a failure of the call; see step 7.
+2. See `toRateTable` above. Decisions: a rate of `0` or below is rejected, because a non-positive multiplier cannot be a price; an empty `rates` object is accepted, because a table with no rates is still a well-formed answer and the display has nothing to convert.
 3. See `RateTableSchema` above. The schema version is a few lines against about thirty. Its constraints are stated once, where the field is declared (`z.number().positive()`), and read as a description rather than a sequence of checks. When the service adds a field, both versions accept the response: the hand-written converter copies only the fields it knows, and Zod strips unknown keys. When the service renames or removes a field, both reject it with a message; Zod's names the path.
-4. Return a `Result`. The immediate caller is the price display, which must show something either way, so an unavailable rate is a routine outcome handled right where it is detected (Chapter 8's case for a failure value) and nothing further up needs to abort. That matches `safeParse`; `parse` would suit a batch job where a bad response should abort the run and be handled far above.
+4. Return a `Result`. The immediate caller is the price display, which must show something either way, so an unavailable rate is a routine outcome handled where it is detected ([Chapter 8](../part1/08_errors#results-or-exceptions)'s case for a failure value) and nothing further up needs to abort. That matches `safeParse`; `parse` would suit a batch job where a bad response should abort the run and be handled far above.
 5. See `RateSource` and `RatesServiceClient` above. Switching provider means one new adapter (its URL, its JSON shape, its converter) and one line in the composition root. `RateSource`, `PriceDisplay`, its tests and `StubRates` do not change.
-6. See `StubRates` and the two `PriceDisplay` tests above; neither touches the network.
-7. _Consider staleness._ Record when the table was obtained and expose it, so a caller can show "rates as of 10:42" or refuse to convert when the table is older than a threshold. `retrievedAt` says when the service computed the rates, in the service's clock, which is a claim we did not make and cannot check against ours. Add our own `fetchedAt: number` (milliseconds since the epoch, our clock) to `RateTable`, set by the adapter from a time it is given rather than reads (controllability, Chapter 12), and keep `retrievedAt` as the service's statement.
+6. See `StubRates` and the three `PriceDisplay` tests above; none touches the network.
+7. _Consider staleness._ Record when the table was obtained and expose it, so a caller can show "rates as of 10:42" or refuse to convert when the table is older than a threshold. `retrievedAt` says when the service computed the rates, in the service's clock, which is a claim we did not make and cannot check against ours. Add our own `fetchedAt: number` (milliseconds since the epoch, our clock) to `RateTable`, set by the adapter from a time it is given rather than reads (controllability, [Chapter 12](../part2/03_encapsulation#designing-for-testability)), and keep `retrievedAt` as the service's statement.
 
 </details>
 

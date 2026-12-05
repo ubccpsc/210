@@ -453,10 +453,9 @@ Work through the following:
 <CollapsibleCode>
 
 ```typescript
-
 import { describe, test, expect } from "vitest";
 
-// Chapter 19 exercise: Publishing a Booking API (questions 2, 3 and 4)
+// Chapter 19 exercise: Publishing a Booking API (steps 2, 3 and 4)
 
 type Result<T, E> = { ok: true; value: T } | { ok: false; error: E };
 
@@ -468,7 +467,7 @@ class RoomId {
     /**
      * Wraps a room identifier.
      *
-     * @param {string} value the identifier; must not be empty.
+     * @param {string} value the identifier.
      */
     public constructor(value: string) {
         this.value = value;
@@ -492,7 +491,7 @@ class UserId {
     /**
      * Wraps a user identifier.
      *
-     * @param {string} value the identifier; must not be empty.
+     * @param {string} value the identifier.
      */
     public constructor(value: string) {
         this.value = value;
@@ -507,36 +506,60 @@ class UserId {
         return this.value;
     }
 }
-/** Represents a starting time in milliseconds since the epoch (UTC). */
+
+/** A starting time. A value object, so a StartTime cannot be passed where a Duration is expected. */
 class StartTime {
+    /** The time, in milliseconds since the epoch (UTC). */
     private readonly value: number;
 
+    /**
+     * Wraps a starting time.
+     *
+     * @param {number} value the time, in milliseconds since the epoch (UTC).
+     */
     public constructor(value: number) {
         this.value = value;
     }
 
+    /**
+     * Returns the time as a number.
+     *
+     * @returns {number} the time, in milliseconds since the epoch (UTC).
+     */
     public getValue(): number {
         return this.value;
     }
 }
 
-/** Represents a duration in whole minutes. */
+/** A duration. */
 class Duration {
+    /** The duration, in minutes. */
     private readonly value: number;
 
+    /**
+     * Wraps a duration.
+     *
+     * @param {number} value the duration, in minutes.
+     */
     public constructor(value: number) {
         this.value = value;
     }
 
+    /**
+     * Returns the duration as a number.
+     *
+     * @returns {number} the duration, in minutes.
+     */
     public getValue(): number {
         return this.value;
     }
 }
+
 /** A span of time with distinct types for its start and duration. */
 type TimeSlot = {
     /** When the slot begins. */
     start: StartTime;
-    /** How long the slot lasts. Must be at least 1 minute. */
+    /** How long the slot lasts; a whole number of minutes, at least 1. */
     minutes: Duration;
 };
 
@@ -550,11 +573,15 @@ type BookingRequest = {
     slot: TimeSlot;
 };
 
+/** A confirmed booking. */
 type Booking = {
-    /** The booking's identifier. */
+    /** The booking's identifier; unique within the service. */
     id: string;
+    /** The room that is booked. */
     room: RoomId;
+    /** Who the booking is for. */
     user: UserId;
+    /** When, and for how long. */
     slot: TimeSlot;
 };
 
@@ -568,8 +595,9 @@ type BookingError =
 class BookingService {
     /** The rooms that exist, by identifier. */
     private readonly rooms: string[];
-    /** Opening hours in milliseconds past midnight UTC: bookings must start and end inside them. */
+    /** Opening time in milliseconds past midnight UTC; no booking starts before it. */
     private readonly opensAt: number;
+    /** Closing time in milliseconds past midnight UTC; after opensAt, and no booking ends after it. */
     private readonly closesAt: number;
     /** Every booking made so far. */
     private readonly bookings: Booking[];
@@ -606,10 +634,10 @@ class BookingService {
         if (this.rooms.includes(request.room.toString()) === false) {
             return { ok: false, error: { kind: "unknown-room", room: request.room.toString() } };
         }
-        
+
         const start: number = request.slot.start.getValue();
         const minutes: number = request.slot.minutes.getValue();
-        if (!Number.isInteger(minutes) || minutes < 1) {
+        if (Number.isInteger(minutes) === false || minutes < 1) {
             return {
                 ok: false,
                 error: {
@@ -769,10 +797,6 @@ describe("BookingService.book", () => {
             }
         });
     });
-
-   
-
- 
 });
 ```
 
@@ -781,10 +805,16 @@ describe("BookingService.book", () => {
 Model answers for the discussion parts.
 
 1. _Trim the surface._ Keep `BookingService` (the operation), and `Room`, `Booking` and `TimeSlot`, which appear in its signatures (re-exported with `export type`). Remove `SqlConnection`: clients would open their own connections and depend on the schema, and the choice of database would become permanent. Remove `validateWithZod`: it puts Zod's types in the contract, so Zod's next major version becomes our breaking change. Remove `RoomRow` and `BookingRow`: they are the storage shape, and clients that read rows directly break on every column rename.
-2. _Find the misuse._ Three calls that compile and are wrong: `roomId` and `userId` swapped (both strings); `start` and `minutes` swapped (both numbers); `allowOverlap` and `notify` swapped, or either passed as a meaningless `true` (both booleans, the control coupling of Chapter 17). The redesign above takes one `BookingRequest`, so every argument is named at the call site; `RoomId` and `UserId` are value objects (Chapter 13), so swapping them no longer compiles; `StartTime` and `Duration` are also distinct value objects within `TimeSlot`, so swapping `start` and `minutes` no longer compiles. A negative duration is handled in runtime. The two booleans are gone: whether overlaps are allowed is the service's policy, not a per-call flag, and notification is a separate operation (command-query separation, Chapter 22), so `book` only books.
-3. _Design the failures._ `BookingError` is a tagged union a client branches on, and `book` returns a `Result`. Every failure is a routine outcome the scheduling tool shows its user, the caller is the right place to handle it, and a `Result` makes handling it unavoidable. The documentation says the list is complete, so adding a new case is a breaking change (the deep dive in Designing the Failures).
+2. _Find the misuse._ Three calls that compile and are wrong: `roomId` and `userId` swapped (both strings); `start` and `minutes` swapped (both numbers); `allowOverlap` and `notify` swapped, or either passed as a meaningless `true` (both booleans, the control coupling of [Chapter 17](./01_coupling#degrees-of-coupling)). The redesign above takes one `BookingRequest`, so every argument is named at the call site. `RoomId` and `UserId` are value objects ([Chapter 13](../part2/04_flexibility#immutable-values)), so swapping them no longer compiles. `StartTime` and `Duration` are also distinct value objects within `TimeSlot`, so swapping `start` and `minutes` no longer compiles. A duration that is negative or not a whole number is rejected at runtime. The two booleans are gone: whether overlaps are allowed is the service's policy, not a per-call flag, and notification is a separate operation, so `book` only books.
+3. _Design the failures._ `BookingError` is a tagged union a client branches on, and `book` returns a `Result`. Every failure is a routine outcome the scheduling tool shows its user, the caller is the right place to handle it, and a `Result` makes handling it unavoidable. The documentation says the list is complete, so adding a new case is a breaking change (the deep dive in [Designing the Failures](#designing-the-failures)).
 4. See the documentation comment on `book` above. The non-promises: callers may not rely on the format of a booking's id, which leaves us free to move from counters to generated identifiers, and may not rely on which overlapping booking is reported, which leaves the overlap search free to change order or run against a database index.
-5. _Judge six changes._ Adding an optional `title`: safe. Renaming `minutes` to `durationMinutes`: with the options object it is breaking and the compiler catches it in every client; with the original positional signature it would have broken nobody, because positional parameter names are not part of the call. Rejecting bookings longer than eight hours: breaking, and no compiler sees it; clients find out at runtime. Adding `createdAt` to `Booking`: usually safe, except for clients that build `Booking` literals themselves (test doubles), where the compiler catches the missing field. Changing `start` from local time to UTC: breaking and silent, the `lastSeenAt` case from Breaking Changes. Adding a new failure case: breaking; a client's `if` chain still compiles and falls through to whatever its last branch does.
+5. _Judge six changes._
+   - Adding an optional `title`: safe.
+   - Renaming `minutes` to `durationMinutes`: with the options object it is breaking, and the compiler catches it in every client. With the original positional signature it would have broken nobody, because positional parameter names are not part of the call.
+   - Rejecting bookings longer than eight hours: breaking, and no compiler sees it. Clients find out at runtime.
+   - Adding `createdAt` to `Booking`: usually safe, except for clients that build `Booking` literals themselves (test doubles), where the compiler catches the missing field.
+   - Changing `start` from local time to UTC: breaking and silent, the `lastSeenAt` case from [Breaking Changes](#breaking-changes).
+   - Adding a new failure case: breaking. A client's `if` chain still compiles and falls through to whatever its last branch does.
 6. _Publish it twice._ `POST /v1/rooms/{roomId}/bookings` with a body `{ "userId": "u1", "start": 1735725600000, "minutes": 60 }`, answering `201` with the booking. Failures: `404` for an unknown room, `409` for a taken slot, `422` for a slot outside opening hours (`400` is also defensible), and `400` for invalid duration. Error shape: `{ "error": { "code": "slot-taken", "message": "Room r1 is booked until 11:00.", "conflictingBooking": "b1" } }`, where `code` is the contract and `message` is not. What differs: failures are status codes plus a coded body rather than a `Result`; the room is part of the URL, because it is the resource being acted on; identifiers are plain strings, because value objects do not cross the wire; the version is in the path; and because `POST` is not idempotent, the service should accept a client-supplied key so a retried request does not book twice.
 
 </details>

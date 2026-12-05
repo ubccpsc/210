@@ -677,7 +677,12 @@ The revised class keeps its entries `private`, takes the player and score as sep
 import { describe, test, expect, beforeEach } from "vitest";
 
 /** One player's best score. */
-type Entry = { player: string; score: number };
+type Entry = {
+    /** The player's name. */
+    player: string;
+    /** The highest score the player has achieved. */
+    score: number;
+};
 
 /** The best score each player has achieved. */
 class Leaderboard {
@@ -765,7 +770,7 @@ describe("Leaderboard", () => {
 </CollapsibleCode>
 
 1. _Visibility._ `entries` must be `private`. While it is public, any code can add a second entry for a player, lower a score, or empty the array, so the rule that each player appears once with their best score depends on every caller.
-2. _Return types._ If `topScores` returns the stored array, a caller can `push` onto it, `splice` it, or change an entry's score, and the leaderboard changes too. Copying the array is not enough, because the copy still holds the same `Entry` objects. Returning `Entry[]` also commits the class to that shape for as long as callers read it. `ranking(): string[]` and `scoreFor` return only names and numbers, which give a caller no way back into the leaderboard.
+2. _Return types._ If `topScores` returns the stored array, a caller can `push` onto it, `splice` it, or change an entry's score, and the leaderboard changes too. Copying the array is not enough, because the copy still holds the same `Entry` objects. Returning `Entry[]` also commits the class to that shape for as long as callers read it. `ranking(): string[]` and `scoreFor` return only names and numbers, which give a caller nothing that can change the leaderboard.
 3. _Parameter types._ `record(entry: Entry)` makes callers build the leaderboard's storage shape. `record(player, score)` asks only for the two facts.
 
 With the revised class, switching to a `Map<string, number>` changes only the method bodies. Keeping only the top ten also stays inside the class, although `scoreFor` would then return 0 for a player who has dropped out of the top ten, which callers can observe. With the original class, any caller that read `entries`, built an `Entry`, or held one returned by `topScores` would have to change.

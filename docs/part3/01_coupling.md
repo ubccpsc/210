@@ -805,11 +805,10 @@ Work through the following:
 
 <CollapsibleCode>
 
-
 ```typescript
 import { describe, test, expect } from "vitest";
 
-// Chapter 17 exercise: A Bike-Share Maintenance Report (questions 3 and 4)
+// Chapter 17 exercise: A Bike-Share Maintenance Report (steps 3 and 4)
 
 /** A bike that reports its own faults. */
 class Bike {
@@ -970,7 +969,7 @@ class MaintenanceReport {
     }
 }
 
-// Question 4: a test double, and a test that builds no Network, Station, Dock or Bike.
+// Step 4: a test double, and a test that builds no Network, Station, Dock or Bike.
 class StubSource implements AttentionSource {
     /** The labels every call returns. */
     private readonly labels: string[];
@@ -1017,14 +1016,16 @@ describe("Network", () => {
     });
 });
 ```
+
 </CollapsibleCode>
+
 Model answers for the discussion parts.
 
-1. _Map the dependencies._ `MaintenanceReport` depends on `Network` (it has a `stations` array), `Station` (it has a `name` and a `docks` array), `Dock` (it has an `id`, and a `bike` that may be `null`) and `Bike` (it has a `faultCount`, and more than two faults means the bike needs attention). The graph is a chain, `MaintenanceReport` to `Network` to `Station` to `Dock` to `Bike`, with three extra arrows from `MaintenanceReport` straight to `Station`, `Dock` and `Bike`, because `lines()` reads all four. A change to `Bike` (renaming `faultCount`, storing faults as a list, changing the threshold) can break `Dock`, which holds one, and `MaintenanceReport`, which reads one; nothing shields the report.
-2. _Classify the coupling._ Content coupling: `if (bike.faultCount > 2)` reads a bike's internal state and applies a rule about it that belongs to `Bike`. The chain `this.network.stations`, `station.docks`, `dock.bike` also reaches past every neighbour (the Law of Demeter from Reaching Past a Neighbour).
-3. and 4. See the code above: each class answers for its own contents, `AttentionSource` is the one interface the report depends on, and `StubSource` lets the report be tested without a `Network`, `Station`, `Dock` or `Bike`.
-5. _Judge what remains._ Necessary: the report has to learn from the network which docks need attention, which is one method on one interface, data coupling. Incidental: that stations hold docks, that docks hold bikes, that attention means more than two faults, and every field name. One direct call on a concrete class is left: `Station` calls `needsAttention()` on its `Dock`s (and `Dock` on its `Bike`). A station owns its docks, the two change together, and a test can build a `Dock` in one line, so an interface between them would add a name without removing a reason to change. The composition root also names the concrete `Network`, because construction has to happen somewhere.
-
+1. _Map the dependencies._ `MaintenanceReport` depends on `Network` (it has a `stations` array), `Station` (it has a `name` and a `docks` array), `Dock` (it has an `id`, and a `bike` that may be `null`) and `Bike` (it has a `faultCount`, and more than two faults means the bike needs attention). The graph is a chain, `MaintenanceReport` to `Network` to `Station` to `Dock` to `Bike`, with three extra arrows from `MaintenanceReport` straight to `Station`, `Dock` and `Bike`, because `lines()` reads all four. A change to `Bike` (renaming `faultCount`, storing faults as a list, changing the threshold) can break `Dock`, which holds one, and `MaintenanceReport`, which reads one; nothing protects the report from those changes.
+2. _Classify the coupling._ Content coupling: `if (bike.faultCount > 2)` reads a bike's internal state and applies a rule about it that belongs to `Bike`. The chain `this.network.stations`, `station.docks`, `dock.bike` also reaches past every neighbour (the Law of Demeter from [Reaching Past a Neighbour](#reaching-past-a-neighbour)).
+3. See the code above: each class answers for its own contents, and `AttentionSource` is the one interface the report depends on.
+4. `StubSource` lets the report be tested without a `Network`, `Station`, `Dock` or `Bike`.
+5. _Judge what remains._ Necessary: the report has to learn from the network which docks need attention, which is one method on one interface, data coupling. Incidental: that stations hold docks, that docks hold bikes, that attention means more than two faults, and every field name. One direct call on a concrete class is left: `Station` calls `needsAttention()` on its `Dock`s (and `Dock` on its `Bike`). A station owns its docks, the two change together, and a test can build a `Dock` in one line, so an interface between them would add a name without removing a reason to change. The composition root also names the concrete `Network`, because some code has to construct the network.
 
 </details>
 

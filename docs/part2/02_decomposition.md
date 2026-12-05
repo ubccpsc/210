@@ -167,10 +167,6 @@ For the play-history version of `Playlist` from the start of this chapter, take 
 Everything that does not mention the current index is the play-history material. It is a second complete responsibility with its own invariant, and it should become its own class.
 </details>
 
-<!-- Potential unverified solution:
-
-The Solution deep dive above is the model answer. There is no code to verify: the exercise reads the play-history `Playlist` against the navigation invariant.
--->
 
 </details>
 
@@ -465,222 +461,224 @@ Here is the second decomposition in code. `Conversation` composes its `ReadRecei
 <CollapsibleCode>
 
 ```typescript
+import { describe, test, expect, beforeEach } from "vitest";
+import assert from "node:assert/strict";
+
 /** One message in a conversation. */
 type Message = {
-  /** The member who sent the message. */
-  author: string;
-  /** What the message says. */
-  text: string;
-  /** When the message was sent, in milliseconds since 1 January 1970. */
-  sentAt: number;
+    /** The member who sent the message. */
+    author: string;
+    /** What the message says. */
+    text: string;
+    /** When the message was sent, in milliseconds since 1 January 1970. */
+    sentAt: number;
 };
 
 /** How many messages one member has read, counting from the first. */
 type ReadPosition = {
-  /** The member. */
-  member: string;
-  /** The number of messages the member has read. */
-  count: number;
+    /** The member. */
+    member: string;
+    /** The number of messages the member has read. */
+    count: number;
 };
 
-// Owns one invariant: a member's read count never decreases and never exceeds the number of messages.
+/** How far each member has read. A member's read count never decreases and never exceeds the number of messages. */
 class ReadReceipts {
-  /** One position per member; each count is between 0 and the number of messages. */
-  positions: ReadPosition[] = [];
+    /** One position per member; each count is between 0 and the number of messages. */
+    positions: ReadPosition[] = [];
 
-  /**
-   * Records that a member has read the first `count` messages. A count below
-   * the member's current one changes nothing.
-   *
-   * Precondition: count is no greater than messageCount.
-   *
-   * @param {string} member the member who has read.
-   * @param {number} count the number of messages the member has now read.
-   * @param {number} messageCount the number of messages in the conversation.
-   */
-  markRead(member: string, count: number, messageCount: number): void {
-    // you can use exception here as well
-    assert(count <= messageCount, "cannot read past the last message");
-    const position: ReadPosition | undefined = this.positions.find(
-      (p: ReadPosition) => p.member === member,
-    );
-    if (position === undefined) {
-      this.positions.push({ member: member, count: count });
-    } else if (count > position.count) {
-      position.count = count;
+    /**
+     * Records that a member has read the first `count` messages. A count below
+     * the member's current one changes nothing.
+     *
+     * Precondition: count is no greater than messageCount.
+     *
+     * @param {string} member the member who has read.
+     * @param {number} count the number of messages the member has now read.
+     * @param {number} messageCount the number of messages in the conversation.
+     */
+    markRead(member: string, count: number, messageCount: number): void {
+        assert(count <= messageCount, "cannot read past the last message");
+        const position: ReadPosition | undefined = this.positions.find(
+            (p: ReadPosition) => p.member === member,
+        );
+        if (position === undefined) {
+            this.positions.push({ member: member, count: count });
+        } else if (count > position.count) {
+            position.count = count;
+        }
     }
-  }
 
-  /**
-   * Returns the members who have read a message.
-   *
-   * @param {number} index the message's position, counting from 0.
-   * @returns {string[]} the members who have read the message at `index`.
-   */
-  readersOf(index: number): string[] {
-    return this.positions
-      .filter((p: ReadPosition) => p.count > index)
-      .map((p: ReadPosition) => p.member);
-  }
+    /**
+     * Returns the members who have read a message.
+     *
+     * @param {number} index the message's position, counting from 0.
+     * @returns {string[]} the members who have read the message at `index`.
+     */
+    readersOf(index: number): string[] {
+        return this.positions
+            .filter((p: ReadPosition) => p.count > index)
+            .map((p: ReadPosition) => p.member);
+    }
 }
 
-// Owns one invariant: messages are kept in the order they were sent.
+/** A conversation among members. Its messages are kept in the order they were sent. */
 class Conversation {
-  /** The members of the conversation. */
-  members: string[];
-  /** The messages, earliest first; none was sent before the message ahead of it. */
-  messages: Message[];
-  /** How far each member has read. */
-  receipts: ReadReceipts; // a collaborator
+    /** The members of the conversation. */
+    members: string[];
+    /** The messages, earliest first; none was sent before the message ahead of it. */
+    messages: Message[];
+    /** How far each member has read. */
+    receipts: ReadReceipts; // a collaborator
 
-  /**
-   * Creates a conversation with no messages.
-   *
-   * @param {string[]} members the members of the conversation.
-   */
-  constructor(members: string[]) {
-    this.members = members;
-    this.messages = [];
-    this.receipts = new ReadReceipts();
-  }
-
-  /**
-   * Adds a message to the end of the conversation.
-   *
-   * Precondition: the message was not sent before the last message.
-   *
-   * @param {Message} message the message to add.
-   */
-  send(message: Message): void {
-    if (this.messages.length > 0) {
-      const last: Message = this.messages[this.messages.length - 1];
-      assert(
-        message.sentAt >= last.sentAt,
-        "messages must be added in the order they were sent",
-      );
+    /**
+     * Creates a conversation with no messages.
+     *
+     * @param {string[]} members the members of the conversation.
+     */
+    constructor(members: string[]) {
+        this.members = members;
+        this.messages = [];
+        this.receipts = new ReadReceipts();
     }
-    this.messages.push(message);
-  }
 
-  /**
-   * Records that a member has read every message so far.
-   *
-   * @param {string} member the member who has read.
-   */
-  markAllRead(member: string): void {
-    this.receipts.markRead(member, this.messages.length, this.messages.length); // delegate to the collaborator
-  }
+    /**
+     * Adds a message to the end of the conversation.
+     *
+     * Precondition: the message was not sent before the last message.
+     *
+     * @param {Message} message the message to add.
+     */
+    send(message: Message): void {
+        if (this.messages.length > 0) {
+            const last: Message = this.messages[this.messages.length - 1];
+            assert(
+                message.sentAt >= last.sentAt,
+                "messages must be added in the order they were sent",
+            );
+        }
+        this.messages.push(message);
+    }
 
-  /**
-   * Returns the members who have read a message.
-   *
-   * @param {number} index the message's position, counting from 0.
-   * @returns {string[]} the members who have read the message at `index`.
-   */
-  readersOf(index: number): string[] {
-    return this.receipts.readersOf(index);
-  }
+    /**
+     * Records that a member has read every message so far.
+     *
+     * @param {string} member the member who has read.
+     */
+    markAllRead(member: string): void {
+        this.receipts.markRead(member, this.messages.length, this.messages.length); // delegate to the collaborator
+    }
+
+    /**
+     * Returns the members who have read a message.
+     *
+     * @param {number} index the message's position, counting from 0.
+     * @returns {string[]} the members who have read the message at `index`.
+     */
+    readersOf(index: number): string[] {
+        return this.receipts.readersOf(index);
+    }
 }
 
-// Owns one invariant: a member mutes only conversations they belong to, each at most once.
+/** One member's muted conversations. A member mutes only conversations they belong to, each at most once. */
 class MuteSettings {
-  /** The member these settings belong to. */
-  member: string;
-  /** The muted conversations; member belongs to each, and none appears twice. */
-  muted: Conversation[] = [];
+    /** The member these settings belong to. */
+    member: string;
+    /** The muted conversations; member belongs to each, and none appears twice. */
+    muted: Conversation[] = [];
 
-  /**
-   * Creates settings with no conversations muted.
-   *
-   * @param {string} member the member these settings belong to.
-   */
-  constructor(member: string) {
-    this.member = member;
-  }
-
-  /**
-   * Mutes a conversation. Muting a conversation already muted does nothing.
-   *
-   * Precondition: the member belongs to the conversation.
-   *
-   * @param {Conversation} conversation the conversation to mute.
-   */
-  mute(conversation: Conversation): void {
-    assert(
-      conversation.members.includes(this.member),
-      "can only mute a conversation you belong to",
-    );
-    if (this.muted.includes(conversation) === false) {
-      this.muted.push(conversation);
+    /**
+     * Creates settings with no conversations muted.
+     *
+     * @param {string} member the member these settings belong to.
+     */
+    constructor(member: string) {
+        this.member = member;
     }
-  }
 
-  /**
-   * Reports whether a conversation is muted.
-   *
-   * @param {Conversation} conversation the conversation to check.
-   * @returns {boolean} true when the conversation is muted.
-   */
-  isMuted(conversation: Conversation): boolean {
-    return this.muted.includes(conversation);
-  }
+    /**
+     * Mutes a conversation. Muting a conversation already muted does nothing.
+     *
+     * Precondition: the member belongs to the conversation.
+     *
+     * @param {Conversation} conversation the conversation to mute.
+     */
+    mute(conversation: Conversation): void {
+        assert(
+            conversation.members.includes(this.member),
+            "can only mute a conversation you belong to",
+        );
+        if (this.muted.includes(conversation) === false) {
+            this.muted.push(conversation);
+        }
+    }
+
+    /**
+     * Reports whether a conversation is muted.
+     *
+     * @param {Conversation} conversation the conversation to check.
+     * @returns {boolean} true when the conversation is muted.
+     */
+    isMuted(conversation: Conversation): boolean {
+        return this.muted.includes(conversation);
+    }
 }
 
 describe("Conversation", () => {
-  let chat: Conversation;
+    let chat: Conversation;
 
-  beforeEach(() => {
-    chat = new Conversation(["ana", "ben"]);
-    chat.send({ author: "ana", text: "lunch?", sentAt: 1000 });
-  });
+    beforeEach(() => {
+        chat = new Conversation(["ana", "ben"]);
+        chat.send({ author: "ana", text: "lunch?", sentAt: 1000 });
+    });
 
-  test("refuses a message sent before the last one", () => {
-    expect(() =>
-      chat.send({ author: "ben", text: "sure", sentAt: 500 }),
-    ).to.throw("messages must be added in the order they were sent");
-  });
+    test("refuses a message sent before the last one", () => {
+        expect(() =>
+            chat.send({ author: "ben", text: "sure", sentAt: 500 }),
+        ).to.throw("messages must be added in the order they were sent");
+    });
 
-  test("reports who has read each message", () => {
-    chat.markAllRead("ben");
-    chat.send({ author: "ben", text: "sure", sentAt: 2000 });
-    expect(chat.readersOf(0)).to.deep.equal(["ben"]);
-    expect(chat.readersOf(1)).to.deep.equal([]);
-  });
+    test("reports who has read each message", () => {
+        chat.markAllRead("ben");
+        chat.send({ author: "ben", text: "sure", sentAt: 2000 });
+        expect(chat.readersOf(0)).to.deep.equal(["ben"]);
+        expect(chat.readersOf(1)).to.deep.equal([]);
+    });
 });
 
 describe("ReadReceipts", () => {
-  test("a read position never moves backward", () => {
-    const receipts: ReadReceipts = new ReadReceipts();
-    receipts.markRead("ana", 2, 2);
-    receipts.markRead("ana", 1, 2);
-    expect(receipts.readersOf(1)).to.deep.equal(["ana"]);
-  });
+    test("a read position never moves backward", () => {
+        const receipts: ReadReceipts = new ReadReceipts();
+        receipts.markRead("ana", 2, 2);
+        receipts.markRead("ana", 1, 2);
+        expect(receipts.readersOf(1)).to.deep.equal(["ana"]);
+    });
 
-  test("refuses a position past the last message", () => {
-    const receipts: ReadReceipts = new ReadReceipts();
-    expect(() => receipts.markRead("ana", 3, 2)).to.throw(
-      "cannot read past the last message",
-    );
-  });
+    test("refuses a position past the last message", () => {
+        const receipts: ReadReceipts = new ReadReceipts();
+        expect(() => receipts.markRead("ana", 3, 2)).to.throw(
+            "cannot read past the last message",
+        );
+    });
 });
 
 describe("MuteSettings", () => {
-  test("mutes a conversation the member belongs to", () => {
-    const chat: Conversation = new Conversation(["ana", "ben"]);
-    const settings: MuteSettings = new MuteSettings("ana");
-    settings.mute(chat);
-    settings.mute(chat);
-    expect(settings.isMuted(chat)).to.equal(true);
-    expect(settings.muted.length).to.equal(1);
-  });
+    test("mutes a conversation the member belongs to", () => {
+        const chat: Conversation = new Conversation(["ana", "ben"]);
+        const settings: MuteSettings = new MuteSettings("ana");
+        settings.mute(chat);
+        settings.mute(chat);
+        expect(settings.isMuted(chat)).to.equal(true);
+        expect(settings.muted.length).to.equal(1);
+    });
 
-  test("refuses to mute a conversation the member does not belong to", () => {
-    const chat: Conversation = new Conversation(["ben", "cy"]);
-    const settings: MuteSettings = new MuteSettings("ana");
-    expect(() => settings.mute(chat)).to.throw(
-      "can only mute a conversation you belong to",
-    );
-  });
+    test("refuses to mute a conversation the member does not belong to", () => {
+        const chat: Conversation = new Conversation(["ben", "cy"]);
+        const settings: MuteSettings = new MuteSettings("ana");
+        expect(() => settings.mute(chat)).to.throw(
+            "can only mute a conversation you belong to",
+        );
+    });
 });
 ```
 

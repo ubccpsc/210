@@ -432,7 +432,7 @@ Work through the following:
 ```typescript
 import { describe, test, expect } from "vitest";
 
-// Chapter 22 exercise: A Feature for the Library System (questions 3 to 5)
+// Chapter 22 exercise: A Feature for the Library System (steps 3 to 5)
 
 type Result<T, E> = { ok: true; value: T } | { ok: false; error: E };
 
@@ -465,7 +465,7 @@ class StandardRule implements OverdueRule {
     }
 }
 
-// Question 3: the first request uses the OverdueRule extension point. One new file, one line
+// Step 3: the first request uses the OverdueRule extension point. One new file, one line
 // in the composition root. The rule needs to know which holdings are short-loan, so it is
 // given that list when it is built; LendingDesk, Loan and LoanStore do not change.
 class ShortLoanRule implements OverdueRule {
@@ -493,7 +493,7 @@ class ShortLoanRule implements OverdueRule {
     }
 }
 
-// Question 5, first commit: the extension point. LendingDesk announces each returned item to
+// Step 5, first commit: the extension point. LendingDesk announces each returned item to
 // observers it is given; with none, nothing changes.
 /**
  * Notified when a loan ends.
@@ -512,6 +512,7 @@ class LendingDesk {
     private readonly loans: LoanStore;
     private readonly rule: OverdueRule;
     private readonly observers: LoanObserver[];
+    /** The number for the next loan's identifier; it only increases, so no identifier is reused. */
     private counter: number = 1;
     /**
      * Creates a desk over a loan store.
@@ -537,12 +538,16 @@ class LendingDesk {
         return { ok: true, value: loan };
     }
 
+    /**
+     * Checks in an item and tells every observer that the loan has ended.
+     * An observer that fails does not stop the check-in.
+     *
+     * @param {string} loanId the loan to end.
+     * @param {number} now when the item came back, in milliseconds since the epoch.
+     * @returns {Result<Loan, string>} ok: true with the loan that ended, or
+     * ok: false when there is no such loan.
+     */
     public checkIn(loanId: string, now: number): Result<Loan, string> {
-        /**
-         * Checks in an item and notifies the registered observers.
-         * Observer failures are logged and do not affect the
-         * success of the check-in.
-         */
         const loan: Loan | undefined = this.loans.find(loanId);
         if (loan === undefined) {
             return { ok: false, error: "no loan " + loanId };
@@ -570,7 +575,7 @@ class LendingDesk {
     }
 }
 
-// Question 5, second commit: the feature, as an observer. Nothing in LendingDesk changes.
+// Step 5, second commit: the feature, as an observer. Nothing in LendingDesk changes.
 interface Notifier {
     send(memberId: string, message: string): void;
 }
@@ -721,11 +726,18 @@ describe("LendingDesk with observers", () => {
 
 Model answers for the discussion parts.
 
-1. _Sharpen the requests._ Short loans: which holdings are short-loan, and who decides (a flag on the holding, or a list the library keeps)? Is the period two calendar days or two opening days? Do loans already out change when the rule changes? Does a renewal get two days too? The design-changing answer is whether a loan knows its holding's category: a `Loan` carries only a `holdingId`, so either `Loan` gains the category or the rule has to be told. Acceptance: a short-loan item checked out at time `t` is not overdue at `t` plus two days and is overdue one millisecond later, while a regular item at both times is not. Reservations: what is a reservation and where is one kept (nothing today)? Does available mean returned, or returned and set aside? Who is told when several members reserved the same item, through which channel, and for how long is it held? The design-changing answers are that reservations and a notification channel do not exist, and that nothing marks the moment an item becomes available. Acceptance: when a holding with a reservation is checked in, the first member in line receives one message naming the item; with no reservation, no message.
+1. _Sharpen the requests._
+   - Short loans: which holdings are short-loan, and who decides (a flag on the holding, or a list the library keeps)? Is the period two calendar days or two opening days? Do loans already out change when the rule changes? Does a renewal get two days too? The design-changing answer is whether a loan knows its holding's category: a `Loan` carries only a `holdingId`, so either `Loan` gains the category or the rule has to be told. Acceptance: a short-loan item checked out at time `t` is not overdue at `t` plus two days and is overdue one millisecond later, while a regular item at both times is not.
+   - Reservations: what is a reservation and where is one kept (nothing today)? Does available mean returned, or returned and set aside? Who is told when several members reserved the same item, through which channel, and for how long is it held? The design-changing answers are that reservations and a notification channel do not exist, and that nothing marks the moment an item becomes available. Acceptance: when a holding with a reservation is checked in, the first member in line receives one message naming the item; with no reservation, no message.
 2. _Predict the cost._ Short loans are cheap: `OverdueRule` is an interface the desk receives through its constructor, so the change is a new implementation and one line where the desk is built. Reservations are expensive: the desk has `checkIn`, but it announces nothing, and there is no reservation store, no notifier, and no concept of an item becoming available.
 3. _Use the extension point._ See `ShortLoanRule` above. Created: `ShortLoanRule.ts` and its test file. Edited: one line in the composition root, where `new StandardRule()` becomes `new ShortLoanRule(shortLoanHoldings, new StandardRule())`. `LendingDesk`, `Loan` and `LoanStore` do not change.
-4. _Find the missing extension point._ Forced in: `checkIn(loanId: string, now: number, reservations?: ReservationStore, notifier?: Notifier)`, which after removing the loan looks up the holding's queue and sends a message. Problems: `checkIn` is now a command that also runs a notification policy, so who is told and what is said live in the desk, where the next policy question will be added beside them; two parameters travel through every caller of `checkIn`, carried by code that never uses them (scattering, Chapter 17); every test of `checkIn` now has to consider notifications, and testing a notification needs a whole desk; the desk gains two concrete collaborators it did not need (coupling, Chapter 17); and because both parameters are optional, some callers will notify and others will silently not.
-5. _Create the extension point, then use it._ First commit: `LoanObserver`, an `observers` constructor parameter with a default of `[]`, and a loop in `checkIn` that tells each observer. No feature is added. The evidence that nothing changed: the existing suite passes with no test edited, and a new test (the first `LendingDesk` test above) shows a desk built with no observers behaves exactly as before, because the loop runs zero times. Second commit: `ReservationNotifier`, its two collaborators' contracts, the tests above, and one line in the composition root.
+4. _Find the missing extension point._ Forced in: `checkIn(loanId: string, now: number, reservations?: ReservationStore, notifier?: Notifier)`, which after removing the loan looks up the holding's queue and sends a message. Problems:
+   - `checkIn` is now a command that also runs a notification policy, so who is told and what is said live in the desk, where the next policy question will be added beside them.
+   - Two parameters travel through every caller of `checkIn`, carried by code that never uses them (scattering, [Chapter 17](./01_coupling#cohesion-and-coupling)).
+   - Every test of `checkIn` now has to consider notifications, and testing a notification needs a whole desk.
+   - The desk gains two concrete collaborators it did not need (coupling, [Chapter 17](./01_coupling#what-coupling-is)).
+   - Because both parameters are optional, some callers will notify and others will not, and nothing reports the difference.
+5. _Create the extension point, then use it._ First commit: `LoanObserver`, an `observers` constructor parameter with a default of `[]`, and a loop in `checkIn` that tells each observer. No feature is added. The evidence that nothing changed: the existing suite passes with no test edited, and a new test (the first `LendingDesk` test above) shows a desk built with no observers behaves as before, because the loop runs zero times. Second commit: `ReservationNotifier`, its two collaborators' contracts, the tests above, and one line in the composition root.
 6. _Judge completion._ Done when: the notifier has tests for a waiting member, for nobody waiting, and for a channel that fails; the whole suite passes; `LendingDesk`'s documentation says it tells its observers when a loan ends, and `ReservationStore` and `Notifier` are documented; no new smells (the desk did not grow a conditional); and the composition root wires it in. The next feature of this kind, such as telling staff when an overdue item comes back or updating a display, is cheaper than before: it is one more `LoanObserver`.
 
 </details>

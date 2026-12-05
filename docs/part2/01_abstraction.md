@@ -643,6 +643,8 @@ One design keeps the safe range in the thermostat and stops each nudge at the ed
 <CollapsibleCode>
 
 ```typescript
+import { describe, test, expect, beforeEach } from "vitest";
+
 /**
  * A thermostat whose target temperature can be nudged up or down
  * but never leaves a safe range.
