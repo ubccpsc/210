@@ -442,14 +442,18 @@ Work through the following:
 
 1. _Trim the surface._ Decide which of these exports belong in a published contract and which do not, giving a reason for each. For any you would remove, say what a client could come to depend on if it stayed.
 2. _Find the misuse._ `book` can be called incorrectly in at least three ways that still compile. Identify them, then redesign the signature so that each becomes a compile error or is otherwise impossible to write.
-3. _Design the failures._ A booking can fail because the room does not exist, because the slot is already taken, or because the request is outside opening hours. Define the error type a client would branch on, and decide whether the operation returns or throws it. Justify your choice with the criteria from Chapter 8.
+3. _Design the failures._ A booking can fail because the room does not exist, because the slot is already taken, because the request is outside opening hours, or because the duration `minutes` is not positive. Define the error type a client would branch on, and decide whether the operation returns or throws it. Justify your choice with the criteria from Chapter 8.
 4. _Document one operation._ Write the documentation comment for your redesigned `book`, including at least one statement of something a client may not rely on, and explain what that non-promise keeps you free to change.
-5. _Judge six changes._ For each change, say whether it breaks clients, and if it does, whether a compiler would catch it: adding an optional `title` parameter; renaming `minutes` to `durationMinutes`; rejecting bookings longer than eight hours, which were previously allowed; adding a `createdAt` field to `Booking`; changing `start` from local time to UTC; adding a fourth failure case.
+5. _Judge six changes._ For each change, say whether it breaks clients, and if it does, whether a compiler would catch it: adding an optional `title` parameter; renaming `minutes` to `durationMinutes`; rejecting bookings longer than eight hours, which were previously allowed; adding a `createdAt` field to `Booking`; changing `start` from local time to UTC; adding a new failure case.
 6. _Publish it twice._ The same booking system is also exposed as a web service. Give the URL and method for booking a room, the status code for each failure from question 3, and the JSON shape of an error response. Say which decisions differ from the library version, and why.
 
-<!-- Potential unverified solution:
+<details class="tooltip deep-dive">
+<summary>Solution</summary>
+
+<CollapsibleCode>
 
 ```typescript
+
 import { describe, test, expect } from "vitest";
 
 // Chapter 19 exercise: Publishing a Booking API (questions 2, 3 and 4)
@@ -503,13 +507,37 @@ class UserId {
         return this.value;
     }
 }
+/** Represents a starting time in milliseconds since the epoch (UTC). */
+class StartTime {
+    private readonly value: number;
 
-/** A span of time, as a start and a length, so the two numbers cannot be confused. */
+    public constructor(value: number) {
+        this.value = value;
+    }
+
+    public getValue(): number {
+        return this.value;
+    }
+}
+
+/** Represents a duration in whole minutes. */
+class Duration {
+    private readonly value: number;
+
+    public constructor(value: number) {
+        this.value = value;
+    }
+
+    public getValue(): number {
+        return this.value;
+    }
+}
+/** A span of time with distinct types for its start and duration. */
 type TimeSlot = {
-    /** When the slot begins, in milliseconds since the epoch (UTC). */
-    start: number;
-    /** How long the slot lasts, in whole minutes; at least 1. */
-    minutes: number;
+    /** When the slot begins. */
+    start: StartTime;
+    /** How long the slot lasts. Must be at least 1 minute. */
+    minutes: Duration;
 };
 
 /** What a client passes to book. Every argument is named at the call site. */
@@ -534,7 +562,8 @@ type Booking = {
 type BookingError =
     | { kind: "unknown-room"; room: string }
     | { kind: "slot-taken"; conflictingBooking: string }
-    | { kind: "outside-opening-hours"; opensAt: number; closesAt: number };
+    | { kind: "outside-opening-hours"; opensAt: number; closesAt: number }
+    | { kind: "invalid-duration"; minutes: number };
 
 class BookingService {
     /** The rooms that exist, by identifier. */
@@ -577,10 +606,22 @@ class BookingService {
         if (this.rooms.includes(request.room.toString()) === false) {
             return { ok: false, error: { kind: "unknown-room", room: request.room.toString() } };
         }
+        
+        const start: number = request.slot.start.getValue();
+        const minutes: number = request.slot.minutes.getValue();
+        if (!Number.isInteger(minutes) || minutes < 1) {
+            return {
+                ok: false,
+                error: {
+                    kind: "invalid-duration",
+                    minutes: minutes
+                }
+            };
+        }
         const dayMs: number = 24 * 60 * 60 * 1000;
-        const startOfDay: number = request.slot.start - (request.slot.start % dayMs);
-        const begins: number = request.slot.start - startOfDay;
-        const ends: number = begins + request.slot.minutes * 60 * 1000;
+        const startOfDay: number = start - (start % dayMs);
+        const begins: number = start - startOfDay;
+        const ends: number = begins + minutes * 60 * 1000;
         if (begins < this.opensAt) {
             return { ok: false, error: { kind: "outside-opening-hours", opensAt: this.opensAt, closesAt: this.closesAt } };
         }
@@ -589,11 +630,20 @@ class BookingService {
         }
         for (const existing of this.bookings) {
             if (existing.room.toString() === request.room.toString()) {
-                const existingEnd: number = existing.slot.start + existing.slot.minutes * 60 * 1000;
-                const requestedEnd: number = request.slot.start + request.slot.minutes * 60 * 1000;
-                if (request.slot.start < existingEnd) {
-                    if (existing.slot.start < requestedEnd) {
-                        return { ok: false, error: { kind: "slot-taken", conflictingBooking: existing.id } };
+                const existingStart: number = existing.slot.start.getValue();
+                const existingEnd: number =
+                    existingStart + existing.slot.minutes.getValue() * 60 * 1000;
+                const requestedEnd: number = start + minutes * 60 * 1000;
+
+                if (start < existingEnd) {
+                    if (existingStart < requestedEnd) {
+                        return {
+                            ok: false,
+                            error: {
+                                kind: "slot-taken",
+                                conflictingBooking: existing.id
+                            }
+                        };
                     }
                 }
             }
@@ -613,42 +663,129 @@ const hour: number = 60 * 60 * 1000;
 
 describe("BookingService.book", () => {
     test("books a free room inside opening hours", () => {
-        const service: BookingService = new BookingService(["r1"], 9 * hour, 17 * hour);
+        const service: BookingService = new BookingService(
+            ["r1"], 9 * hour, 17 * hour
+        );
+
         const result: Result<Booking, BookingError> = service.book({
-            room: new RoomId("r1"), user: new UserId("u1"), slot: { start: 10 * hour, minutes: 60 }
+            room: new RoomId("r1"),
+            user: new UserId("u1"),
+            slot: {
+                start: new StartTime(10 * hour),
+                minutes: new Duration(60)
+            }
         });
+
         expect(result.ok).to.equal(true);
     });
 
     test("reports an unknown room", () => {
-        const service: BookingService = new BookingService(["r1"], 9 * hour, 17 * hour);
-        expect(service.book({ room: new RoomId("r9"), user: new UserId("u1"), slot: { start: 10 * hour, minutes: 60 } }))
-            .to.deep.equal({ ok: false, error: { kind: "unknown-room", room: "r9" } });
+        const service: BookingService = new BookingService(
+            ["r1"], 9 * hour, 17 * hour
+        );
+
+        expect(service.book({
+            room: new RoomId("r9"),
+            user: new UserId("u1"),
+            slot: {
+                start: new StartTime(10 * hour),
+                minutes: new Duration(60)
+            }
+        })).to.deep.equal({
+            ok: false,
+            error: { kind: "unknown-room", room: "r9" }
+        });
     });
 
     test("reports a taken slot with the conflicting booking", () => {
-        const service: BookingService = new BookingService(["r1"], 9 * hour, 17 * hour);
-        service.book({ room: new RoomId("r1"), user: new UserId("u1"), slot: { start: 10 * hour, minutes: 60 } });
-        expect(service.book({ room: new RoomId("r1"), user: new UserId("u2"), slot: { start: 10 * hour + 30 * 60 * 1000, minutes: 60 } }))
-            .to.deep.equal({ ok: false, error: { kind: "slot-taken", conflictingBooking: "b1" } });
+        const service: BookingService = new BookingService(
+            ["r1"], 9 * hour, 17 * hour
+        );
+
+        service.book({
+            room: new RoomId("r1"),
+            user: new UserId("u1"),
+            slot: {
+                start: new StartTime(10 * hour),
+                minutes: new Duration(60)
+            }
+        });
+
+        expect(service.book({
+            room: new RoomId("r1"),
+            user: new UserId("u2"),
+            slot: {
+                start: new StartTime(10 * hour + 30 * 60 * 1000),
+                minutes: new Duration(60)
+            }
+        })).to.deep.equal({
+            ok: false,
+            error: {
+                kind: "slot-taken",
+                conflictingBooking: "b1"
+            }
+        });
     });
 
     test("reports a slot outside opening hours", () => {
-        const service: BookingService = new BookingService(["r1"], 9 * hour, 17 * hour);
-        expect(service.book({ room: new RoomId("r1"), user: new UserId("u1"), slot: { start: 16 * hour + 30 * 60 * 1000, minutes: 60 } }))
-            .to.deep.equal({ ok: false, error: { kind: "outside-opening-hours", opensAt: 9 * hour, closesAt: 17 * hour } });
+        const service: BookingService = new BookingService(
+            ["r1"], 9 * hour, 17 * hour
+        );
+
+        expect(service.book({
+            room: new RoomId("r1"),
+            user: new UserId("u1"),
+            slot: {
+                start: new StartTime(16 * hour + 30 * 60 * 1000),
+                minutes: new Duration(60)
+            }
+        })).to.deep.equal({
+            ok: false,
+            error: {
+                kind: "outside-opening-hours",
+                opensAt: 9 * hour,
+                closesAt: 17 * hour
+            }
+        });
     });
+
+    test("rejects a negative booking duration", () => {
+        const service: BookingService = new BookingService(
+            ["r1"], 9 * hour, 17 * hour
+        );
+
+        expect(service.book({
+            room: new RoomId("r1"),
+            user: new UserId("u1"),
+            slot: {
+                start: new StartTime(10 * hour),
+                minutes: new Duration(-60)
+            }
+        })).to.deep.equal({
+            ok: false,
+            error: {
+                kind: "invalid-duration",
+                minutes: -60
+            }
+        });
+    });
+
+   
+
+ 
 });
 ```
+
+</CollapsibleCode>
 
 Model answers for the discussion parts.
 
 1. _Trim the surface._ Keep `BookingService` (the operation), and `Room`, `Booking` and `TimeSlot`, which appear in its signatures (re-exported with `export type`). Remove `SqlConnection`: clients would open their own connections and depend on the schema, and the choice of database would become permanent. Remove `validateWithZod`: it puts Zod's types in the contract, so Zod's next major version becomes our breaking change. Remove `RoomRow` and `BookingRow`: they are the storage shape, and clients that read rows directly break on every column rename.
-2. _Find the misuse._ Three calls that compile and are wrong: `roomId` and `userId` swapped (both strings); `start` and `minutes` swapped (both numbers); `allowOverlap` and `notify` swapped, or either passed as a meaningless `true` (both booleans, the control coupling of Chapter 17). A negative `minutes` also compiles. The redesign above takes one `BookingRequest`, so every argument is named at the call site; `RoomId` and `UserId` are value objects (Chapter 13), so swapping them no longer compiles; `TimeSlot` keeps `start` with its `minutes`. The two booleans are gone: whether overlaps are allowed is the service's policy, not a per-call flag, and notification is a separate operation (command-query separation, Chapter 22), so `book` only books.
-3. _Design the failures._ `BookingError` is a tagged union a client branches on, and `book` returns a `Result`. Every failure is a routine outcome the scheduling tool shows its user, the caller is the right place to handle it, and a `Result` makes handling it unavoidable. The documentation says the list is complete, so adding a fourth case is a breaking change (the deep dive in Designing the Failures).
+2. _Find the misuse._ Three calls that compile and are wrong: `roomId` and `userId` swapped (both strings); `start` and `minutes` swapped (both numbers); `allowOverlap` and `notify` swapped, or either passed as a meaningless `true` (both booleans, the control coupling of Chapter 17). The redesign above takes one `BookingRequest`, so every argument is named at the call site; `RoomId` and `UserId` are value objects (Chapter 13), so swapping them no longer compiles; `StartTime` and `Duration` are also distinct value objects within `TimeSlot`, so swapping `start` and `minutes` no longer compiles. A negative duration is handled in runtime. The two booleans are gone: whether overlaps are allowed is the service's policy, not a per-call flag, and notification is a separate operation (command-query separation, Chapter 22), so `book` only books.
+3. _Design the failures._ `BookingError` is a tagged union a client branches on, and `book` returns a `Result`. Every failure is a routine outcome the scheduling tool shows its user, the caller is the right place to handle it, and a `Result` makes handling it unavoidable. The documentation says the list is complete, so adding a new case is a breaking change (the deep dive in Designing the Failures).
 4. See the documentation comment on `book` above. The non-promises: callers may not rely on the format of a booking's id, which leaves us free to move from counters to generated identifiers, and may not rely on which overlapping booking is reported, which leaves the overlap search free to change order or run against a database index.
-5. _Judge six changes._ Adding an optional `title`: safe. Renaming `minutes` to `durationMinutes`: with the options object it is breaking and the compiler catches it in every client; with the original positional signature it would have broken nobody, because positional parameter names are not part of the call. Rejecting bookings longer than eight hours: breaking, and no compiler sees it; clients find out at runtime. Adding `createdAt` to `Booking`: usually safe, except for clients that build `Booking` literals themselves (test doubles), where the compiler catches the missing field. Changing `start` from local time to UTC: breaking and silent, the `lastSeenAt` case from Breaking Changes. Adding a fourth failure case: breaking; a client's `if` chain still compiles and falls through to whatever its last branch does.
-6. _Publish it twice._ `POST /v1/rooms/{roomId}/bookings` with a body `{ "userId": "u1", "start": 1735725600000, "minutes": 60 }`, answering `201` with the booking. Failures: `404` for an unknown room, `409` for a taken slot, `422` for a slot outside opening hours (`400` is also defensible). Error shape: `{ "error": { "code": "slot-taken", "message": "Room r1 is booked until 11:00.", "conflictingBooking": "b1" } }`, where `code` is the contract and `message` is not. What differs: failures are status codes plus a coded body rather than a `Result`; the room is part of the URL, because it is the resource being acted on; identifiers are plain strings, because value objects do not cross the wire; the version is in the path; and because `POST` is not idempotent, the service should accept a client-supplied key so a retried request does not book twice.
--->
+5. _Judge six changes._ Adding an optional `title`: safe. Renaming `minutes` to `durationMinutes`: with the options object it is breaking and the compiler catches it in every client; with the original positional signature it would have broken nobody, because positional parameter names are not part of the call. Rejecting bookings longer than eight hours: breaking, and no compiler sees it; clients find out at runtime. Adding `createdAt` to `Booking`: usually safe, except for clients that build `Booking` literals themselves (test doubles), where the compiler catches the missing field. Changing `start` from local time to UTC: breaking and silent, the `lastSeenAt` case from Breaking Changes. Adding a new failure case: breaking; a client's `if` chain still compiles and falls through to whatever its last branch does.
+6. _Publish it twice._ `POST /v1/rooms/{roomId}/bookings` with a body `{ "userId": "u1", "start": 1735725600000, "minutes": 60 }`, answering `201` with the booking. Failures: `404` for an unknown room, `409` for a taken slot, `422` for a slot outside opening hours (`400` is also defensible), and `400` for invalid duration. Error shape: `{ "error": { "code": "slot-taken", "message": "Room r1 is booked until 11:00.", "conflictingBooking": "b1" } }`, where `code` is the contract and `message` is not. What differs: failures are status codes plus a coded body rather than a `Result`; the room is part of the URL, because it is the resource being acted on; identifiers are plain strings, because value objects do not cross the wire; the version is in the path; and because `POST` is not idempotent, the service should accept a client-supplied key so a retried request does not book twice.
 
+</details>
 </details>
