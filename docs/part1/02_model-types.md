@@ -14,7 +14,7 @@ The data we choose to associate with a song below is one example of how we might
 <details class="tooltip deep-dive">
 <summary>Solution</summary>
 
-Core data is the audio itself, or a reference to it. Metadata includes the title, artist, album, duration, release year, genre and track number. What belongs in the model depends on the application: a personal player needs the title, artist and duration shown below; a streaming service shared by many users also needs a stable identifier (two songs can share a title), licensing regions, play counts and per-user state such as whether a listener has liked the song, which belongs to the listener rather than to the song. The representation below is one reasonable choice for one application, not the only correct one.
+Core data is the audio itself, or a reference to it. Metadata includes the title, artist, album, duration, release year, genre and track number. What belongs in the model depends on the application: a personal player needs the title, artist and duration shown below; a streaming service shared by many users also needs a stable identifier (two songs can share a title), licensing regions, play counts and per-user state such as whether a listener has liked the song, which belongs to the listener rather than to the song. The representation below is one reasonable choice for one application.
 </details>
 
 </details>

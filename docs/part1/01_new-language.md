@@ -421,7 +421,7 @@ test("-5 is reported as FAIL, not NEGATIVE", checkExpect(() => toPassFail(-5), "
 ```
 </CollapsibleCode>
 
-Three inputs cover the three apparent cases: `60`, `20` and `-5`. Read by its indentation, the code seems to return `"PASS"`, `"FAIL"` and `"NEGATIVE"`. It returns `"PASS"`, `"FAIL"` and `"FAIL"`. Without braces, the outer `if (s > 0)` governs only the one statement after it, `if (s > 50) return "PASS";`. The second inner `if` is a separate statement that runs for every input, and the `else` belongs to it, the nearest `if`, not to the outer one. So `"NEGATIVE"` is returned only when `s > 50` is false and `s <= 50` is false, which never happens. Blocks would make the intended structure the actual structure.
+Three inputs cover the three apparent cases: `60`, `20` and `-5`. Read by its indentation, the code seems to return `"PASS"`, `"FAIL"` and `"NEGATIVE"`. It returns `"PASS"`, `"FAIL"` and `"FAIL"`. Without braces, the outer `if (s > 0)` governs only the one statement after it, `if (s > 50) return "PASS";`. The second inner `if` is a separate statement that runs for every input, and the `else` belongs to it, the nearest `if`, not to the outer one. So `"NEGATIVE"` is returned only when `s > 50` is false and `s <= 50` is false, which never happens. With blocks, the code would behave as its indentation suggests.
 
 
 </details>

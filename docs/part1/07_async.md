@@ -351,7 +351,7 @@ Should the return type of `slowlyReturnsThree` be `number` or `Promise<number>`?
 
 <details class="tooltip deep-dive"><summary>Solution</summary>
 
-`Promise<number>`. An `async` function always returns a promise. `return three` does not hand `3` to the caller; it fulfills the function's promise with `3`. The return type describes what the caller receives from the call, which is a promise that delivers a `number` once the ten seconds have passed. The caller gets the `3` by awaiting it.
+`Promise<number>`. An `async` function always returns a promise. `return three` fulfills the function's promise with `3`. The return type describes what the caller receives from the call, which is a promise that delivers a `number` once the ten seconds have passed. The caller gets the `3` by awaiting it.
 
 Writing `number` as the return type is a compile error: `The return type of an async function or method must be the global Promise<T> type. Did you mean to write 'Promise<number>'?` Printing `slowlyReturnsThree()` without `await` shows `Promise { <pending> }`, and `await slowlyReturnsThree()` gives `3`.
 
@@ -857,7 +857,7 @@ async function versionTwo(): Promise<number> {
 <details class="tooltip deep-dive"><summary>Solution</summary>
 
 1. `versionTwo` finishes sooner, in about 150 µs against about 450 µs for `versionOne`. Its three reads overlap, so the wait is the slowest read, not the sum of the three.
-2. Yes. Each `await` in `versionOne` waits for one read to finish before the next `readFile` call starts, exactly as in `readAllInTurn`. The loop in `readAllInTurn` is a shorter way to write the same three awaited calls in sequence. The lint rule looks for an `await` inside a loop, so it misses `versionOne`.
+2. Yes. Each `await` in `versionOne` waits for one read to finish before the next `readFile` call starts, as in `readAllInTurn`. The loop in `readAllInTurn` is a shorter way to write the same three awaited calls in sequence. The lint rule looks for an `await` inside a loop, so it misses `versionOne`.
 3. On the line `readFile("a.txt", "utf8"),` inside the array literal. Calling `readFile` starts the read and returns a promise immediately. By the time the array is built, all three reads have started, and `await Promise.all(reads)` only collects the results.
 4. `versionOne` reads `a.txt`, and then the `await` on the read of `b.txt` throws, so `c.txt` is never requested. `versionTwo` starts all three reads before awaiting anything, so `a.txt` and `c.txt` are both read. `Promise.all` rejects as soon as the read of `b.txt` fails, and the other two results are discarded.
 
