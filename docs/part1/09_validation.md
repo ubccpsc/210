@@ -866,7 +866,10 @@ test("invalid and unshippable weights are rejected", () => {
 
 When you are done, consider whether your suite gives the informative errors you would want as an engineer. Would a single failing assertion tell you which class, boundary, or exception broke?
 
-<!-- Potential unverified solution:
+<details class="tooltip deep-dive">
+<summary>Solution</summary>
+
+<CollapsibleCode>
 
 ```typescript
 import { test, expect } from "vitest";
@@ -889,6 +892,9 @@ test("express doubles the standard rate", () => {
 });
 
 test("boundary weights fall in the expected tier", () => {
+    expect(shippingCost(0.99, false)).to.equal(5); // just below lower limit
+    expect(shippingCost(4.99, false)).to.equal(10); // just below medium limit
+    expect(shippingCost(19.99, false)).to.equal(20); // just below high limit
     expect(shippingCost(0.01, false)).to.equal(5);   // just above the lower limit
     expect(shippingCost(1, false)).to.equal(5);      // on the light/medium edge
     expect(shippingCost(1.01, false)).to.equal(10);  // just over it
@@ -918,8 +924,10 @@ test("invalid and unshippable weights are rejected", () => {
     expect(() => shippingCost(25, true)).to.throw("too heavy to ship");
 });
 ```
+</CollapsibleCode>
 
 On the closing question: each test names one class, boundary or exception, and the comments on the boundary lines say which edge each value probes, so a single failing assertion points at the tier or edge that broke. Putting every weight in one test would report only the first mismatch.
--->
+
+</details>
 
 </details>
