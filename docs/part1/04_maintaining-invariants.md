@@ -387,10 +387,11 @@ Do you find one of these pieces of code easier to read? Why? Does keeping `n` as
 If you could tell TypeScript that `n` can only be changed by certain functions, could you ensure the fire-safety invariant without closures? Explain.
 <!-- rth: this is all about pre-casting to objects and visibility: if n were private, we'd be set -->
 
-<!-- Potential unverified solution:
+<details class="tooltip deep-dive">
+<summary>Solution</summary>
 
 The version without closures is easier to read: `Counter` is plain data, `makeCounter` and `increment` are ordinary top-level functions, and nothing is nested. Keeping `n` as a property is what makes it readable, and also what makes it unsafe: any code holding a `Counter` can write `counter.n = 5000`, and the fire-safety invariant is kept only by discipline. In the closure version the operations are defined inline, inside the object literal returned by `makeCounter`, so each counter carries its own `increment` and `getCount`, and the reader has to follow `count` through two levels of nesting; the gain is that no `count` property exists for anyone to alter. If TypeScript could restrict which functions may change `n`, a plain property would do: the invariant would hold as long as only `makeCounter` and `increment` could write it. That is the access control Part 2 introduces, where a `private` field gives this guarantee without closures.
--->
+</details>
 
 </details>
 
@@ -530,7 +531,10 @@ A character's health has a current hit-point count and a maximum, and must alway
 4. Add a `newCharacter(maxHp: number): Result<Health, string>` helper that starts a character at full health.
 5. Write tests. <span class="hint">Unwrap the setup values with `assertOk`, as the counter tests did. Use `checkExpect` to confirm that damage and heal land on the right hit points, including that they stop at 0 and at `maxHp`, and that `makeHealth` returns `ok: false` for an invalid starting value such as `makeHealth(10, -1)`.</span>
 
-<!-- Potential unverified solution:
+<details class="tooltip deep-dive">
+<summary>Solution</summary>
+
+<CollapsibleCode>
 
 ```typescript
 import { test, checkExpect, assertOk } from "@ubccpsc/210-toolkit/testing";
@@ -660,9 +664,12 @@ test("an invalid starting value is refused",
 test("a maximum below 1 is refused",
     checkExpect(() => newCharacter(0), { ok: false, error: "maxHp must be at least 1" })
 );
+
+
 ```
+</CollapsibleCode>
 
 `damage` and `heal` clamp at `0` and `maxHp` and then call `makeHealth`, so every state passes through the same checks. A negative `amount` is an erroneous outcome, as it is for `deposit` and `withdraw`.
--->
 
+</details>
 </details>
