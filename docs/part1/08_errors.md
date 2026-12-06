@@ -668,9 +668,12 @@ function bookTrip(route: string, city: string): Trip { return { flight: "", hote
 
 As you work, compare how far the detection of a failure (inside `bookCar`, for example) is from where it is handled (in the caller of `bookTrip`). The larger that distance, the stronger the case for exceptions.
 
-<!-- Potential unverified solution:
+<details class="tooltip deep-dive">
+<summary>Solution</summary>
 
 Part 1: every step throws. The steps are called only from `bookTrip`, which can do nothing useful about an unavailable flight or hotel except undo its own partial work, and the caller of `bookTrip` is the only place that can respond, so detection and handling are two calls apart. Returning `Result` values would put a failure check between every step of `bookTrip`, which is the interleaving cost the chapter described; exceptions let its success path read as the three bookings in sequence.
+
+<CollapsibleCode>
 
 ```typescript
 type Trip = { flight: string; hotel: string; car: string };
@@ -835,7 +838,9 @@ test("a successful trip cancels nothing",
 );
 ```
 
-Before part 4, `bookTrip` is the three bookings and the `return`, with no `try` at all. Part 4 adds the two handlers; each cancels what has been booked so far and re-throws, so the caller still sees the original failure. The `cancelled` array is shared by the tests, which is why each test uses its own route and city and checks with `includes`.
--->
+</CollapsibleCode>
 
+Before part 4, `bookTrip` is the three bookings and the `return`, with no `try` at all. Part 4 adds the two handlers; each cancels what has been booked so far and re-throws, so the caller still sees the original failure. The `cancelled` array is shared by the tests, which is why each test uses its own route and city and checks with `includes`.
+
+</details>
 </details>
