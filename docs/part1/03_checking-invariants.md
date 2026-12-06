@@ -286,7 +286,10 @@ function lateFee(daysLate: number): number {
 
 `lateFee` is written with no `else` cases, but this is not the only way to write the function. Rewrite `lateFee` such that all statements are nested within an `if` or `else`. You'll need more than one statement in some of the blocks.
 
-<!-- Potential unverified solution:
+<details class="tooltip deep-dive">
+<summary>Solution</summary>
+
+<CollapsibleCode>
 
 ```typescript
 function lateFee(daysLate: number): number {
@@ -309,9 +312,11 @@ test("fee accrues for each further day", checkExpect(() => lateFee(12), 5));
 test("fee never exceeds the maximum", checkExpect(() => lateFee(30), 10));
 ```
 
-The two `else` blocks make the three outcomes explicit; the chapter's version relies on each `return` leaving the function before the next statement runs. Both pass the five tests.
--->
+</CollapsibleCode>
 
+The two `else` blocks make the three outcomes explicit; the chapter's version relies on each `return` leaving the function before the next statement runs. Both pass the five tests.
+
+</details>
 </details>
 
 All five tests now pass:
@@ -611,7 +616,11 @@ Parking is free for the first hour. After that, each additional hour costs $4, a
 5. Enforce the precondition. Add `assert` calls to `parkingFee` that check its precondition, and write `checkError` tests confirming that <span class="hint">`parkingFee(-1)` and `parkingFee(1.5)`</span> are refused. Run the new tests against your version without assertions first, and confirm that they fail.
 6. Handle bad input as an erroneous outcome instead. Suppose the hours come from a ticket machine that sometimes misreads a ticket, so `parkingFee` cannot trust its input. Change the return type to <span class="hint">`Result<number, string>`</span>, replace the assertions with checks that return `ok: false`, document the error in the contract, and write a `checkExpect` test that confirms `parkingFee(-1)` returns `ok: false`.
 
-<!-- Potential unverified solution:
+<details class="tooltip deep-dive">
+<summary>Solution</summary>
+
+<CollapsibleCode>
+
 
 ```typescript
 import assert from "node:assert/strict";
@@ -691,8 +700,9 @@ test("a valid ticket is charged as before",
     checkExpect(() => parkingFeeFromTicket(4), { ok: true, value: 12 })
 );
 ```
+</CollapsibleCode>
 
 Step 2: the policy treats three classes alike: the free first hour (`0` and `1`), accruing hours (`2` to `6`) and the cap (`7` and above). The boundaries are `1`/`2`, where the free hour ends, and `6`/`7`, where the cap is reached. Step 3: with `return -1;` as the body, all seven `checkExpect` tests fail. Step 5: against the version without the `assert` calls, both `checkError` tests fail, because `parkingFee(-1)` returns `0` and `parkingFee(1.5)` returns `2`. Step 6 is shown as a second function so both versions can sit in one file; the student replaces `parkingFee`.
--->
 
+</details>
 </details>

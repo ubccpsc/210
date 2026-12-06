@@ -11,10 +11,11 @@ Take a minute to think about what a song is. What core data and metadata might y
 
 The data we choose to associate with a song below is one example of how we might represent a song, but it's not the only correct representation of a song.
 
-<!-- Potential unverified solution:
+<details class="tooltip deep-dive">
+<summary>Solution</summary>
 
 Core data is the audio itself, or a reference to it. Metadata includes the title, artist, album, duration, release year, genre and track number. What belongs in the model depends on the application: a personal player needs the title, artist and duration shown below; a streaming service shared by many users also needs a stable identifier (two songs can share a title), licensing regions, play counts and per-user state such as whether a listener has liked the song, which belongs to the listener rather than to the song. The representation below is one reasonable choice for one application, not the only correct one.
--->
+</details>
 
 </details>
 
@@ -616,7 +617,10 @@ A journey is either _arrived_ (there are no more legs) or a _leg_: a single mode
 
 Bonus task: which step of the modelling process suggests turning `Journey` into a generic type, and what would it become?
 
-<!-- Potential unverified solution:
+<details class="tooltip deep-dive">
+<summary>Solution</summary>
+
+<CollapsibleCode>
 
 ```typescript
 import { test, checkExpect } from "@ubccpsc/210-toolkit/testing";
@@ -688,8 +692,13 @@ test("an arrived journey uses no transit", checkExpect(() => usesTransit(home), 
 test("a commute by bus uses transit", checkExpect(() => usesTransit(commute), true));
 test("a bike ride uses no transit", checkExpect(() => usesTransit(ride), false));
 ```
+</CollapsibleCode>
 
 `usesTransit` tests the two transit modes in separate `else if` branches, since `||` is not used in this course. Bonus: step 6, generalisation. A journey is a list of legs, so `Journey` would become `LinkedList<Leg>` with `type Leg = { mode: Mode; minutes: number }`, the same shape as the `LinkedList<T>` in the Generic Types tooltip, with `T` fixed to `Leg`.
--->
+
+
+</details>
+
+
 
 </details>
