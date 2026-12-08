@@ -236,7 +236,7 @@ if (name === null) {
 return name;
 ```
 
-[Chapter 2](../part1/02_model-types#branching-on-the-case) treats a missing value as a case the specification usually has something to say about, which is why `null` and `undefined` are handled as explicit branches. `??` makes a fallback so cheap to write that it becomes easy to supply one without deciding whether the absent case deserved handling of its own. Its companion `?.`, called optional chaining, has the same character: `config?.host` produces `undefined` instead of throwing when `config` is absent, which is convenient and equally quiet about the case it just skipped.
+[Chapter 2](../part1/02_model-types#branching-on-the-case) treats a missing value as a case the specification usually has something to say about, which is why `null` and `undefined` are handled as explicit branches. `??` makes a fallback so cheap to write that it becomes easy to supply one without deciding whether the absent case deserved handling of its own.
 
 ## `instanceof`
 

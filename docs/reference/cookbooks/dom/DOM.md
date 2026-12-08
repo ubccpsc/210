@@ -176,6 +176,23 @@ With the helper, finding the Refresh button takes one line:
 const refresh: HTMLButtonElement = requireElement<HTMLButtonElement>(document, "#refresh");
 ```
 
+<details class="tooltip ts-tips">
+<summary>Reading Through a Value That May Be Missing</summary>
+
+Provided code and tests sometimes read a property through a value that may be `null` or `undefined`. They do it with the optional chaining operator, written `?.`:
+
+```typescript
+const typed: string | undefined = document.querySelector<HTMLInputElement>("#threshold")?.value;
+```
+
+`a?.b` is `undefined` when `a` is `null` or `undefined`, and `a.b` otherwise. On the example page this line gives `"-10"`, the text in the box. On a page with no such box it gives `undefined`. A plain `.value` would not compile here, because `querySelector` may return `null`.
+
+The operator can be repeated. `item.parentElement?.parentElement` gives the element two levels above `item`, and stops with `undefined` at the first level that is missing.
+
+The result type always includes `undefined`, so the absent case still has to be handled by the code that uses the result. For an element the program cannot work without, `requireElement` is the better choice, because its error names the selector that did not match as expected. [Chapter 19](../../../part3/03_api_design#easy-to-use-hard-to-misuse) returns to `?.` with optional properties.
+
+</details>
+
 ### Reading User Input
 
 An input's `value` is a string, independent of what the user typed. A user who types `5` has entered the string `"5"`, and a user who types nothing has entered `""`. Turning that into a number is the conversion described in [Chapter 7](../../../part1/07_async#converting-text-to-numbers), with the same checks:

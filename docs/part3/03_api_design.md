@@ -193,6 +193,20 @@ function track(trackingNumber: string, options: TrackOptions = {}): void { /* ..
 
 The `?` after a property name marks an optional property in the same way, as in `TrackingRequest`'s `carrierId?: string`. The call then names each setting it uses: `track("9K4T", { includeHistory: true })`. This addresses the problem [Chapter 17](./01_coupling#degrees-of-coupling) raised with boolean parameters, because each setting is labelled at the call site.
 
+An optional value that is itself an object needs a check before one of its properties can be read, because the object may be `undefined`. The **optional chaining** operator `?.` does the check and the read in one step. `options?.timeoutMs` is `undefined` when `options` is `undefined`, and `options.timeoutMs` otherwise:
+
+```typescript
+function timeoutFor(options?: TrackOptions): number | undefined {
+    return options?.timeoutMs;
+}
+
+timeoutFor();                    // undefined
+timeoutFor({});                  // undefined
+timeoutFor({ timeoutMs: 30 });   // 30
+```
+
+The result type still includes `undefined`, so the caller still has to decide what a missing timeout means. The operator can be repeated, as in `config?.server?.port`, which is where it is most often used: reading through several levels of a type you do not control, when any level may be missing.
+
 </details>
 
 We can also use value objects from [Chapter 13](../part2/04_flexibility#immutable-values) to represent the options, which gives us a little more power to push issues to compile time. 

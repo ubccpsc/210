@@ -237,6 +237,7 @@ Terms introduced in **bold** throughout the textbook, linked to the section wher
 - **Open/Closed Principle** — [Growing Systems with the Open/Closed Principle](/part2/07_ocp#growing-systems-with-the-open-closed-principle)
 - **Operating System** — [Asynchronous Effects and Time § `async` and `await`](/part1/07_async#async-and-await)
 - **Optional** — [Designing APIs to Provide Data and Services § Easy to Use, Hard to Misuse](/part3/03_api_design#easy-to-use-hard-to-misuse)
+- **Optional Chaining** — [Designing APIs to Provide Data and Services § Easy to Use, Hard to Misuse](/part3/03_api_design#easy-to-use-hard-to-misuse)
 - **Options Object** — [Designing APIs to Provide Data and Services § Easy to Use, Hard to Misuse](/part3/03_api_design#easy-to-use-hard-to-misuse)
 - **Override** — [Extending Behaviour Through Polymorphism § Overriding Methods](/part2/06_extension#overriding-methods)
 
