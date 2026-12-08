@@ -61,7 +61,10 @@ function makePlaylist(): Playlist {
             }
         },
         current(): Song | null {
-            return currentIndex === -1 ? null : songs[currentIndex];
+            if (currentIndex === -1) {
+                return null;
+            }
+            return songs[currentIndex];
         },
         next(): void {
             if (currentIndex !== -1) {
@@ -105,7 +108,10 @@ class Playlist {
      * @returns {Song | null} the current song, or null when the playlist is empty.
      */
     current(): Song | null {
-        return this.currentIndex === -1 ? null : this.songs[this.currentIndex];
+        if (this.currentIndex === -1) {
+            return null;
+        }
+        return this.songs[this.currentIndex];
     }
 
     /** Advances to the next song, wrapping back to the start; does nothing when the playlist is empty. */
@@ -369,7 +375,10 @@ class Playlist {
      * @returns {Song | null} the current song, or null when the playlist is empty.
      */
     current(): Song | null {
-        return this.currentIndex === -1 ? null : this.songs[this.currentIndex];
+        if (this.currentIndex === -1) {
+            return null;
+        }
+        return this.songs[this.currentIndex];
     }
 
     /** Advances to the next song, wrapping back to the start; does nothing when the playlist is empty. */

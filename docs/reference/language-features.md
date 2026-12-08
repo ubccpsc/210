@@ -16,6 +16,7 @@ The chapters deliberately leave these features out of their examples, and mentio
 * `??`
 * `instanceof`
 * `switch`
+* The ternary operator
 * `break` and `continue`
 
 ## Type Inference
@@ -269,6 +270,25 @@ switch (light) {
 ```
 
 Every `switch` can be written as the `if`/`else if` chain from Chapter 1, so it adds a second construct for a job you can already do. It also brings a failure mode of its own: a case that omits `break` falls through into the next one and runs it too, which is legal, occasionally intended, and a classic source of bugs. The deeper reason is that a `switch` on a tag is usually a design smell rather than a syntax choice. [Chapter 15](../part2/06_extension#replacing-branches) replaces exactly this shape with polymorphism, where each case becomes a class carrying its own behaviour and the branching disappears, so we would rather you learn to recognize the shape than get comfortable writing it.
+
+## The Ternary Operator
+
+The **ternary operator** chooses between two values in a single expression. It takes three operands, which is where the name comes from:
+
+```typescript
+const cost = express ? base * 2 : base;        // base * 2 when express is true, otherwise base
+```
+
+It behaves like a one-condition `cond` from ISL. Every use can be written as an `if` statement that assigns or returns one value in each branch:
+
+```typescript
+let cost = base;
+if (express) {
+    cost = base * 2;
+}
+```
+
+We leave it out because it is a second way to write a choice the `if` statement from Chapter 1 already expresses, and its compact notation is easy to misread, especially when one ternary is nested inside another. Its branches must also be single expressions, so a ternary has to be rewritten as an `if` as soon as either branch needs a second step.
 
 ## `break` and `continue`
 

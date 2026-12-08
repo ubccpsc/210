@@ -333,7 +333,7 @@ Terms introduced in **bold** throughout the textbook, linked to the section wher
 - **Technical Debt** — [Code Quality and Refactoring § Technical Debt](/part3/04_refactoring#technical-debt)
 - **Tell, Don't Ask** — [Coupling and Dependencies § Reaching Past a Neighbour](/part3/01_coupling#reaching-past-a-neighbour)
 - **Terminal** — [Checking Invariants § Testing Invariants](/part1/03_checking-invariants#testing-invariants)
-- **Ternary Operator** — [Validating Behaviour § Validating with Confidence](/part1/09_validation#validating-with-confidence)
+- **Ternary Operator** — [Uncovered Language Features § The Ternary Operator](/reference/language-features#the-ternary-operator)
 - **Test Double** — [Defining Boundaries with Interfaces § Test Doubles](/part2/05_boundaries#test-doubles)
 - **Tests** — [Part 1: Foundations of Software Construction § Layered Correctness](/part1/index#layered-correctness)
 - **Text Encoding** — [Asynchronous Effects and Time § Reading and Writing Files](/part1/07_async#reading-and-writing-files)

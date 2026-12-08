@@ -694,7 +694,7 @@ test("a bike ride uses no transit", checkExpect(() => usesTransit(ride), false))
 ```
 </CollapsibleCode>
 
-`usesTransit` tests the two transit modes in separate `else if` branches, since `||` is not used in this course. Bonus: step 6, generalisation. A journey is a list of legs, so `Journey` would become `LinkedList<Leg>` with `type Leg = { mode: Mode; minutes: number }`, the same shape as the `LinkedList<T>` in the Generic Types tooltip, with `T` fixed to `Leg`.
+`usesTransit` tests the two transit modes in separate `else if` branches. They could also share one branch, with the condition `journey.mode === "bus" || journey.mode === "train"`. Bonus: step 6, generalisation. A journey is a list of legs, so `Journey` would become `LinkedList<Leg>` with `type Leg = { mode: Mode; minutes: number }`, the same shape as the `LinkedList<T>` in the Generic Types tooltip, with `T` fixed to `Leg`.
 
 
 </details>

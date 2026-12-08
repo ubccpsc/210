@@ -818,22 +818,12 @@ function shippingCost(weightKg: number, express: boolean): number {
     } else {
         base = 20;
     }
-    return express ? base * 2 : base;
+    if (express) {
+        return base * 2;
+    }
+    return base;
 }
 ```
-
-<details class="tooltip ts-tips">
-<summary>The Ternary Operator</summary>
-
-The last line of `shippingCost` uses an expression that behaves like a one-condition `cond`. It is called the **ternary operator**, and takes three operands (thus the "ternary"):
-
-```typescript
-<condition> ? <then-expression> : <else-expression>
-```
-
-Unlike an `if` statement, `<then-expression>` and `<else-expression>` must be single expressions. That limitation, and the confusion its compact notation sometimes causes, are two reasons why an explicit `if` is often preferable to `?`.
-
-</details>
 
 Design the tests before writing them. Work through:
 
