@@ -445,8 +445,22 @@ We replaced the internal data structure and rewrote the method bodies, all insid
 
 The `Set` we used is itself an encapsulated type. You use it through methods like `add`, `has`, `delete`, and `size`, without seeing how it stores its elements. There are two built-in collection types you'll probably use often within your own classes:
 
-- `Set`. A `Set` holds each value at most once. Build one with `new Set<string>()` (there is no literal shorthand like for arrays). Adding a value it already contains does nothing. A set checks membership quickly, but it has no access by position.
+- `Set`. A `Set` holds each value at most once. Build one with `new Set<string>()` (there is no literal shorthand like for arrays). Adding a value it already contains does nothing. A set checks membership quickly, but it has no access by position. It decides whether two values are the same with `===`. Two strings with the same characters are therefore one member, but two separate objects with the same fields are two members, because `===` compares objects by identity ([Chapter 6](../part1/06_state-mutation#copies-and-references)). A set of objects cannot rule out duplicates in the sense you probably intend, which [Chapter 13](./04_flexibility#equality-in-collections) returns to.
 - `Map`. A `Map` associates keys with values, for example `new Map<string, number>()` to count tickets per guest. Its core methods are `set`, `get`, `has`, and `delete`, and `.size` reports its number of entries. Its keys can be of any type, and it iterates its entries in the order they were inserted.
+
+```typescript
+const tickets: Map<string, number> = new Map<string, number>();
+tickets.set("alice", 2);
+tickets.set("bob", 1);
+tickets.set("alice", 3);      // replaces alice's 2; a key has one value
+
+tickets.get("alice");         // 3
+tickets.get("carol");         // undefined: no entry for carol
+tickets.has("bob");           // true
+tickets.size;                 // 2
+```
+
+Because `get` may return `undefined`, its result type is `number | undefined`, and the compiler requires the missing-key case to be handled before the value is used.
 
 A plain object can also serve as a small table from string keys to values. Its type is written with an _index signature_: `{ [guestId: string]: number }` reads as "any string key maps to a number":
 
