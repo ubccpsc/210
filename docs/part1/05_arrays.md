@@ -324,6 +324,8 @@ test("slicing takes all elements from i (inclusive) to j (exclusive)",
 );
 ```
 
+Called with no arguments, `slice()` returns a new array holding every element, which copies the whole array. When the elements are objects, the cells of the copy refer to the same objects as the cells of the original.
+
 ### `includes`: Membership
 
 `includes` answers a yes-or-no question: is this value one of the elements? Unlike `find`, it takes the value itself rather than a function, and returns a `boolean`:

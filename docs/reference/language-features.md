@@ -176,6 +176,8 @@ function logAll(...messages: string[]): void { // any number of arguments, colle
 
 The spread forms are useful, but the copy it makes is _shallow_. `[...songs]` produces a new array holding the very same `Song` objects, so mutating one of those songs is still visible through both arrays. That distinction is the subject of Chapter 6, and it is better addressed with explicit copying, where what is and is not duplicated stays visible. The rest form has a separate cost: a function that takes `...messages` no longer states how many arguments it expects, which is exactly the information its signature is supposed to give a caller.
 
+Arrays can be copied and extended without spread. `songs.slice()` returns the same shallow copy as `[...songs]`, which is how Chapter 6 copies arrays. `songs.concat([newSong])` returns the same new array as `[...songs, newSong]` and leaves `songs` unchanged.
+
 ## Truthiness
 
 TypeScript inherits from JavaScript the rule that any value may be used where a condition is expected. An `if` does not require a `boolean`; it converts whatever it is given into one. Values that convert to `true` are called **truthy**, and those that convert to `false` are called **falsy**. The falsy values are few: `false`, `0`, `NaN`, `""` (the empty string), `null`, and `undefined`. Everything else is truthy, including an empty array and an empty object.
