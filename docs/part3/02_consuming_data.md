@@ -58,7 +58,7 @@ This chapter and the rest of Part 3 use one running example. Later chapters foll
 Our parcel tracker uses both kinds of API. Each carrier publishes its own web service, with its own URL scheme, its own JSON format, and its own vocabulary for what has happened to a parcel. The tracker also uses a library to check that a carrier's response has the shape its documentation describes. Everything the tracker shows a user depends on code from outside our program.
 
 ```typescript
-type ShipmentStatus = "in-transit" | "delivered" | "exception";
+type ShipmentStatus = "inTransit" | "delivered" | "exception";
 
 type Shipment = {
     trackingNumber: string;
@@ -168,7 +168,7 @@ function toShipment(raw: unknown): Result<Shipment, string> {
     if (typeof status !== "string") {
         return { ok: false, error: "status is missing or not a string" };
     }
-    const known: string[] = ["in-transit", "delivered", "exception"];
+    const known: string[] = ["inTransit", "delivered", "exception"];
     if (known.includes(status) === false) {
         return { ok: false, error: "unrecognized status: " + status };
     }
@@ -215,11 +215,11 @@ import { z } from "zod";
 
 const ShipmentSchema: z.ZodObject<{
     trackingNumber: z.ZodString;
-    status: z.ZodEnum<{ "in-transit": "in-transit"; delivered: "delivered"; exception: "exception" }>;
+    status: z.ZodEnum<{ inTransit: "inTransit"; delivered: "delivered"; exception: "exception" }>;
     lastSeenAt: z.ZodNumber;
 }> = z.object({
     trackingNumber: z.string(),
-    status: z.enum(["in-transit", "delivered", "exception"]),
+    status: z.enum(["inTransit", "delivered", "exception"]),
     lastSeenAt: z.number()
 });
 ```
@@ -260,11 +260,11 @@ A schema library can check more than which fields exist. It can also check const
 ```typescript
 const ShipmentSchema: z.ZodObject<{
     trackingNumber: z.ZodString;
-    status: z.ZodEnum<{ "in-transit": "in-transit"; delivered: "delivered"; exception: "exception" }>;
+    status: z.ZodEnum<{ inTransit: "inTransit"; delivered: "delivered"; exception: "exception" }>;
     lastSeenAt: z.ZodNumber;
 }> = z.object({
     trackingNumber: z.string().min(1),
-    status: z.enum(["in-transit", "delivered", "exception"]),
+    status: z.enum(["inTransit", "delivered", "exception"]),
     lastSeenAt: z.number().int().nonnegative()
 });
 ```

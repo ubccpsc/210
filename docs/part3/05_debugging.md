@@ -169,7 +169,7 @@ export function toStatus(raw: string): ShipmentStatus {
     if (raw.includes("EXCEPTION")) {
         return "exception";
     }
-    return "in-transit";
+    return "inTransit";
 }
 ```
 
@@ -223,7 +223,7 @@ _Where is the fault?_ The failure appeared in the display, but the display is no
 
 _Why was this fault possible?_ The substring test matched an open-ended set of strings to a fixed set of meanings, which cannot be correct in general, because the carrier can always introduce a status we have never seen. The real fix (which has to be applied to each `toStatus` we moved to an adapter in [Chapter 20](./04_refactoring#working-in-small-steps)) is to match exactly against the statuses the carrier documents, and to reject anything unrecognized rather than guessing. 
 
-<!----The same guess is in every adapter. Each `toStatus` that [Chapter 20](./04_refactoring#working-in-small-steps) moved into an adapter still ends with `return "in-transit"`, because that refactoring had to preserve behaviour. Each adapter gets the same fix, as its own change, with a failing test first.
+<!----The same guess is in every adapter. Each `toStatus` that [Chapter 20](./04_refactoring#working-in-small-steps) moved into an adapter still ends with `return "inTransit"`, because that refactoring had to preserve behaviour. Each adapter gets the same fix, as its own change, with a failing test first.
 ---->
 
 ### Writing the Test First
@@ -252,7 +252,7 @@ export function toStatus(raw: string): Result<ShipmentStatus, string> {
         return { ok: true, value: "exception" };
     }
     if (raw === "IN_TRANSIT") {
-        return { ok: true, value: "in-transit" };
+        return { ok: true, value: "inTransit" };
     }
     return { ok: false, error: "unrecognized status: " + raw };
 }
@@ -274,7 +274,7 @@ A change can also affect parts of the system it was not meant to touch, so run t
 
 ## Fixing a Public API
 
-Our tracker is a published library, so this fix changes a contract that other teams have written code against. Clients now receive `exception` where they used to receive `delivered` (the fault fix), and they receive `ok: false` where an unrecognized status used to appear as `in-transit` (a design change). Neither change alters a type, so the compiler cannot warn clients, and a client may have adapted to the wrong answer, for example by checking a second field to work out the real status. 
+Our tracker is a published library, so this fix changes a contract that other teams have written code against. Clients now receive `exception` where they used to receive `delivered` (the fault fix), and they receive `ok: false` where an unrecognized status used to appear as `inTransit` (a design change). Neither change alters a type, so the compiler cannot warn clients, and a client may have adapted to the wrong answer, for example by checking a second field to work out the real status. 
 
 What do we do? As per [Chapter 19](./03_api_design#breaking-changes), either: (1) release the fix as a breaking change, (2) add a corrected version of the operation and deprecate the old one, or (3) document the behaviour and leave the code alone. We decide that we can't leave a tracker that reports undelivered parcels as delivered as-is, so we'll take path (1): ship this fix as a breaking change, with release notes that describe both changes.
 

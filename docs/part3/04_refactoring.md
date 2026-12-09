@@ -18,7 +18,7 @@ Three carriers later, adding a carrier requires much more. Each carrier introduc
 
 Recall from [Chapter 18](./02_consuming_data.html) we had a `ShipmentStatus` type:
 ```typescript
-type ShipmentStatus = "in-transit" | "delivered" | "exception";
+type ShipmentStatus = "inTransit" | "delivered" | "exception";
 ```
 
 We built this type because Carrier A returned these exact statuc codeswhen we first wrote the tracker. But somewhere over the past few months, it changed and sends different codes, e.g. `DEL` for delivered. To deal with this, we used `as ShipmentStatus` to copy each carrier's status words into `Shipment.status`, then added a method to `ParcelTracker` to normalize this to actual `ShipmentStatus`es later:
@@ -33,7 +33,7 @@ function normaliseStatus(carrierId: string, raw: string): ShipmentStatus {
         if (raw === "RTS") {
             return "exception";
         }
-        return "in-transit";
+        return "inTransit";
     }
     if (carrierId === "carrier-b") {
         if (raw === "Delivered") {
@@ -42,10 +42,10 @@ function normaliseStatus(carrierId: string, raw: string): ShipmentStatus {
         if (raw === "Delivery failed") {
             return "exception";
         }
-        return "in-transit";
+        return "inTransit";
     }
     // three more carriers, each with its own status words
-    return "in-transit";
+    return "inTransit";
 }
 ```
 
@@ -219,7 +219,7 @@ Each step leaves the system working. The work can be interrupted at any point wi
 Here is that process applied to the tracker, with one named refactoring per step and the test suite passing at every commit:
 
 1. _Move method, first half._ Add a private `toStatus` to `CarrierAClient`, holding a copy of carrier A's branches from `normaliseStatus`. Nothing calls it yet, so no behaviour can have changed.
-2. _Move method, second half._ Have `CarrierAClient` convert its own status before returning, and have `ParcelTracker` skip `normaliseStatus` for carrier A's shipments. The skip is needed because `normaliseStatus` expects carrier A's own words: given an already converted `"delivered"`, carrier A's branch returns `"in-transit"`. That branch is now unused, so delete it. The skip stays, because without it the final `return "in-transit"` would do the same.
+2. _Move method, second half._ Have `CarrierAClient` convert its own status before returning, and have `ParcelTracker` skip `normaliseStatus` for carrier A's shipments. The skip is needed because `normaliseStatus` expects carrier A's own words: given an already converted `"delivered"`, carrier A's branch returns `"inTransit"`. That branch is now unused, so delete it. The skip stays, because without it the final `return "inTransit"` would do the same.
 3. Repeat those two steps for each remaining carrier. This takes four more pairs of commits, each covering one carrier.
 4. _Remove dead code._ `ParcelTracker` now skips `normaliseStatus` for every carrier, so nothing calls it. Delete it, along with the skip and the `carrierId` argument that existed only to feed it.
 
@@ -235,7 +235,7 @@ class CarrierAClient implements CarrierClient {
      * Converts one of carrier A's status words into a ShipmentStatus.
      *
      * @param {string} raw the status word from carrier A's response.
-     * @returns {ShipmentStatus} the matching status; "in-transit" for any other word.
+     * @returns {ShipmentStatus} the matching status; "inTransit" for any other word.
      */
     private toStatus(raw: string): ShipmentStatus {
         if (raw === "DEL") {
@@ -244,12 +244,12 @@ class CarrierAClient implements CarrierClient {
         if (raw === "RTS") {
             return "exception";
         }
-        return "in-transit";
+        return "inTransit";
     }
 }
 ```
 
-Each adapter still ends with `return "in-transit"`, so a status a carrier has never sent is reported as in transit. That is a guess, and the converter in [Chapter 18](./02_consuming_data#converting-not-claiming) rejected unknown statuses instead. But removing the guess would change behaviour, so it is not part of this refactoring. It is a fix, to be made separately with its own test.
+Each adapter still ends with `return "inTransit"`, so a status a carrier has never sent is reported as in transit. That is a guess, and the converter in [Chapter 18](./02_consuming_data#converting-not-claiming) rejected unknown statuses instead. But removing the guess would change behaviour, so it is not part of this refactoring. It is a fix, to be made separately with its own test.
 
 Adding the sixth carrier now means writing a class that implements an interface and listing it where the carriers are assembled, which is what the design promised in the first place, and no existing adapter changes. In the vocabulary of [Chapter 16](../part2/07_ocp#the-axis-of-change), the refactoring restored an extension point that had always been there but had stopped working.
 
