@@ -326,6 +326,23 @@ test("slicing takes all elements from i (inclusive) to j (exclusive)",
 
 Called with no arguments, `slice()` returns a new array holding every element, which copies the whole array. When the elements are objects, the cells of the copy refer to the same objects as the cells of the original.
 
+### `concat`: Joining Arrays
+
+`concat` returns a new array holding the elements of one array followed by the elements of another:
+
+```typescript
+const morning: number[] = [6, 9, 8];
+const afternoon: number[] = [10, 12, 13];
+```
+
+```typescript
+test("concat joins two arrays in order",
+    checkExpect(() => morning.concat(afternoon), [6, 9, 8, 10, 12, 13])
+);
+```
+
+To add a single element, put it in an array of its own: `morning.concat([10])` is `[6, 9, 8, 10]`.
+
 ### `includes`: Membership
 
 `includes` answers a yes-or-no question: is this value one of the elements? Unlike `find`, it takes the value itself rather than a function, and returns a `boolean`:
