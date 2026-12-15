@@ -489,13 +489,8 @@ The three cases side by side:
 
 Here is a visual representation of this distinction:
 
-<!---- CL: ditaa interprets : as a contol character, using ∶ instead ---->
-<!---- CL: unfortunately that replacement doesn't work within ditaa boxes
-       because it is slightly different width. ꞉ might work, but doesn't
-       render in vitepress. Fine, use ;        --->
-
 ```ditaa
- Primitive argument; the parameter is a separate copy.
+ Primitive argument꞉ the parameter is a separate copy.
 
     caller            function
     +------+          +------+
@@ -504,7 +499,7 @@ Here is a visual representation of this distinction:
     (independent; changing one cannot affect the other)
 
 
- Object argument; the parameter copies the arrow, not the object.
+ Object argument꞉ the parameter copies the arrow, not the object.
 
     caller  ---+
                |

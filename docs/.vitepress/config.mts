@@ -10,9 +10,29 @@ import {
     createBuildTimeDiagramsPlugin
 } from "vitepress-plugin-diagrams";
 
+const KROKI_URL = "https://kroki.io";
+
+// ditaa reads ":" as line-drawing syntax, so a colon in ditaa text is written
+// as "\uA789" (MODIFIER LETTER COLON), which ditaa treats as text and which keeps
+// the ASCII art aligned. Kroki returns ditaa text as real SVG <text>, but most
+// fonts have no glyph for U+A789, so swap it back to ":" before the diagrams
+// plugin saves the SVG. See https://github.com/ubccpsc/210/issues/6.
+const DITAA_COLON = "\uA789";
+const fetchFromKroki = globalThis.fetch;
+globalThis.fetch = async (input, init) => {
+    const response = await fetchFromKroki(input, init);
+    const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+    if (!response.ok || !url.startsWith(`${KROKI_URL}/ditaa`)) {
+        return response;
+    }
+    const svg = (await response.text()).replaceAll(DITAA_COLON, ":");
+    return new Response(svg, { status: response.status, headers: { "Content-Type": "image/svg+xml" } });
+};
+
 const { configureMarkdown, vitePlugin } = createBuildTimeDiagramsPlugin({
     diagramsDir: "docs/public/diagrams",
     publicPath: "/210/diagrams",
+    krokiServerUrl: KROKI_URL,
     // Optional: emit SVGs as build assets at this path
     diagramsDistDir: "diagrams",
 });

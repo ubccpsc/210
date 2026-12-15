@@ -483,7 +483,7 @@ The operations and the balance coexist inside the closure. Because only the oper
             v  
     +--------------------------------------------+
     |    +------------------+                    |
-    |    | balance: number  |                    |
+    |    | balance꞉ number  |                    |
     |    +------------------+                    |
     |                                            |
     |  deposit(..)  withdraw(..)  getBalance()   |
