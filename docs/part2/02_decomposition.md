@@ -462,7 +462,6 @@ Here is the second decomposition in code. `Conversation` composes its `ReadRecei
 
 ```typescript
 import { describe, test, expect, beforeEach } from "vitest";
-import assert from "node:assert/strict";
 
 /** One message in a conversation. */
 type Message = {
@@ -496,9 +495,12 @@ class ReadReceipts {
      * @param {string} member the member who has read.
      * @param {number} count the number of messages the member has now read.
      * @param {number} messageCount the number of messages in the conversation.
+     * @throws {Error} "cannot read past the last message" when count is greater than messageCount.
      */
     markRead(member: string, count: number, messageCount: number): void {
-        assert(count <= messageCount, "cannot read past the last message");
+        if (count > messageCount) {
+            throw new Error("cannot read past the last message");
+        }
         const position: ReadPosition | undefined = this.positions.find(
             (p: ReadPosition) => p.member === member,
         );
@@ -548,14 +550,14 @@ class Conversation {
      * Precondition: the message was not sent before the last message.
      *
      * @param {Message} message the message to add.
+     * @throws {Error} "messages must be added in the order they were sent" when it was sent before the last message.
      */
     send(message: Message): void {
         if (this.messages.length > 0) {
             const last: Message = this.messages[this.messages.length - 1];
-            assert(
-                message.sentAt >= last.sentAt,
-                "messages must be added in the order they were sent",
-            );
+            if (message.sentAt < last.sentAt) {
+                throw new Error("messages must be added in the order they were sent");
+            }
         }
         this.messages.push(message);
     }
@@ -602,12 +604,12 @@ class MuteSettings {
      * Precondition: the member belongs to the conversation.
      *
      * @param {Conversation} conversation the conversation to mute.
+     * @throws {Error} "can only mute a conversation you belong to" when the member does not belong to it.
      */
     mute(conversation: Conversation): void {
-        assert(
-            conversation.members.includes(this.member),
-            "can only mute a conversation you belong to",
-        );
+        if (conversation.members.includes(this.member) === false) {
+            throw new Error("can only mute a conversation you belong to");
+        }
         if (this.muted.includes(conversation) === false) {
             this.muted.push(conversation);
         }

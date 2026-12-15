@@ -288,7 +288,9 @@ class EmailNotifier implements Notifier {
     }
 
     public send(message: string): void {
-        assert(message.length > 0, "message must not be empty");
+        if (message.length === 0) {
+            throw new Error("message must not be empty");
+        }
         const text: string = "[ALERT] " + message;
         // deliver `text` to this.address over email
     }
@@ -308,7 +310,9 @@ class SmsNotifier implements Notifier {
     }
 
     public send(message: string): void {
-        assert(message.length > 0, "message must not be empty");
+        if (message.length === 0) {
+            throw new Error("message must not be empty");
+        }
         const text: string = "[ALERT] " + message;
         // deliver `text` to this.phone over SMS
     }

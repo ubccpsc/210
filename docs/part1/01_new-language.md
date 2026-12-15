@@ -181,6 +181,8 @@ endif
 ```
 <!-- caption="How <code>tsc</code> type checks and transforms TypeScript before it can execute. Green marks the output of a program that compiles, and red marks a program the compiler rejects." -->
 
+The compiled JavaScript is run by a **runtime environment**, usually just called the runtime. Web browsers have one built in, and this course uses [Node](https://nodejs.org/), a runtime for programs that run outside a browser.
+
 <details class="tooltip deep-dive">
   <summary>Tools for Writing Source Code</summary>
 

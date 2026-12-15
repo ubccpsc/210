@@ -12,7 +12,9 @@ In the previous chapter each notifier implemented `send(..)` itself. The bodies 
 ```typescript
     // EmailNotifier
     public send(message: string): void {
-        assert(message.length > 0, "message must not be empty");
+        if (message.length === 0) {
+            throw new Error("message must not be empty");
+        }
         const text: string = "[ALERT] " + message;
         // deliver `text` to this.address over email
     }
@@ -22,7 +24,9 @@ like this:
 ```typescript
     // SMSNotifier
     public send(message: string): void {
-        assert(message.length > 0, "message must not be empty");
+        if (message.length === 0) {
+            throw new Error("message must not be empty");
+        }
         const text: string = "[ALERT] " + message;
         // deliver `text` to this.address over SMS
     }
@@ -147,7 +151,10 @@ abstract class BaseNotifier implements Notifier {
      * @param {string} message the alert text; callers pass a non-empty string.
      */
     public send(message: string): void {
-        assert(message.length > 0, "message must not be empty"); // the shared rule
+        // the shared rule
+        if (message.length === 0) {
+            throw new Error("message must not be empty");
+        }
         this.deliver(this.decorate(message));
     }
 
@@ -526,7 +533,10 @@ abstract class BaseNotifier implements Notifier {
      * @param {string} message the alert text; callers pass a non-empty string.
      */
     public send(message: string): void {
-        assert(message.length > 0, "message must not be empty"); // the shared rule stays in one place
+        // the shared rule stays in one place
+        if (message.length === 0) {
+            throw new Error("message must not be empty");
+        }
         this.deliver(this.formatter.format(message));
     }
 

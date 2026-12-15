@@ -26,7 +26,6 @@ Terms introduced in **bold** throughout the textbook, linked to the section wher
 - **Array** — [Arrays and Iteration](/part1/05_arrays#arrays-and-iteration)
 - **Array Literal** — [Arrays and Iteration § Creating and Using Arrays](/part1/05_arrays#creating-and-using-arrays)
 - **Arrow Function** — [Learning a New Programming Language § Testing the Dynamic View](/part1/01_new-language#testing-the-dynamic-view)
-- **Assert** — [Checking Invariants § Precondition Violations](/part1/03_checking-invariants#precondition-violations)
 - **Assertion** — [Checking Invariants § Testing Invariants](/part1/03_checking-invariants#testing-invariants)
 - **Assignment** — [Mutation and Side Effects § Reassignment](/part1/06_state-mutation#reassignment)
 
@@ -282,7 +281,7 @@ Terms introduced in **bold** throughout the textbook, linked to the section wher
 - **Ripple Effect** — [Coupling and Dependencies § The Ripple Effect](/part3/01_coupling#the-ripple-effect)
 - **Robustness Principle** — [Designing APIs to Provide Data and Services § Breaking Changes](/part3/03_api_design#breaking-changes)
 - **Runtime** — [Learning a New Programming Language § Static and Dynamic Views](/part1/01_new-language#static-and-dynamic-views)
-- **Runtime Environment** — [Checking Invariants § Precondition Violations](/part1/03_checking-invariants#precondition-violations)
+- **Runtime Environment** — [Learning a New Programming Language § Compiling and Checking](/part1/01_new-language#compiling-and-checking)
 
 ## S
 

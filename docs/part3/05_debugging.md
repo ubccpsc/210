@@ -106,7 +106,7 @@ _Logging_ is the form of printing that stays in production code. A deployed syst
 
 Two tools from earlier in the textbook also help with debugging. The _type checker_ eliminates categories of faults before the program runs, so a fault that survives compilation is already in a narrower category. The _test suite_ localizes faults: a failing unit test names the unit, which does most of the search for you. This is another argument for the design advice from [Part 2](../part2/index), and it is why a system of small, independently tested units is quicker to debug than one that can only be tested end-to-end.
 
-_Assertions_, from [Chapter 3](../part1/03_checking-invariants#precondition-violations), are especially useful, because they reduce the distance between a fault and a failure. An assertion turns incorrect state into a failure the moment it occurs, before it can spread to an unrelated part of the program. A `Shipment` with an invalid status can be caught where it is created, with a stack trace immediately pointing at the offending code.
+_Precondition checks_ that throw, from [Chapter 7](../part1/07_errors#throwing-on-a-precondition-violation), are especially useful, because they reduce the distance between a fault and a failure. A check that throws turns incorrect state into a failure the moment it occurs, before it can spread to an unrelated part of the program. A `Shipment` with an invalid status can be caught where it is created, with a stack trace immediately pointing at the offending code.
 
 
 <details class="tooltip ts-tips">
@@ -306,7 +306,7 @@ Little of this process is new. "Good design" properties turn out to make a syste
 - small units that a failing test can name ([Chapter 11](https://ubccpsc.github.io/210/part2/02_decomposition.html)), 
 - low coupling so that the chain of dependencies is short ([Chapter 17](https://ubccpsc.github.io/210/part3/01_coupling.html)), 
 - validation at the edge so that bad data is rejected where it enters rather than misinterpreted three layers later ([Chapter 19](https://ubccpsc.github.io/210/part3/03_api_design.html)), 
-- assertions that make incorrect state visible ([Chapter 3](https://ubccpsc.github.io/210/part1/03_checking-invariants.html)), and 
+- precondition checks that make incorrect state visible ([Chapter 7](https://ubccpsc.github.io/210/part1/07_errors.html)), and 
 - a regression suite that can check any fix ([Chapter 8](https://ubccpsc.github.io/210/part1/08_validation.html)). 
 
 None of these were introduced as debugging techniques, but all of them help when something goes wrong.
@@ -347,7 +347,6 @@ Work through the following:
 
 ```typescript
 import { describe, test, expect } from "vitest";
-import assert from "node:assert/strict";
 
 // Chapter 21 exercise: The Overnight Shift Report (steps 2, 4 and 6)
 
@@ -364,18 +363,29 @@ function shiftLengthUnfixed(startHour: number, endHour: number): number {
  * @param {number} startHour the hour the shift began.
  * @param {number} endHour the hour the shift ended.
  * @returns {number} the shift length in hours, from 0 to 23.
+ * @throws {Error} "startHour must be a whole number from 0 to 23" when it is not.
+ * @throws {Error} "endHour must be a whole number from 0 to 23" when it is not.
  */
 function shiftLength(startHour: number, endHour: number): number {
-    assert(startHour % 1 === 0, "startHour must be a whole number");
-    assert(endHour % 1 === 0, "endHour must be a whole number");
-    assert(startHour >= 0, "startHour must be at least 0");
-    assert(startHour <= 23, "startHour must be at most 23");
-    assert(endHour >= 0, "endHour must be at least 0");
-    assert(endHour <= 23, "endHour must be at most 23");
+    checkHour("startHour", startHour);
+    checkHour("endHour", endHour);
     if (endHour < startHour) {
         return endHour - startHour + 24;
     }
     return endHour - startHour;
+}
+
+/**
+ * Checks that an hour is a whole number from 0 to 23.
+ *
+ * @param {string} name the parameter's name, for the error message.
+ * @param {number} hour the hour to check.
+ * @throws {Error} "<name> must be a whole number from 0 to 23" when it is not.
+ */
+function checkHour(name: string, hour: number): void {
+    if (hour % 1 !== 0 || hour < 0 || hour > 23) {
+        throw new Error(name + " must be a whole number from 0 to 23");
+    }
 }
 
 describe("shiftLength", () => {
@@ -396,7 +406,7 @@ describe("shiftLength", () => {
     });
 
     test("an hour outside 0 to 23 is refused", () => {
-        expect(() => shiftLength(22, 29)).to.throw("endHour must be at most 23");
+        expect(() => shiftLength(22, 29)).to.throw("endHour must be a whole number from 0 to 23");
     });
 });
 ```

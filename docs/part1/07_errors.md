@@ -247,7 +247,7 @@ You raised errors in CPSC 110 with `error`, which stopped the program with a mes
         [else (find-section catalogue id)]))
 ```
 
-`throw` is the same idea. CPSC 110 also had `check-error`, the counterpart of the `checkError` we use here, which passed only when its expression signalled an error.
+`throw` is the same idea. CPSC 110 also had `check-error`, which passed only when its expression signalled an error. Its counterpart in this course, `checkError`, appears later in this chapter.
 
 </details>
 
@@ -297,31 +297,6 @@ function enrolAll(catalogue: Section[], student: Student, ids: string[]): Sectio
 
 Compare this with the `Result` version. The six lines of failure-forwarding are gone. What remains is the success path, "find the section, check the prerequisite, add it to the list", with no error handling between the steps. If `requireSection` throws on the third id, the `throw` abandons `requireSection`, the loop in `enrolAll`, and `enrolAll` itself, without any of them containing code to make that happen. The exception goes directly to the nearest enclosing handler.
 
-<details class="tooltip deep-dive">
-<summary>Halting on a Bug with <code>assert</code></summary>
-
-Not every failure is an erroneous outcome that a contract anticipates. Sometimes a function discovers that an invariant it depends on has been violated. The program has reached a state that should have been impossible, which means there is a bug somewhere. A common response is to halt with `assert`, which [Chapter 3](./03_checking-invariants#precondition-violations) used to check preconditions:
-
-```typescript
-import assert from "node:assert/strict";
-
-assert(count <= MAX_CAPACITY, "count exceeds capacity");
-```
-
-If the condition holds, `assert` does nothing. If it does not, `assert` throws an error with the message, which normally stops the program. `assert` uses the mechanism this chapter describes: it is a `throw` guarded by a condition. Conceptually it is:
-
-```typescript
-function assert(condition: boolean, message: string): void {
-    if (condition === false) {
-        throw new Error(message);
-    }
-}
-```
-
-An assertion should fail only when there is a bug, and the right response to a bug is to stop. The errors in the rest of this chapter are outcomes the contract anticipates, which callers are expected to handle.
-
-</details>
-
 ## Catching an Exception
 
 A thrown exception is handled with a `try`/`catch` statement. Code that might throw goes in the `try` block. The code to run if it throws goes in the `catch` block.
@@ -366,7 +341,7 @@ If `(A)` runs to completion without throwing, the `catch` block `(B)` is skipped
 
 </details>
 
-A thrown failure interrupts execution rather than coming back as a returned value, so we cannot inspect it with `checkExpect`. Instead, we use `checkError` from [Chapter 3](./03_checking-invariants#precondition-violations), which runs the code it is given and passes only if that code throws.
+A thrown failure interrupts execution rather than coming back as a returned value, so we cannot inspect it with `checkExpect`. Instead, we use `checkError`, which runs the code it is given and passes only if that code throws.
 
 ```typescript
 test("an unknown section throws",
@@ -384,6 +359,23 @@ test("a valid request enrols in every section",
     )
 );
 ```
+
+<details class="tooltip ts-tips">
+<summary><code>checkError</code></summary>
+
+`checkError` is provided by the course toolkit alongside `test` and `checkExpect`:
+
+```typescript
+import {
+    test,
+    checkExpect,
+    checkError
+} from "@ubccpsc/210-toolkit/testing";
+```
+
+`checkError` checks only that an error was thrown, not which one, so the test's description should say which failure it expects. You may also see `checkError` given a second argument naming the expected message, as in `checkError(() => requireSection(catalogue, "NOPE"), "no section with id NOPE")`. The toolkit records that message for readers but does not check it.
+
+</details>
 
 <!-- RTH: technically you can use our checkError with Result types too. Not sure if this is worth clarifying (or changing in our error handling libraries). -->
 
@@ -606,7 +598,61 @@ Recall that the static view is the program as written, and the dynamic view is h
 
 Without exceptions, you can understand a function by reading it together with the contracts of the functions it calls, and everything you need is local. Exceptions break this in both directions. The error a function raises may be handled far above it, by code it does not know about. And an error raised deep below something it calls may pass through it. Look again at the propagation diagram above. `enrolAll` neither throws nor catches, yet it is on the path of an exception raised in `requireSection` and handled in `enrolStudent`. Nothing in the body of `enrolAll` shows this. Only its `@throws` documentation does. This _non-locality_ keeps the success path clean, but makes failure behaviour hard to trace.
 
-Two habits keep this in check. First, keep exceptions rare by reserving them for errors, so that the places where control can jump are few. Second, document what each function throws, and under what conditions, in its contract.
+Two habits keep this in check. First, reserve exceptions for errors, so that control jumps only when something has failed. Second, document what each function throws, and under what conditions, in its contract.
+
+## Throwing on a Precondition Violation
+
+[Chapter 3](./03_checking-invariants#precondition-violations) left one kind of failure unreported. A call that breaks a function's precondition is a bug in the calling code, and the function promises nothing about it. `lateFee(5.5)` returned `1.75`, a number with no meaning under the policy, and the caller had no way to tell that anything had gone wrong. With exceptions, a function can check its own precondition and throw when it does not hold, so the bug is reported at the call that caused it:
+
+```typescript
+/**
+ * Computes the fee (in dollars) for a library book returned
+ * daysLate days after its due date: no fee for the first 2 days,
+ * then $0.50 for each additional day, to a maximum of $10.
+ *
+ * Precondition: daysLate is a whole number and daysLate >= 0.
+ * Postcondition: the result is between 0 and 10.
+ *
+ * @param {number} daysLate the number of days past the due date.
+ * @returns {number} the fee in dollars, between 0 and 10.
+ * @throws {Error} "daysLate must be a whole number" when daysLate is not whole.
+ * @throws {Error} "daysLate must not be negative" when daysLate < 0.
+ */
+function lateFee(daysLate: number): number {
+    if (daysLate % 1 !== 0) {
+        throw new Error("daysLate must be a whole number");
+    }
+    if (daysLate < 0) {
+        throw new Error("daysLate must not be negative");
+    }
+    if (daysLate <= 2) {
+        return 0;
+    }
+    const fee: number = 0.5 * (daysLate - 2);
+    if (fee > 10) {
+        return 10;
+    }
+    return fee;
+}
+```
+
+Unlike the other exceptions in this chapter, these are not erroneous outcomes for a caller to handle. A caller that respects the precondition never sees them, so no caller should catch them. The exception usually propagates to the top of the program and stops it, with a message and a stack trace that lead to the call that broke the contract. The same kind of check suits an invariant that a function depends on: if it finds a state that should have been impossible, throwing reports the bug where it was found.
+
+Checking the precondition is part of what the function does, so it is tested like the rest of the contract:
+
+```typescript
+test("a negative number of days is refused",
+    checkError(() => lateFee(-5))
+);
+
+test("a fraction of a day is refused",
+    checkError(() => lateFee(5.5))
+);
+```
+
+Run against the version of `lateFee` from Chapter 3, both tests fail, because `lateFee(-5)` returns `0` and `lateFee(5.5)` returns `1.75`.
+
+Chapter 3's choice between a precondition and an erroneous outcome still applies. A precondition, now enforced by throwing, suits callers you control. A bad value from a user, a file or another system is an erroneous outcome, reported by one of the two mechanisms in the next section.
 
 ## Results or Exceptions?
 
@@ -615,6 +661,8 @@ With two ways to communicate erroneous outcomes, each design has to choose betwe
 A **returned failure** is visible to the type checker. It appears in the function's return type, and the compiler forces every caller to handle it. The cost is that every layer between detection and handling must examine the failure, and the checks can obscure the success path. Returning failure is the better choice when the failure is a routine part of the operation that the immediate caller should always deal with.
 
 A **thrown failure** propagates on its own, which keeps the success path clear. The cost is that the failure is invisible in the type. A function that throws has the same signature as one that always succeeds, so it is easy for a caller to forget that handling is needed. Throwing is the better choice when a failure should abort the current operation and be handled much further up, or when passing a `Result` through many layers would obscure the logic.
+
+Choosing between a `Result` and an exception is a design choice that often depends on context. In this book, the classes of [Part 2](../part2/index) throw, mostly from constructors and precondition checks. [Part 3](../part3/index) returns a `Result` where failure is routine and the caller always handles it: converting data from outside the program, calling a service, or making a request that may be refused.
 
 <details class="tooltip deep-dive">
 <summary>Checked and Unchecked Exceptions</summary>

@@ -328,12 +328,15 @@ class Roster<T> {
      * Precondition: the roster is not full (see isFull).
      *
      * @param {T} member the member to add.
+     * @throws {Error} "cannot add a member to a full roster" when the roster is full.
      */
     public add(member: T): void {
-        if (this.isMember(member)) {
+        if (this.isMember(member) === true) {
             return;
         }
-        assert(this.isFull() === false, "cannot add a member to a full roster");
+        if (this.isFull() === true) {
+            throw new Error("cannot add a member to a full roster");
+        }
         this.members.push(member);
     }
 }
@@ -552,7 +555,6 @@ Work through the following:
 
 ```typescript
 import { describe, test, expect } from "vitest";
-import assert from "node:assert/strict";
 /**
  * A work in the gallery's catalogue.
  *
@@ -691,12 +693,15 @@ class Showcase<T> {
      * Precondition: the showcase is not full (see isFull).
      *
      * @param {T} item the item to add.
+     * @throws {Error} "cannot add an item to a full showcase" when the showcase is full.
      */
     public add(item: T): void {
-        if (this.isShowing(item)) {
+        if (this.isShowing(item) === true) {
             return;
         }
-        assert(this.isFull() === false, "cannot add an item to a full showcase");
+        if (this.isFull() === true) {
+            throw new Error("cannot add an item to a full showcase");
+        }
         this.items.push(item);
     }
 }

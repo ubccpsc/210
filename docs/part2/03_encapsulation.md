@@ -1,6 +1,6 @@
 # Encapsulating What Varies
 
-In [Part 1](../part1/index), we covered how to specify, check, and maintain invariants. Specifying them in documentation is easy enough, but gives us no guarantees that they will actually hold. We saw how to establish invariants with `makeX` functions. We saw how to maintain invariants, either with the use of `Result` types and `assert` to stop at invalid states, or using the closure design from [Chapter 4](../part1/04_maintaining-invariants#hiding-state-with-a-closure) to hide state from outsiders altogether.
+In [Part 1](../part1/index), we covered how to specify, check, and maintain invariants. Specifying them in documentation is easy enough, but gives us no guarantees that they will actually hold. We saw how to establish invariants with `makeX` functions. We saw how to maintain invariants, either by checking each change and refusing an invalid one with a `Result` or an exception, or by using the closure design from [Chapter 4](../part1/04_maintaining-invariants#hiding-state-with-a-closure) to hide state from outsiders altogether.
 
 The last chapter introduced the class. We've seen its constructor, which gives every object created with `new` the same starting point. If we check invariants in the constructor, this gives us language support to establish invariants. But what about maintaining them?
 
@@ -181,17 +181,20 @@ A validating constructor guarantees the object starts valid. Keeping it valid as
  * Precondition: the list is not full (see isFull).
  *
  * @param {string} guestId the guest to invite.
+ * @throws {Error} "cannot add a guest to a full list" when the list is full.
  */
 public add(guestId: string): void {
-    if (this.isInvited(guestId)) {
+    if (this.isInvited(guestId) === true) {
         return; // already invited; the list is unchanged
     }
-    assert(this.isFull() === false, "cannot add a guest to a full list");
+    if (this.isFull() === true) {
+        throw new Error("cannot add a guest to a full list");
+    }
     this.invited.push(guestId);
 }
 ```
 
-The early return protects the duplicate invariant: now, inviting someone already present changes nothing. The `assert` protects the capacity invariant. The method's contract says the caller is responsible for checking space by calling `isFull` first. So we decide to treat reaching `add` on a full list as a programmer error, and halt the method with `assert`. `add` uses several helpers, which report on the state without exposing it:
+The early return protects the duplicate invariant: now, inviting someone already present changes nothing. The `throw` protects the capacity invariant. The method's contract says the caller is responsible for checking space by calling `isFull` first, so reaching `add` on a full list is a programmer error, and `add` throws on the [precondition violation](../part1/07_errors#throwing-on-a-precondition-violation). `add` uses several helpers, which report on the state without exposing it:
 
 ```typescript
 // Note: this code should exist within the `GuestList`
@@ -403,12 +406,15 @@ class GuestList {
      * Precondition: the list is not full (see isFull).
      *
      * @param {string} guestId the guest to invite.
+     * @throws {Error} "cannot add a guest to a full list" when the list is full.
      */
     public add(guestId: string): void {
-        if (this.isInvited(guestId)) {
+        if (this.isInvited(guestId) === true) {
             return;
         }
-        assert(this.isFull() === false, "cannot add a guest to a full list");
+        if (this.isFull() === true) {
+            throw new Error("cannot add a guest to a full list");
+        }
         this.invited.add(guestId);
     }
 

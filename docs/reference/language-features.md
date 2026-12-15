@@ -18,6 +18,7 @@ The chapters deliberately leave these features out of their examples, and mentio
 * `switch`
 * The ternary operator
 * `break` and `continue`
+* `assert`
 
 ## Type Inference
 
@@ -308,3 +309,21 @@ for (const song of songs) {
 ```
 
 Both are convenient, and occasionally a `break` really is the clearest way to stop a search. We leave them out because a loop whose exit conditions all appear in its header is easier to reason about: you can read the header and know when the loop ends, without scanning the body for the statements that might end it early. Each `break` or `continue` also adds a path through the loop, and Chapter 8 asks you to enumerate those paths in order to judge whether a suite covers them. In most cases where you would reach for one, the array operations from Chapter 5 express the intent directly: `find` stops at the first match, and `filter` skips the elements you do not want.
+
+## `assert`
+
+`assert` comes from Node's `node:assert` module rather than from the language. It checks a condition while the program runs and throws an error when the condition is false:
+
+```typescript
+import assert from "node:assert/strict";
+
+assert(daysLate >= 0, "daysLate must not be negative");
+```
+
+The same check written with the statements of [Chapter 7](../part1/07_errors#throwing-on-a-precondition-violation) is an `if` that throws:
+
+```typescript
+if (daysLate < 0) {
+    throw new Error("daysLate must not be negative");
+}
+```

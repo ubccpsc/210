@@ -345,14 +345,13 @@ There are some significant changes in how we think about computation in CPSC 210
 | Intervals and `Natural` as invariants | [Checking Invariants](../part1/03_checking-invariants) |
 | Examples before implementation | [Checking Invariants](../part1/03_checking-invariants) |
 | Deriving examples from the data definition | [Checking Invariants](../part1/03_checking-invariants) |
-| `check-error` | [Checking Invariants](../part1/03_checking-invariants) |
 | Structures that nothing validated on construction | [Maintaining Invariants](../part1/04_maintaining-invariants) |
 | Closures and hiding state | [Maintaining Invariants](../part1/04_maintaining-invariants) |
 | `map`, `filter`, `foldr` | [Arrays and Iteration](../part1/05_arrays) |
 | Recursive traversal | [Arrays and Iteration](../part1/05_arrays) |
 | Reasoning by substitution | [Mutation and Side Effects](../part1/06_state-mutation) |
 | Scope | [Mutation and Side Effects](../part1/06_state-mutation) |
-| `error` | [Designing for Failure](../part1/07_errors) |
+| `error` and `check-error` | [Designing for Failure](../part1/07_errors) |
 | The wider family of checks | [Validating Behaviour](../part1/08_validation) |
 | Data and operations kept apart | [Building Abstractions with Classes](../part2/01_abstraction) |
 | Invariants kept by discipline alone | [Encapsulating What Varies](../part2/03_encapsulation) |

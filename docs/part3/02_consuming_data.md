@@ -133,7 +133,7 @@ const shipment: Shipment = JSON.parse(text) as Shipment;   // a claim, not a che
 
 `as` does much less than it appears to. It performs no conversion and runs no check. It produces no code at all. After compilation, the expression is unchanged, and the only difference is that the compiler no longer reports an error.
 
-TypeScript calls this operator a _type assertion_. For clarity, this chapter calls it a _claim_ instead. An `assert` tests a condition while the program runs, and halts when the condition is false. `as` tests nothing and cannot fail.
+TypeScript calls this operator a _type assertion_. For clarity, this chapter calls it a _claim_ instead. A `typeof` check tests a value while the program runs. `as` tests nothing and cannot fail.
 
 There is one narrow legitimate use, the one Chapter 9 relied on and the next section returns to, where the surrounding code has already established the fact being claimed. Everywhere else, using `as` to make a type error go away replaces a compile-time error with a failure at runtime.
 
