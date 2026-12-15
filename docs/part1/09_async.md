@@ -309,7 +309,7 @@ test("the report loads", async () => {
 
 An `async` test function returns a promise, and the test runner awaits it, so the test does not finish until every `await` inside it has completed. Each async call inside the body still needs its own `await`. Without it, the next line works with a promise rather than the value it delivers, and `expect` compares the promise itself.
 
-An `async` function does not fail at the point you call it. It returns a promise that later rejects, so `expect(() => f()).to.throw(...)` from [Chapter 8](./08_validation#from-checkexpect-to-expect) cannot see the failure: the call returns a promise without throwing. `rejects` tells `expect` to wait for the promise and then make its assertion about the rejection:
+When an `async` function fails, the call still returns a promise, which rejects later, so `expect(() => f()).to.throw(...)` from [Chapter 8](./08_validation#from-checkexpect-to-expect) cannot see the failure. `rejects` tells `expect` to wait for the promise and then make its assertion about the rejection:
 
 ```typescript
 test("reading a missing file rejects the promise", async () => {
@@ -724,7 +724,7 @@ test("an unknown sky does not", () => {
 });
 ```
 
-Converters like `toReading` are tedious to write, and they are only needed where data enters the program. Once a value has been converted, the rest of the code works with a `Reading` and never needs to look at `unknown` again. [Chapter 18](../part3/02_consuming_data#data-without-invariants) applies the same technique to data from services run by other people.
+Converters like `toReading` are tedious to write, and they are only needed where data enters the program. Once a value has been converted, the rest of the code works with a `Reading` and never needs to look at `unknown` again. [Chapter 18](../part3/18_consuming-data#data-without-invariants) applies the same technique to data from services run by other people.
 
 ### Calling Web Services
 
@@ -761,7 +761,7 @@ A service is data from somewhere we do not control. The careful version annotate
 const raw: unknown = await response.json();
 ```
 
-If the service cannot be reached at all, `fetch` rejects, and the failure arrives at the `await` as an exception, as it does for a missing file. [Chapter 18](../part3/02_consuming_data#three-ways-a-call-fails) covers the other ways a call to a service can fail.
+If the service cannot be reached at all, `fetch` rejects, and the failure arrives at the `await` as an exception, as it does for a missing file. [Chapter 18](../part3/18_consuming-data#three-ways-a-call-fails) covers the other ways a call to a service can fail.
 
 ### Waiting in Parallel
 

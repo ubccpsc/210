@@ -1,6 +1,6 @@
 # Coupling and Dependencies
 
-Cohesion, from [Chapter 11](../part2/02_decomposition#single-responsibility), judges a design one class at a time: it asks whether everything inside a class belongs together, and guides designers towards one invariant per class. Cohesion is necessary for a good design, but it is not sufficient. A system can be built entirely from cohesive classes and still be difficult to change, because the difficulty lies in the connections *between* the classes. Tightly-connected classes, or classes with many connection points, are hard to change.
+Cohesion, from [Chapter 11](../part2/11_decomposition#single-responsibility), judges a design one class at a time: it asks whether everything inside a class belongs together, and guides designers towards one invariant per class. Cohesion is necessary for a good design, but it is not sufficient. A system can be built entirely from cohesive classes and still be difficult to change, because the difficulty lies in the connections *between* the classes. Tightly-connected classes, or classes with many connection points, are hard to change.
 
 You might think that if software is sufficiently well-designed, the code will not need to change later. But code changes throughout its life. Requirements arrive after release, libraries publish new major versions, the services a program calls change their responses, platforms deprecate the interfaces a system was built against, and the rules governing the data are rewritten. None of these changes are failures of the original design, because the pressure to change comes from outside the program. Design cannot prevent these changes, but it can make them easier to carry out.
 
@@ -8,7 +8,7 @@ You might think that if software is sufficiently well-designed, the code will no
 
 ## The Ripple Effect
 
-Let's go back to the music app from [Chapter 11](../part2/02_decomposition#decomposing-the-playlist). `Playlist` still owns the navigation invariant, and `PlayHistory` still owns the history invariant. Both classes are as cohesive as when they were designed.
+Let's go back to the music app from [Chapter 11](../part2/11_decomposition#decomposing-the-playlist). `Playlist` still owns the navigation invariant, and `PlayHistory` still owns the history invariant. Both classes are as cohesive as when they were designed.
 
 But the rest of the system has changed around them:
 
@@ -88,7 +88,7 @@ All these things that break are the **ripple effect**: a change that should have
 
 The ripple effect has three costs. 
 1. The edits themselves are the most visible cost once the work begins, but also the smallest. 
-2. The second cost is _regression risk_. Each of those edits modifies code that already worked and was already tested, and every modification is an opportunity to break behaviour that had nothing to do with the original request. The Open/Closed Principle makes a related argument in [Chapter 16](../part2/07_ocp#why-add-instead-of-edit): a change that cannot be contained puts working code at risk. 
+2. The second cost is _regression risk_. Each of those edits modifies code that already worked and was already tested, and every modification is an opportunity to break behaviour that had nothing to do with the original request. The Open/Closed Principle makes a related argument in [Chapter 16](../part2/16_ocp#why-add-instead-of-edit): a change that cannot be contained puts working code at risk. 
 3. The third cost is _coordination_. In a large system, the classes that must be revisited are not all yours. They may be owned by other developers, reviewed by other people, covered by other people's tests, and scheduled against other deadlines. A change that reaches across those boundaries requires coordinating with other _people_ as well as editing code.
 
 <details class="tooltip link-110">
@@ -432,7 +432,7 @@ end note
 
 `PlayHistory` could now switch from an array to a map, limit itself to fifty entries, or save its data to disk, and `WeeklyRecap` would not change. The only remaining dependency is on one method signature. A single method signature is the smallest agreement the two classes need to work together.
 
-The direction of the dependency has also changed. `WeeklyRecap` does not depend on `PlayHistory`, and `PlayHistory` does not depend on `WeeklyRecap`. Both depend on `PlayLog`, which has no implementation to change. Arranging dependencies so that they point at abstractions rather than concrete classes is the Dependency Inversion Principle from [Chapter 16](../part2/07_ocp#the-principles-together). Following it is a reliable way to keep coupling low.
+The direction of the dependency has also changed. `WeeklyRecap` does not depend on `PlayHistory`, and `PlayHistory` does not depend on `WeeklyRecap`. Both depend on `PlayLog`, which has no implementation to change. Arranging dependencies so that they point at abstractions rather than concrete classes is the Dependency Inversion Principle from [Chapter 16](../part2/16_ocp#the-principles-together). Following it is a reliable way to keep coupling low.
 
 ### Coupling in Tests
 
@@ -465,11 +465,11 @@ test("the recap names the count and the most recent song", () => {
 });
 ```
 
-`StubLog` is a test double, like the ones in [Chapter 14](../part2/05_boundaries#test-doubles). In general, if a unit test requires you to construct a large part of the system, then the class under test is coupled to a large part of the system.
+`StubLog` is a test double, like the ones in [Chapter 14](../part2/14_boundaries#test-doubles). In general, if a unit test requires you to construct a large part of the system, then the class under test is coupled to a large part of the system.
 
 ## Diagnosing Coupling
 
-[Chapter 11](../part2/02_decomposition#diagnosing-a-class) described ways to detect a badly split class, such as fields the invariant never mentions or methods that maintain a different invariant. Coupling also has signs that are visible in the code, and this section describes two of them. A third sign, a dependency that points in both directions, is covered in the next section.
+[Chapter 11](../part2/11_decomposition#diagnosing-a-class) described ways to detect a badly split class, such as fields the invariant never mentions or methods that maintain a different invariant. Coupling also has signs that are visible in the code, and this section describes two of them. A third sign, a dependency that points in both directions, is covered in the next section.
 
 ### Reaching Past a Neighbour
 
@@ -519,13 +519,13 @@ Note the `PlayLog` design above follows the Tell, Don't Ask guideline. `PlayHist
 
 Strategic use of interfaces (or supertypes more generally) in client code can help us reduce coupling. 
 
-A dependency on a concrete class exposes the dependent class to everything that class does, and to every way it might change in the future. The original `WeeklyRecap` declared its field as a `Playlist`, so it was exposed to all of `Playlist`'s public methods, even though it only needed a single query. Instead, we'd like `WeeklyRecap` to only depend on the query it needs. How do we do this? Go back to [Chapter 14](../part2/05_boundaries#apparent-and-actual-types): write an interface, and depend only on this interface. We still need to keep the interface minimal to reduce coupling. 
+A dependency on a concrete class exposes the dependent class to everything that class does, and to every way it might change in the future. The original `WeeklyRecap` declared its field as a `Playlist`, so it was exposed to all of `Playlist`'s public methods, even though it only needed a single query. Instead, we'd like `WeeklyRecap` to only depend on the query it needs. How do we do this? Go back to [Chapter 14](../part2/14_boundaries#apparent-and-actual-types): write an interface, and depend only on this interface. We still need to keep the interface minimal to reduce coupling. 
 
 What about extension? Extension helped us reduce code duplication between related clasess. But consider a class `SubClass` that extends a class `SuperClass`. How tightly are `SubClass` and `SuperClass` coupled? 
 
-They are _very tightly_ coupled, more than any type of coupling in the table at the start of the chapter. A subclass depends on its base class's implementation as well as its public contract: its protected members, and the order in which the base class calls its own methods. [Chapter 15](../part2/06_extension#composition-over-inheritance) described the result, the fragile base class problem: a change inside a base class can alter the behaviour of subclasses that were never edited.
+They are _very tightly_ coupled, more than any type of coupling in the table at the start of the chapter. A subclass depends on its base class's implementation as well as its public contract: its protected members, and the order in which the base class calls its own methods. [Chapter 15](../part2/15_extension#composition-over-inheritance) described the result, the fragile base class problem: a change inside a base class can alter the behaviour of subclasses that were never edited.
 
-So, make sure you use extension only for true is-a relationships. A subclass ends up depending on _all_ the  internals of a base class. If what you want instead is for a class to be able to use a few methods of another class, and especially if there is not clear _is-a_ relationship between the classes, add a [collaborator](../part2/02_decomposition.html#delegation-through-composition-and-aggregation) instead. 
+So, make sure you use extension only for true is-a relationships. A subclass ends up depending on _all_ the  internals of a base class. If what you want instead is for a class to be able to use a few methods of another class, and especially if there is not clear _is-a_ relationship between the classes, add a [collaborator](../part2/11_decomposition.html#delegation-through-composition-and-aggregation) instead. 
 
 
 ## Dependency Cycles
@@ -723,9 +723,9 @@ It is impossible to completely remove coupling in any non-toy software system. E
 
 What we tried to understand in this chapter is the difference between _necessary_ and _incidental_ coupling. `WeeklyRecap` must depend on some source of play history: this is a _necessary_ dependency, and if we tried to remove it, we'd lose functionality.   However,  `WeeklyRecap` does not need to depend on how that history is stored, on the class that stores it, or on the chain of objects used to reach it: all of this is _incidental_ coupling.
 
-Like many metrics, trying to optimize for low coupling in isolation from the other design principles can lead to a worse design. Sure, we can reduce coupling to zero by merging all the classes: a class containing the entire program has no coupling between classes at all! But it's probably now a god class, whose issues we dicussed in [Chapter 11](../part2/02_decomposition.html).
+Like many metrics, trying to optimize for low coupling in isolation from the other design principles can lead to a worse design. Sure, we can reduce coupling to zero by merging all the classes: a class containing the entire program has no coupling between classes at all! But it's probably now a god class, whose issues we dicussed in [Chapter 11](../part2/11_decomposition.html).
 
-Further, each interface we add adds indirection for future readers of the code: we discussed this abstraction cost at length in [Chapter 16](../part2/07_ocp.html). So we have the same advice on where to add this extra indirection: when the dependency is likely to change, when a second implementation is plausible, or when a test needs a stand-in. When a class collaborates with one stable class that no one expects to replace, depending on that class directly is often clearer.
+Further, each interface we add adds indirection for future readers of the code: we discussed this abstraction cost at length in [Chapter 16](../part2/16_ocp.html). So we have the same advice on where to add this extra indirection: when the dependency is likely to change, when a second implementation is plausible, or when a test needs a stand-in. When a class collaborates with one stable class that no one expects to replace, depending on that class directly is often clearer.
 
 #### Designing for Low Coupling
 

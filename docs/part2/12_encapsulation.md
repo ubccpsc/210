@@ -335,7 +335,7 @@ For a plain object rather than an array, `Object.assign({}, original)` makes the
 
 `structuredClone` tracks what it has already visited, so it copies the self-referencing case above correctly. Important caveat: it copies data, not behaviour. It refuses to clone a function, and an object built from a class comes back as a plain object with the same fields but none of its methods. If you want a deep copy for a particular class, you'll need to write that method yourself.
 
-When the elements are themselves mutable, you need either a deep copy or elements that cannot be changed (we'll see that in [Chapter 13](./04_flexibility#immutable-values)).
+When the elements are themselves mutable, you need either a deep copy or elements that cannot be changed (we'll see that in [Chapter 13](./13_flexibility#immutable-values)).
 
 </details>
 
@@ -451,7 +451,7 @@ We replaced the internal data structure and rewrote the method bodies, all insid
 
 The `Set` we used is itself an encapsulated type. You use it through methods like `add`, `has`, `delete`, and `size`, without seeing how it stores its elements. There are two built-in collection types you'll probably use often within your own classes:
 
-- `Set`. A `Set` holds each value at most once. Build one with `new Set<string>()` (there is no literal shorthand like for arrays). Adding a value it already contains does nothing. A set checks membership quickly, but it has no access by position. It decides whether two values are the same with `===`. Two strings with the same characters are therefore one member, but two separate objects with the same fields are two members, because `===` compares objects by identity ([Chapter 6](../part1/06_state-mutation#copies-and-references)). A set of objects cannot rule out duplicates in the sense you probably intend, which [Chapter 13](./04_flexibility#equality-in-collections) returns to.
+- `Set`. A `Set` holds each value at most once. Build one with `new Set<string>()` (there is no literal shorthand like for arrays). Adding a value it already contains does nothing. A set checks membership quickly, but it has no access by position. It decides whether two values are the same with `===`. Two strings with the same characters are therefore one member, but two separate objects with the same fields are two members, because `===` compares objects by identity ([Chapter 6](../part1/06_state-mutation#copies-and-references)). A set of objects cannot rule out duplicates in the sense you probably intend, which [Chapter 13](./13_flexibility#equality-in-collections) returns to.
 - `Map`. A `Map` associates keys with values, for example `new Map<string, number>()` to count tickets per guest. Its core methods are `set`, `get`, `has`, and `delete`, and `.size` reports its number of entries. Its keys can be of any type, and it iterates its entries in the order they were inserted.
 
 ```typescript

@@ -2,7 +2,7 @@
 
 Every function's contract describes both what happens when the function works and what happens when it doesn't work. A function that looks up a course section must also say what happens when the section doesn't exist, and a function that enrols a student in a course must say what happens when they lack a required prerequisite. Failures must be designed as deliberately as successes, so that a design has a consistent failure model. Error handling should then stay out of the way when the system is working, and make it hard to do the wrong thing when it is not.
 
-Recall from [Chapter 3](./03_checking-invariants#erroneous-outcomes) that every function call has either a successful outcome, such as enrolling the student in a section, or an erroneous outcome, such as a section that does not exist. Unlike a bug, an erroneous outcome belongs in the function's contract, so the caller knows it can happen and how to tell when it has. In everyday use, _error_ and _failure_ both mean an erroneous outcome. [Chapter 21](../part3/05_debugging#failures-and-faults) gives _failure_ a narrower meaning for debugging.
+Recall from [Chapter 3](./03_checking-invariants#erroneous-outcomes) that every function call has either a successful outcome, such as enrolling the student in a section, or an erroneous outcome, such as a section that does not exist. Unlike a bug, an erroneous outcome belongs in the function's contract, so the caller knows it can happen and how to tell when it has. In everyday use, _error_ and _failure_ both mean an erroneous outcome. [Chapter 21](../part3/21_debugging#failures-and-faults) gives _failure_ a narrower meaning for debugging.
 
 A function can communicate an erroneous outcome to its caller in two common ways. It can return its failure as an ordinary value, or it can throw an exception that travels up through its callers until something handles it. Each has strengths and weaknesses.
 
@@ -220,7 +220,7 @@ function requireSection(catalogue: Section[], id: string): Section {
 <details class="tooltip ts-tips">
 <summary><code>throw</code> Syntax</summary>
 
-`throw` takes an error value, usually one created with `new Error(message)`, which carries a message that describes the problem. [Chapter 10](../part2/01_abstraction#classes-and-constructors) explains `new` in general. The skeleton below shows the effect of `throw`:
+`throw` takes an error value, usually one created with `new Error(message)`, which carries a message that describes the problem. [Chapter 10](../part2/10_abstraction#classes-and-constructors) explains `new` in general. The skeleton below shows the effect of `throw`:
 
 ```typescript
 function attempt(): void {
@@ -652,7 +652,7 @@ test("a fraction of a day is refused",
 
 Run against the version of `lateFee` from Chapter 3, both tests fail, because `lateFee(-5)` returns `0` and `lateFee(5.5)` returns `1.75`.
 
-Chapter 3's choice between a precondition and an erroneous outcome still applies. A precondition, now enforced by throwing, suits callers you control. A bad value from a user, a file or another system is an erroneous outcome, reported by one of the two mechanisms in the next section.
+Chapter 3's choice between a precondition and an erroneous outcome still applies. A precondition, now enforced by throwing, suits callers you control. A bad value from a user, a file, or another system is an erroneous outcome, reported by one of the two mechanisms in the next section.
 
 ## Results or Exceptions?
 

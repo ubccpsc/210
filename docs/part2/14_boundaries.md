@@ -13,7 +13,7 @@ This chapter is also the foundation for the next two chapters, on polymorphism a
 
 In [Chapter 4](../part1/04_maintaining-invariants#hiding-state-with-a-closure), we saw how to hide data from all but a few given operations, using a closure-based `makeX` constructor function. To do this, we separated the type declaration `X`, which specified those few operations, from the constructor function `makeX`, where those operations were defined.
 
-For all the applications we saw up to Chapter 10, this separation of `type X` and `makeX` was mostly a nuisance. In [Chapter 10](./01_abstraction#from-closures-to-classes), we welcomed the use of `class` to reduce the duplication. But this separation allows us to provide some of the same abstraction we'll see in this and the next chapter.
+For all the applications we saw up to Chapter 10, this separation of `type X` and `makeX` was mostly a nuisance. In [Chapter 10](./10_abstraction#from-closures-to-classes), we welcomed the use of `class` to reduce the duplication. But this separation allows us to provide some of the same abstraction we'll see in this and the next chapter.
 
 Try the following exercise:
 1. Specify a `Pet` type that provides the operations `getName(): string` and `say(): string`, for the pet's name and what it says.
@@ -235,7 +235,7 @@ interface Notifier {
 }
 ```
 
-`Notifier` contains a single method signature and no fields. This is intentional, because an interface describes the operations a caller may invoke, not the state or representation behind them. In [Chapter 12](./03_encapsulation#choosing-what-to-expose), we discussed which methods a class should expose. We can use interfaces to give that public surface a name of its own, separate from any class.
+`Notifier` contains a single method signature and no fields. This is intentional, because an interface describes the operations a caller may invoke, not the state or representation behind them. In [Chapter 12](./12_encapsulation#choosing-what-to-expose), we discussed which methods a class should expose. We can use interfaces to give that public surface a name of its own, separate from any class.
 
 Because an interface is a contract that one body of code implements and another depends on, it should be documented carefully. Every member is part of a promise that callers rely on and implementers must keep. Documentation is valuable for any function, but for an interface it is close to essential, because there is no body a reader could consult instead.
 
@@ -321,7 +321,7 @@ class SmsNotifier implements Notifier {
 
 </CollapsibleCode>
 
-Each class has its own private representation (an email address and a phone number) and its own way of delivering a message. Each class is encapsulated as per [Chapter 12](./03_encapsulation#hiding-the-representation). What is new is that both classes share a public type, `Notifier`, that neither of them owns.
+Each class has its own private representation (an email address and a phone number) and its own way of delivering a message. Each class is encapsulated as per [Chapter 12](./12_encapsulation#hiding-the-representation). What is new is that both classes share a public type, `Notifier`, that neither of them owns.
 
 ```plantuml
 @startuml
@@ -496,7 +496,7 @@ class SmsNotifier implements Notifier, Confirmable {
 
 A channel that cannot confirm anything stays a plain `Notifier` and is never forced to fake an operation it does not support.
 
-By splitting these up, we also allow each caller to depend only on the contract that caller needs. Code that only sends takes a `Notifier`, and code that only checks receipts takes a `Confirmable`. In [Chapter 15](./06_extension#is-a-and-can-do), we'll see how to specify when code needs both.
+By splitting these up, we also allow each caller to depend only on the contract that caller needs. Code that only sends takes a `Notifier`, and code that only checks receipts takes a `Confirmable`. In [Chapter 15](./15_extension#is-a-and-can-do), we'll see how to specify when code needs both.
 
 ```plantuml
 @startuml
@@ -523,13 +523,13 @@ SmsNotifier : +wasDelivered()
 ```
 <!-- caption="SmsNotifier implementing two interfaces." -->
 
-Keeping interfaces small is the interface-level version of the cohesion principle from [Chapter 11](./02_decomposition#single-responsibility) that favours classes with a single responsibility. A small, focused interface describes one capability. A large interface that bundles several forces implementers to support unrelated operations, and forces callers to depend on more than they use. The guidance that many small interfaces are better than one large one is called the **Interface Segregation Principle**.
+Keeping interfaces small is the interface-level version of the cohesion principle from [Chapter 11](./11_decomposition#single-responsibility) that favours classes with a single responsibility. A small, focused interface describes one capability. A large interface that bundles several forces implementers to support unrelated operations, and forces callers to depend on more than they use. The guidance that many small interfaces are better than one large one is called the **Interface Segregation Principle**.
 
-Small interfaces also preserve the implementation freedom described in [Chapter 13](./04_flexibility#what-makes-a-change-safe). Every operation a contract promises becomes behaviour callers may rely on, so a large interface exposes more of each implementation, while a small one keeps more of it hidden and free to change.
+Small interfaces also preserve the implementation freedom described in [Chapter 13](./13_flexibility#what-makes-a-change-safe). Every operation a contract promises becomes behaviour callers may rely on, so a large interface exposes more of each implementation, while a small one keeps more of it hidden and free to change.
 
 ## Constraining Generics
 
-Remember the problem we ended [Chapter 13](./04_flexibility#what-flexibility-costs) with, where `Roster<T>` was more generic than `GuestList`, but couldn't compare its members? The solution we offered was to pass in a comparison function, another use of higher-order functions. Higher-order functions are powerful, but a comparison passed in from outside is one more thing every caller has to get right.
+Remember the problem we ended [Chapter 13](./13_flexibility#what-flexibility-costs) with, where `Roster<T>` was more generic than `GuestList`, but couldn't compare its members? The solution we offered was to pass in a comparison function, another use of higher-order functions. Higher-order functions are powerful, but a comparison passed in from outside is one more thing every caller has to get right.
 
 Interfaces offer another solution. Instead of passing in a comparison function, we can first write an interface for types whose objects can report whether they denote the same thing. Like a class, an interface can take a type parameter, here the type that `equals` compares against:
 

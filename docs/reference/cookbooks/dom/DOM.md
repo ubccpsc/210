@@ -189,7 +189,7 @@ const typed: string | undefined = document.querySelector<HTMLInputElement>("#thr
 
 The operator can be repeated. `item.parentElement?.parentElement` gives the element two levels above `item`, and stops with `undefined` at the first level that is missing.
 
-The result type always includes `undefined`, so the absent case still has to be handled by the code that uses the result. For an element the program cannot work without, `requireElement` is the better choice, because its error names the selector that did not match as expected. [Chapter 19](../../../part3/03_api_design#easy-to-use-hard-to-misuse) returns to `?.` with optional properties.
+The result type always includes `undefined`, so the absent case still has to be handled by the code that uses the result. For an element the program cannot work without, `requireElement` is the better choice, because its error names the selector that did not match as expected. [Chapter 19](../../../part3/19_api-design#easy-to-use-hard-to-misuse) returns to `?.` with optional properties.
 
 </details>
 

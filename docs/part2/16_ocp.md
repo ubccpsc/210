@@ -31,7 +31,7 @@ Suppose alerts must now also go out as push notifications:
 > As a DevOps engineer, I want to add push notification delivery to the alert system, so that on-call engineers are reached on their mobile devices even when they are not monitoring email.
 
 
-Say `alertAll` followed the tag-switching approach we mentioned in [Chapter 15](./06_extension.html#replacing-branches):
+Say `alertAll` followed the tag-switching approach we mentioned in [Chapter 15](./15_extension.html#replacing-branches):
 
 ```typescript
 function alertAll(channels: string, message: string): void {
@@ -174,7 +174,7 @@ So, we need to choose where to add this flexibilty-through-abstraction carefully
 
 It will take practice, and most likely, painful experiences with refactoring, to get a good sense of when it's useful to add abstraction, and where the indirection cost is too much. 
 
-But you can get started by following the advice from [Chapter 12](./03_encapsulation#choosing-what-to-expose). Hide what is most likely to change, including not just a background representation, but whole behaviours. Put the abstraction boundary where new variants are likely to appear. We call a boundary placed this way an **extension point**: a place where behaviour can be varied by adding code rather than by editing code that already works. 
+But you can get started by following the advice from [Chapter 12](./12_encapsulation#choosing-what-to-expose). Hide what is most likely to change, including not just a background representation, but whole behaviours. Put the abstraction boundary where new variants are likely to appear. We call a boundary placed this way an **extension point**: a place where behaviour can be varied by adding code rather than by editing code that already works. 
 
 <details class="tooltip deep-dive">
 <summary>Speculative Generality</summary>
@@ -190,11 +190,11 @@ No design is open to every change. The notifier system is open along the axis of
 There's a named principle we've been hinting at in this chapter: the **Dependency Inversion Principle**. This principle states that high-level policy should depend on an abstraction, and so should  the low-level classes that implement it. This inverts the usual arrangement in which high-level code depends directly on the low-level code it calls.  For instance, `alertAll(..)` depends on `Notifier`, never on `EmailNotifier` or `SmsNotifier`, so the policy of "alert all channels" is separate from how any one channel delivers. 
 
 We got to our open/closed design by following this principle, along with the other we've seen in Part 2:
-- **Cohesion** ([Chapter 11](./02_decomposition#single-responsibility)): each class, and each interface, is responsible for one thing.
-- **Encapsulation** ([Chapter 12](./03_encapsulation#hiding-the-representation)): a class hides its representation behind a contract, so its internals can change without its callers changing.
-- **Implementation freedom** ([Chapter 13](./04_flexibility#what-makes-a-change-safe)): what a class means is kept separate from how it is built, so the implementation stays free to change, and each commitment a class avoids is one more thing that can vary.
-- **Small contracts** ([Chapter 14](./05_boundaries#keeping-interfaces-small)): callers depend on a narrow, named abstraction rather than on a concrete class.
-- **Substitutability** ([Chapter 15](./06_extension#honouring-the-contract)): many implementations stand behind one contract, each honouring it, so one can stand in for another. This is the Liskov Substitution Principle.
+- **Cohesion** ([Chapter 11](./11_decomposition#single-responsibility)): each class, and each interface, is responsible for one thing.
+- **Encapsulation** ([Chapter 12](./12_encapsulation#hiding-the-representation)): a class hides its representation behind a contract, so its internals can change without its callers changing.
+- **Implementation freedom** ([Chapter 13](./13_flexibility#what-makes-a-change-safe)): what a class means is kept separate from how it is built, so the implementation stays free to change, and each commitment a class avoids is one more thing that can vary.
+- **Small contracts** ([Chapter 14](./14_boundaries#keeping-interfaces-small)): callers depend on a narrow, named abstraction rather than on a concrete class.
+- **Substitutability** ([Chapter 15](./15_extension#honouring-the-contract)): many implementations stand behind one contract, each honouring it, so one can stand in for another. This is the Liskov Substitution Principle.
 - **Dependency inversion** (this chapter): high-level code depends on abstractions rather than on concrete classes.
 - **Open and closed** (this chapter): together, the principles above let a system grow by adding implementations rather than by editing existing code.
 
@@ -208,7 +208,7 @@ Because our design was *cohesive*, we could  _keep the change to only one class_
 
 Because our notifiers' representations were *encapsulated*, and we hid the details of how notifiers deliver to the target to preserve _implementation freedom_, `PushNotifer` could easily _store a `deviceId`_. If Notifiers' target details were public, it might be tricky to change the email/phone representation to support a deviceId. Luckily, because we kept the representations of all our notifiers hidden, it can store this different target representation with no issue! 
 
-Because we kept notifier to supporting only a _small contract_, together with the shared base from [Chapter 15](./06_extension#abstract-base-classes), we only had to _write `deliver(..)`_. `Notifier` requires one operation (`send`), so conforming to it is cheap. `BaseNotifier` already holds the steps of `send` every channel performs identically, so the new class onlt needs to supply the step that differs.
+Because we kept notifier to supporting only a _small contract_, together with the shared base from [Chapter 15](./15_extension#abstract-base-classes), we only had to _write `deliver(..)`_. `Notifier` requires one operation (`send`), so conforming to it is cheap. `BaseNotifier` already holds the steps of `send` every channel performs identically, so the new class onlt needs to supply the step that differs.
 
 Because of _substitutability_, _`alertAll(..)` accepted our new notifier_ with no changes. `PushNotifier` demands no more of its callers than `Notifier` does and promises no less, so code written against the interface is correct for an implementation that did not exist when the code was written.
 
@@ -236,7 +236,7 @@ The addition was easy only because every one of these principles held in the exi
 
 The principles do not always agree. Applied without judgement, several of them pull against each other.
 
-Cohesion says to split a class that owns two invariants, but [Chapter 11](./02_decomposition#judgement-calls) also warned that every split adds a name to learn and a file to navigate, and that extracting a class for a rule that will never grow fragments a design without clarifying it. Small contracts says to prefer many small interfaces, but a system with twenty single-method interfaces can be harder to learn than one with five coherent ones. This chapter says to put an extension point where change is expected, but the speculative generality tooltip says that building an abstraction where change never comes is a mistake.
+Cohesion says to split a class that owns two invariants, but [Chapter 11](./11_decomposition#judgement-calls) also warned that every split adds a name to learn and a file to navigate, and that extracting a class for a rule that will never grow fragments a design without clarifying it. Small contracts says to prefer many small interfaces, but a system with twenty single-method interfaces can be harder to learn than one with five coherent ones. This chapter says to put an extension point where change is expected, but the speculative generality tooltip says that building an abstraction where change never comes is a mistake.
 
 Usually, when the principles conflict, it is because there is a disagreement in the answer  to the question _what is likely to change?_ All our design decision are made following this question. We split a class where its reasons to change differ. We draw an interface where new variants are likely to appear. We hide what will vary and expose what will not. When we have a confident answer to the question _what is likely to change?_, the principles tend to agree, because they all follow from it. 
 

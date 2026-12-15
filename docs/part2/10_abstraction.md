@@ -134,7 +134,7 @@ Each piece of the closure maps onto a piece of the class:
 | The returned operations | Methods |
 | Reaching state by closure | Reaching state through `this` |
 
-The behaviour is identical. The class adds what the hand-built version lacked: one declaration that holds the state, the constructor, and the operations together, and a standard way to construct instances with `new`. In one respect the class is weaker. The closure's variables were unreachable from outside, but these fields can be read and written by any code that holds a `Playlist`. [Chapter 12](./03_encapsulation#hiding-the-representation) fixes this, and the rest of this chapter develops the class itself.
+The behaviour is identical. The class adds what the hand-built version lacked: one declaration that holds the state, the constructor, and the operations together, and a standard way to construct instances with `new`. In one respect the class is weaker. The closure's variables were unreachable from outside, but these fields can be read and written by any code that holds a `Playlist`. [Chapter 12](./12_encapsulation#hiding-the-representation) fixes this, and the rest of this chapter develops the class itself.
 
 ```plantuml
 @startuml
@@ -424,7 +424,7 @@ class Playlist {
 
 Removing a song can invalidate the current index. If the removed song was before the current one, every later index shifts down by one, and if the removed song was the last one and it was current, the index now points past the end. Each branch repairs the index so that the invariant still holds when `remove` returns. The caller does not have to think about any of this, because the work of keeping the index valid lives with the data it constrains, inside the method, rather than in the calling code.
 
-In `remove`, `indexOf` finds the song by identity, so `remove` removes the exact object it was given and ignores a separately built song with identical fields. Whether that is reasonable to expect of a caller is a design question that [Chapter 13](./04_flexibility#two-notions-of-sameness) takes up.
+In `remove`, `indexOf` finds the song by identity, so `remove` removes the exact object it was given and ignores a separately built song with identical fields. Whether that is reasonable to expect of a caller is a design question that [Chapter 13](./13_flexibility#two-notions-of-sameness) takes up.
 
 ```plantuml
 @startuml
@@ -633,7 +633,7 @@ A class is a unit of abstraction because it bundles state with the operations th
 To use a class, a client only needs to find one that models what they care about and call its methods. Class names therefore deserve care: a good name lets an engineer find the abstraction they need without reading the code that implements it.
 
 <!--
-So far this is the class _offering_ an interface that a client has no need to look past. It is not yet a guarantee. Nothing in this chapter stops a determined caller from reaching in and writing `favourites.currentIndex = 99` directly, breaking the invariant from outside. Guaranteeing that a client _cannot_ reach past the interface, so that an object's state is truly the class's own, is the role of [encapsulation](./03_encapsulation).
+So far this is the class _offering_ an interface that a client has no need to look past. It is not yet a guarantee. Nothing in this chapter stops a determined caller from reaching in and writing `favourites.currentIndex = 99` directly, breaking the invariant from outside. Guaranteeing that a client _cannot_ reach past the interface, so that an object's state is truly the class's own, is the role of [encapsulation](./12_encapsulation).
 -->
 
 <details class="tooltip exercise">

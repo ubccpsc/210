@@ -178,7 +178,7 @@ Every failure a service reports should have the same shape, so that a client can
 { "error": "no station with id 'nowhere'" }
 ```
 
-The message is meant to be read by a person, usually the developer of the web service client. A useful message names the value that was wrong, as this one names the id. [Chapter 19](../../../part3/03_api_design#web-service-surfaces) describes error bodies that a program can also act on.
+The message is meant to be read by a person, usually the developer of the web service client. A useful message names the value that was wrong, as this one names the id. [Chapter 19](../../../part3/19_api-design#web-service-surfaces) describes error bodies that a program can also act on.
 
 ### Repeating a Request
 
@@ -202,7 +202,7 @@ A client's developer cannot read the web service's code. What they have is its d
 - the success response: its status code and the shape of its body; and
 - every failure: its status code and when it occurs.
 
-Write the contract before the code. The decisions above, such as `400` or `409`, are easier to make when they are written down side by side than when they are discovered one handler at a time. [Chapter 19](../../../part3/03_api_design#documenting-the-contract) covers documenting an API in more depth.
+Write the contract before the code. The decisions above, such as `400` or `409`, are easier to make when they are written down side by side than when they are discovered one handler at a time. [Chapter 19](../../../part3/19_api-design#documenting-the-contract) covers documenting an API in more depth.
 
 ## Trying a Service by Hand
 

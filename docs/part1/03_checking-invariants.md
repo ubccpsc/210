@@ -508,7 +508,7 @@ What about a call that breaks the precondition: `renew` on a `Loan` whose `renew
 
 A call like this is a bug in the calling code. A precondition is a good design when every caller is code you control and can trust to respect it. The doc comment tells each caller what it must guarantee. [Chapter 7](./07_errors#throwing-on-a-precondition-violation) shows how a function can also check its precondition and stop at the call that broke it.
 
-When callers cannot be trusted to respect a restriction, the restriction should not be a precondition at all. The usual case is a value that arrives from a user, a file, a network, or another system. The function checks the input itself and reports a bad value as an erroneous outcome. Suppose the library records late returns with a scanner that sometimes misreads a date:
+When callers cannot be trusted to respect a restriction, the restriction should not be a precondition. The usual case is a value that arrives from a user, a file, a network, or another system. The function checks the input itself and reports a bad value as an erroneous outcome. Suppose the library records late returns with a scanner that sometimes misreads a date:
 
 ```typescript
 /**
@@ -563,7 +563,7 @@ test("a valid scan is charged as before",
 );
 ```
 
-So a restriction on an input can be handled in two ways, and choosing between them is a design decision. A precondition keeps the function simple and leaves the responsibility with the caller. An erroneous outcome costs a check and a `Result`, and the function takes the responsibility itself. Whichever you choose, write the restriction down in the precondition or the postcondition, where callers and test authors will look for it.
+Choosing between a precondition and an erroneous outcome is a design decision. A precondition keeps the function simple and leaves the responsibility with the caller. An erroneous outcome costs a check and a `Result`, and the function takes the responsibility itself. Whichever you choose, write the restriction down in the precondition or the postcondition, where callers and test authors will look for it.
 
 <details class="tooltip deep-dive">
 <summary>Failing with User-Specified Inputs: Give More Detail</summary>

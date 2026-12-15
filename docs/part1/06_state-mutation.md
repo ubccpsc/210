@@ -341,7 +341,7 @@ test("the change reaches back into the original array",
 );
 ```
 
-The array was copied, but the readings were not. A copy that duplicates only the top level and shares everything beneath it is called a _shallow copy_, and [Chapter 12](../part2/03_encapsulation#when-references-escape) returns to it when the question becomes how to hand data out safely.
+The array was copied, but the readings were not. A copy that duplicates only the top level and shares everything beneath it is called a _shallow copy_, and [Chapter 12](../part2/12_encapsulation#when-references-escape) returns to it when the question becomes how to hand data out safely.
 
 <details class="tooltip deep-dive">
 <summary>References Are Pointers (a Preview of CPSC 213)</summary>
@@ -630,7 +630,7 @@ Each check builds its own readings, which repeats the setup. [Chapter 8](./08_va
 
 There is one more consequence that we have been building towards in Part 1. The invariants chapters established a practice: validate a value when it is constructed, and rely on the invariant afterwards. Mutation breaks the "afterwards". `reading.hour = 99` is a legal statement that violates the `Reading` invariant long after construction, and aliasing means any part of the program holding a reference can do it, at any time. With mutation, an invariant is no longer established once. It must be preserved by every operation that touches the data.
 
-Keeping that promise requires controlling who is allowed to mutate state at all. [Chapter 4](./04_maintaining-invariants#hiding-state-with-a-closure) already showed one way to do that: hold the invariant-relevant state inside a closure, where no other code can reach it, so there is no reference to alias in the first place. That technique protects data by never handing it out, but the readings in this chapter are passed from function to function because callers need them. [Chapter 12](../part2/03_encapsulation#hiding-the-representation) takes up the general version of the problem, replacing the closure pattern with language syntax that lets data be shared while still restricting who may change it.
+Keeping that promise requires controlling who is allowed to mutate state at all. [Chapter 4](./04_maintaining-invariants#hiding-state-with-a-closure) already showed one way to do that: hold the invariant-relevant state inside a closure, where no other code can reach it, so there is no reference to alias in the first place. That technique protects data by never handing it out, but the readings in this chapter are passed from function to function because callers need them. [Chapter 12](../part2/12_encapsulation#hiding-the-representation) takes up the general version of the problem, replacing the closure pattern with language syntax that lets data be shared while still restricting who may change it.
 
 Until then, we will continue to follow a discipline-based approach:
 

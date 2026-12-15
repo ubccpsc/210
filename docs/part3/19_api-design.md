@@ -129,7 +129,7 @@ export type Shipment = {
 
 This stops the dependency from leaking over the boundary. 
 
-The speculative generality warning from [Chapter 16](../part2/07_ocp#the-axis-of-change) still applies. An option that nobody asked for, added because it might be useful, is a promise we have to keep for as long as the API is used.
+The speculative generality warning from [Chapter 16](../part2/16_ocp#the-axis-of-change) still applies. An option that nobody asked for, added because it might be useful, is a promise we have to keep for as long as the API is used.
 
 ## Easy to Use, Hard to Misuse
 
@@ -178,7 +178,7 @@ function track(trackingNumber: string, includeHistory?: boolean): void {
 }
 ```
 
-When there is a sensible default, a default parameter value is a better option: `includeHistory: boolean = false`. Default parameter values were introduced in [Chapter 13](../part2/04_flexibility#immutable-values), where the `ImmutableGuestList` constructor declared `guests: string[] = []`.
+When there is a sensible default, a default parameter value is a better option: `includeHistory: boolean = false`. Default parameter values were introduced in [Chapter 13](../part2/13_flexibility#immutable-values), where the `ImmutableGuestList` constructor declared `guests: string[] = []`.
 
 With more than two or three settings, both forms become hard to read at the call site, because a call like `track("9K4T", true, false, 30)` does not say what each argument means. The usual convention is to collect the settings into a single **options object**:
 
@@ -191,7 +191,7 @@ type TrackOptions = {
 function track(trackingNumber: string, options: TrackOptions = {}): void { /* ... */ }
 ```
 
-The `?` after a property name marks an optional property in the same way, as in `TrackingRequest`'s `carrierId?: string`. The call then names each setting it uses: `track("9K4T", { includeHistory: true })`. This addresses the problem [Chapter 17](./01_coupling#degrees-of-coupling) raised with boolean parameters, because each setting is labelled at the call site.
+The `?` after a property name marks an optional property in the same way, as in `TrackingRequest`'s `carrierId?: string`. The call then names each setting it uses: `track("9K4T", { includeHistory: true })`. This addresses the problem [Chapter 17](./17_coupling#degrees-of-coupling) raised with boolean parameters, because each setting is labelled at the call site.
 
 An optional value that is itself an object needs a check before one of its properties can be read, because the object may be `undefined`. The **optional chaining** operator `?.` does the check and the read in one step. `options?.timeoutMs` is `undefined` when `options` is `undefined`, and `options.timeoutMs` otherwise:
 
@@ -209,13 +209,13 @@ The result type still includes `undefined`, so the caller still has to decide wh
 
 </details>
 
-We can also use value objects from [Chapter 13](../part2/04_flexibility#immutable-values) to represent the options, which gives us a little more power to push issues to compile time. 
+We can also use value objects from [Chapter 13](../part2/13_flexibility#immutable-values) to represent the options, which gives us a little more power to push issues to compile time. 
 
 <!---- CL: IDK I don't really get what the point was here, removing
 
-That said, we can make the API even safer using value objects from [Chapter 13](../part2/04_flexibility#immutable-values) to represent the options. 
+That said, we can make the API even safer using value objects from [Chapter 13](../part2/13_flexibility#immutable-values) to represent the options. 
 
-If the two arguments have different types, swapping them no longer compiles. Because TypeScript compares types by shape (see the structural typing deep-dive in [Chapter 14](../part2/05_boundaries#implementing-the-contract)), the two classes must differ in shape for this to work, for example by each having its own `private` field. The options object makes a swap visible at the call site, and value objects make the compiler reject it. Both follow the same principle: when a mistake is possible, prefer a design that exposes or prevents it over documentation that warns against it.
+If the two arguments have different types, swapping them no longer compiles. Because TypeScript compares types by shape (see the structural typing deep-dive in [Chapter 14](../part2/14_boundaries#implementing-the-contract)), the two classes must differ in shape for this to work, for example by each having its own `private` field. The options object makes a swap visible at the call site, and value objects make the compiler reject it. Both follow the same principle: when a mistake is possible, prefer a design that exposes or prevents it over documentation that warns against it.
 ---->
 
 _Be consistent across the surface._ Argument order, naming, and error handling should be the same everywhere, because clients learn an API from their first few calls and then generalise. If `findShipment` returns `null` but `findCarrier` throws an exception, the design is not predictable, and clients have to look up every operation individually.
@@ -393,7 +393,7 @@ For deprecation, the two kinds of API differ in who decides when to upgrade. A l
 
 Most of this chapter applies to web services without change, but a few decisions have no library equivalent.
 
-_Resources and methods._ [Chapter 18](./02_consuming_data#calling-a-web-service) described this convention from the client's side: resources are named by URLs, and operations are expressed as HTTP methods. Designing a service means choosing the resources. A shipment is a resource, `/shipments/9K4T` names one, and the method says what is being done to it. The idempotency question from the previous chapter (see deep-dive "Retrying Safely") is now ours to answer. Clients will retry, so an operation that is safe to repeat should use an idempotent method such as `GET` or `PUT`. An operation that is not safe to repeat should use `POST`, and its documentation should say so.
+_Resources and methods._ [Chapter 18](./18_consuming-data#calling-a-web-service) described this convention from the client's side: resources are named by URLs, and operations are expressed as HTTP methods. Designing a service means choosing the resources. A shipment is a resource, `/shipments/9K4T` names one, and the method says what is being done to it. The idempotency question from the previous chapter (see deep-dive "Retrying Safely") is now ours to answer. Clients will retry, so an operation that is safe to repeat should use an idempotent method such as `GET` or `PUT`. An operation that is not safe to repeat should use `POST`, and its documentation should say so.
 
 _Status codes are part of the contract._ Clients check the status code before reading the body, so choosing `404` for an unknown tracking number, `400` for a malformed one, and `503` when a carrier is unavailable is a design decision that affects their code. Returning `200` for everything and reporting failures only in the body ignores a mechanism that every HTTP client already understands.
 
@@ -819,7 +819,7 @@ describe("BookingService.book", () => {
 Model answers for the discussion parts.
 
 1. _Trim the surface._ Keep `BookingService` (the operation), and `Room`, `Booking` and `TimeSlot`, which appear in its signatures (re-exported with `export type`). Remove `SqlConnection`: clients would open their own connections and depend on the schema, and the choice of database would become permanent. Remove `validateWithZod`: it puts Zod's types in the contract, so Zod's next major version becomes our breaking change. Remove `RoomRow` and `BookingRow`: they are the storage shape, and clients that read rows directly break on every column rename.
-2. _Find the misuse._ Three calls that compile and are wrong: `roomId` and `userId` swapped (both strings); `start` and `minutes` swapped (both numbers); `allowOverlap` and `notify` swapped, or either passed as a meaningless `true` (both booleans, the control coupling of [Chapter 17](./01_coupling#degrees-of-coupling)). The redesign above takes one `BookingRequest`, so every argument is named at the call site. `RoomId` and `UserId` are value objects ([Chapter 13](../part2/04_flexibility#immutable-values)), so swapping them no longer compiles. `StartTime` and `Duration` are also distinct value objects within `TimeSlot`, so swapping `start` and `minutes` no longer compiles. A duration that is negative or not a whole number is rejected at runtime. The two booleans are gone: whether overlaps are allowed is the service's policy, not a per-call flag, and notification is a separate operation.
+2. _Find the misuse._ Three calls that compile and are wrong: `roomId` and `userId` swapped (both strings); `start` and `minutes` swapped (both numbers); `allowOverlap` and `notify` swapped, or either passed as a meaningless `true` (both booleans, the control coupling of [Chapter 17](./17_coupling#degrees-of-coupling)). The redesign above takes one `BookingRequest`, so every argument is named at the call site. `RoomId` and `UserId` are value objects ([Chapter 13](../part2/13_flexibility#immutable-values)), so swapping them no longer compiles. `StartTime` and `Duration` are also distinct value objects within `TimeSlot`, so swapping `start` and `minutes` no longer compiles. A duration that is negative or not a whole number is rejected at runtime. The two booleans are gone: whether overlaps are allowed is the service's policy, not a per-call flag, and notification is a separate operation.
 3. _Design the failures._ `BookingError` is a tagged union a client branches on, and `book` returns a `Result`. Every failure is a routine outcome the scheduling tool shows its user, the caller is the right place to handle it, and a `Result` makes handling it unavoidable. The documentation says the list is complete, so adding a new case is a breaking change (the deep dive in [Designing the Failures](#designing-the-failures)).
 4. See the documentation comment on `book` above. The non-promises: callers may not rely on the format of a booking's id, which leaves us free to move from counters to generated identifiers, and may not rely on which overlapping booking is reported, which leaves the overlap search free to change order or run against a database index.
 5. _Judge six changes._

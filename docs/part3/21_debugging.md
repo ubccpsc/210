@@ -62,8 +62,8 @@ A useful reproduction has two properties: determinism and minimality.
 
 _Deterministic._ A failure that appears on one run in five is much harder to fix than one that appears every time, because every later experiment gives an unreliable answer. If the failure does not appear, you learn nothing. Nondeterminism usually has one of a few causes:
 
-- _Randomness_ can be passed in as parameters (the controllability argument from [Chapter 12](../part2/03_encapsulation#designing-for-testability)).
-- _Remote calls_ can be replaced with the test doubles from [Chapter 18](./02_consuming_data#testing-without-the-network).
+- _Randomness_ can be passed in as parameters (the controllability argument from [Chapter 12](../part2/12_encapsulation#designing-for-testability)).
+- _Remote calls_ can be replaced with the test doubles from [Chapter 18](./18_consuming-data#testing-without-the-network).
 - _Stale test state_ can be removed with the lifecycle hooks from [Chapter 8](../part1/08_validation#shared-setup).
 - [_Concurrency_](https://en.wikipedia.org/wiki/Concurrent_computing) is a common and difficult source of nondeterministic failures, but it is [mostly](../part1/09_async) beyond the scope of this course.
 
@@ -81,7 +81,7 @@ const found: Result<Shipment, TrackingError> = await carrier.track("Z2200417");
 // found.value.status is "delivered"; the parcel is sitting in a depot
 ```
 
-`TrackingError` is the failure type the library has published since [Chapter 19](./03_api_design#designing-the-failures).
+`TrackingError` is the failure type the library has published since [Chapter 19](./19_api-design#designing-the-failures).
 
 This reproduction has no user interface, no tracker, and no other carriers. The failure still occurs with all of those removed, which is already useful: the problem is either (1) in this adapter or (2) in the carrier it communicated with.
 
@@ -137,7 +137,7 @@ Stating the prediction before observing stops you from accepting a result that d
 
 Several techniques can narrow the search:
 
-_Follow the dependencies._ The dependency graphs from [Chapter 17](./01_coupling#what-coupling-is), tell us which code depends on which, and following the arrows back tells usevery place the wrong value could have come from.In our example, the failing value was a status: it was displayed by the user interface, which got it from the tracker, which got it from an adapter, which derived it from a carrier's response. The dependency graph is particularly useful in a system with low coupling. With low coupling, the dependency chain is short and, thus, there aren't many files you need to search through. In a tightly coupled system, the arrows lead everywhere and your search may need to cover the whole program.
+_Follow the dependencies._ The dependency graphs from [Chapter 17](./17_coupling#what-coupling-is), tell us which code depends on which, and following the arrows back tells usevery place the wrong value could have come from.In our example, the failing value was a status: it was displayed by the user interface, which got it from the tracker, which got it from an adapter, which derived it from a carrier's response. The dependency graph is particularly useful in a system with low coupling. With low coupling, the dependency chain is short and, thus, there aren't many files you need to search through. In a tightly coupled system, the arrows lead everywhere and your search may need to cover the whole program.
 
 _Start from what changed._ Most faults are recent. If the tracker worked last month and does not work now, the difference is a small set of commits, and reading them is often faster than reasoning about the code.
 
@@ -158,7 +158,7 @@ Bisecting finds the commit where the behaviour changed, which is usually, but no
 
 ### Two Rounds of Hypothesize-Predict-Observe on the Parcel
 
-For the parcel, we've already narrowed our search to one adapter through our minimal reproduction. Recall from [Chapter 20](./04_refactoring#working-in-small-steps) that each adapter now converts its carrier's status words itself, in a `toStatus` of its own. Carrier C's is a function in the same file as the class instead of a private method, so that a test can call it directly:
+For the parcel, we've already narrowed our search to one adapter through our minimal reproduction. Recall from [Chapter 20](./20_refactoring#working-in-small-steps) that each adapter now converts its carrier's status words itself, in a `toStatus` of its own. Carrier C's is a function in the same file as the class instead of a private method, so that a test can call it directly:
 
 ```typescript
 // in CarrierCClient.ts, alongside the class
@@ -221,9 +221,9 @@ _What other failures could this fault cause?_ One fault usually causes several f
 
 _Where is the fault?_ The failure appeared in the display, but the display is not wrong---it showed what is was given. The fault is in the conversion, and that's where we should apply a fix. Fixing a symptom where it was observed (e.g., by patching the display), rather than where it was caused, leaves the fault in place and adds technical debt to the project.
 
-_Why was this fault possible?_ The substring test matched an open-ended set of strings to a fixed set of meanings, which cannot be correct in general, because the carrier can always introduce a status we have never seen. The real fix (which has to be applied to each `toStatus` we moved to an adapter in [Chapter 20](./04_refactoring#working-in-small-steps)) is to match exactly against the statuses the carrier documents, and to reject anything unrecognized rather than guessing. 
+_Why was this fault possible?_ The substring test matched an open-ended set of strings to a fixed set of meanings, which cannot be correct in general, because the carrier can always introduce a status we have never seen. The real fix (which has to be applied to each `toStatus` we moved to an adapter in [Chapter 20](./20_refactoring#working-in-small-steps)) is to match exactly against the statuses the carrier documents, and to reject anything unrecognized rather than guessing. 
 
-<!----The same guess is in every adapter. Each `toStatus` that [Chapter 20](./04_refactoring#working-in-small-steps) moved into an adapter still ends with `return "inTransit"`, because that refactoring had to preserve behaviour. Each adapter gets the same fix, as its own change, with a failing test first.
+<!----The same guess is in every adapter. Each `toStatus` that [Chapter 20](./20_refactoring#working-in-small-steps) moved into an adapter still ends with `return "inTransit"`, because that refactoring had to preserve behaviour. Each adapter gets the same fix, as its own change, with a failing test first.
 ---->
 
 ### Writing the Test First
@@ -264,19 +264,19 @@ The fix changes the return type of `toStatus`, so the test's assertion becomes `
 
 <!----The compiler also rejects the place in `CarrierCClient` that used its answer as a status, and `track` now reports an unrecognized status to its caller as a `carrier-unavailable` failure, one of the `TrackingError` cases, as it already does when a request fails.---->
 
-This is the same kind of converter as in [Chapter 18](./02_consuming_data#converting-not-claiming). The original bug was possible because an unvalidated value from outside the program was interpreted by guesswork, exactly what we tried to prevent in Chapter 18.. Debugging often ends in a design change, because usually it's often a design problemt hat leads to a fault.
+This is the same kind of converter as in [Chapter 18](./18_consuming-data#converting-not-claiming). The original bug was possible because an unvalidated value from outside the program was interpreted by guesswork, exactly what we tried to prevent in Chapter 18.. Debugging often ends in a design change, because usually it's often a design problemt hat leads to a fault.
 
 ## Validating the Fix
 
 The fix is finished when the reported failure is gone and nothing that worked before has changed. Run the new test and watch it pass; it stays in the suite to guard against this fault returning. Then we repeat the reproduction from the start of the chapter: `carrier.track("Z2200417")` now reports the parcel as `exception`, which is consistent with a parcel that never arrived.
 
-A change can also affect parts of the system it was not meant to touch, so run the whole suite, not only the new test. [Chapter 20](./04_refactoring#working-in-small-steps) made the same argument about restructuring, and it is why both chapters depend on the regression suite from [Chapter 8](../part1/08_validation#regression-testing).
+A change can also affect parts of the system it was not meant to touch, so run the whole suite, not only the new test. [Chapter 20](./20_refactoring#working-in-small-steps) made the same argument about restructuring, and it is why both chapters depend on the regression suite from [Chapter 8](../part1/08_validation#regression-testing).
 
 ## Fixing a Public API
 
 Our tracker is a published library, so this fix changes a contract that other teams have written code against. Clients now receive `exception` where they used to receive `delivered` (the fault fix), and they receive `ok: false` where an unrecognized status used to appear as `inTransit` (a design change). Neither change alters a type, so the compiler cannot warn clients, and a client may have adapted to the wrong answer, for example by checking a second field to work out the real status. 
 
-What do we do? As per [Chapter 19](./03_api_design#breaking-changes), either: (1) release the fix as a breaking change, (2) add a corrected version of the operation and deprecate the old one, or (3) document the behaviour and leave the code alone. We decide that we can't leave a tracker that reports undelivered parcels as delivered as-is, so we'll take path (1): ship this fix as a breaking change, with release notes that describe both changes.
+What do we do? As per [Chapter 19](./19_api-design#breaking-changes), either: (1) release the fix as a breaking change, (2) add a corrected version of the operation and deprecate the old one, or (3) document the behaviour and leave the code alone. We decide that we can't leave a tracker that reports undelivered parcels as delivered as-is, so we'll take path (1): ship this fix as a breaking change, with release notes that describe both changes.
 
 The severity of a bug can override all of this. A bug that loses data, exposes information, or lets someone do what they should not be able to do is fixed immediately, even if clients depend on it and get no notice, because the alternative is worse. The deep-dive example below shows this decision being made in real time. Significant functionality was disabled within hours, and the more careful design came later.
 
@@ -303,9 +303,9 @@ The game code was later updated to [add a notion of "areas" to the game](https:/
 Each step in this chapter either shortens the chain from fault to failure or searches it systematically: (1) Reproduce the failure, so that it can be triggered on demand and is small enough to reason about. (2) Localize the fault by forming hypotheses and halving the search space. (3) Fix the fault where it is, and ask why it was possible, because the answer often points to a design improvement as well as a correction. And finally, (4) validate the fix with a test that you saw fail first, and with a suite that checks everything else.
 
 Little of this process is new. "Good design" properties turn out to make a system quick to debug too: 
-- small units that a failing test can name ([Chapter 11](https://ubccpsc.github.io/210/part2/02_decomposition.html)), 
-- low coupling so that the chain of dependencies is short ([Chapter 17](https://ubccpsc.github.io/210/part3/01_coupling.html)), 
-- validation at the edge so that bad data is rejected where it enters rather than misinterpreted three layers later ([Chapter 19](https://ubccpsc.github.io/210/part3/03_api_design.html)), 
+- small units that a failing test can name ([Chapter 11](https://ubccpsc.github.io/210/part2/11_decomposition.html)), 
+- low coupling so that the chain of dependencies is short ([Chapter 17](https://ubccpsc.github.io/210/part3/17_coupling.html)), 
+- validation at the edge so that bad data is rejected where it enters rather than misinterpreted three layers later ([Chapter 19](https://ubccpsc.github.io/210/part3/19_api-design.html)), 
 - precondition checks that make incorrect state visible ([Chapter 7](https://ubccpsc.github.io/210/part1/07_errors.html)), and 
 - a regression suite that can check any fix ([Chapter 8](https://ubccpsc.github.io/210/part1/08_validation.html)). 
 
@@ -419,8 +419,8 @@ Model answers for the discussion parts.
 2. _Reproduce it._ `shiftLength(22, 5)` returns `-17`. Overnight shifts are the ones where `endHour < startHour`. Because two valid hours produce the wrong answer from a pure function, the reproduction has already ruled out the time clock, payroll, and anything about the particular employee or day.
 3. _Form a hypothesis._ "For every pair with `endHour < startHour`, `shiftLength` returns `endHour - startHour`, a negative number, instead of the elapsed `endHour - startHour + 24`." A single such pair returning a positive value would falsify it. To distinguish it from bad time-clock data, call the function directly with `(22, 5)` in a test, where no clock is involved, and read the employee's raw clock record: if it holds `22` and `5`, the data is valid and the function is at fault.
 4. _Fix the fault._ See `shiftLength` above. The same fault makes every overnight shift wrong: `23` to `0` reports `-23` instead of `1`, and `16` to `2` reports `-14`. Weekly totals that add these are wrong by a multiple of 24, and any later calculation that uses these hours is wrong too.
-5. _Ask why it was possible._ Make the shift a value: a `Shift` value object ([Chapter 13](../part2/04_flexibility#immutable-values)) built from its two hours, whose constructor refuses anything outside 0 to 23 (the edge from [Chapter 18](./02_consuming_data#data-without-invariants)) and which computes its own length, so an invalid hour cannot reach the arithmetic. This alone does not prevent the overnight fault. The alternative is to record clock-in and clock-out as timestamps in milliseconds since the epoch, so the subtraction is right for any shift and there is no wraparound to get wrong.
-6. _Guard it._ The regression test is "an overnight shift from 22 to 5 is 7 hours". Before trusting it, run it against the unfixed function and watch it fail with `-17`; the first test above records that. If `shiftLength` were a published operation, the fix changes the result for every input with `endHour < startHour`. A client that compensated by adding 24 to a negative result keeps working, because that branch no longer fires, but a client that used the negative sign to detect overnight shifts stops detecting them and gets no error. Of the options in [Chapter 19](./03_api_design#breaking-changes), ship it as a fix with release notes describing the old and new behaviour, since a negative length could not have been relied on as correct. The added assertions are different: they reject inputs outside 0 to 23 that used to be accepted, which is a breaking tightening, so either keep them out of the published version or treat them as a major change.
+5. _Ask why it was possible._ Make the shift a value: a `Shift` value object ([Chapter 13](../part2/13_flexibility#immutable-values)) built from its two hours, whose constructor refuses anything outside 0 to 23 (the edge from [Chapter 18](./18_consuming-data#data-without-invariants)) and which computes its own length, so an invalid hour cannot reach the arithmetic. This alone does not prevent the overnight fault. The alternative is to record clock-in and clock-out as timestamps in milliseconds since the epoch, so the subtraction is right for any shift and there is no wraparound to get wrong.
+6. _Guard it._ The regression test is "an overnight shift from 22 to 5 is 7 hours". Before trusting it, run it against the unfixed function and watch it fail with `-17`; the first test above records that. If `shiftLength` were a published operation, the fix changes the result for every input with `endHour < startHour`. A client that compensated by adding 24 to a negative result keeps working, because that branch no longer fires, but a client that used the negative sign to detect overnight shifts stops detecting them and gets no error. Of the options in [Chapter 19](./19_api-design#breaking-changes), ship it as a fix with release notes describing the old and new behaviour, since a negative length could not have been relied on as correct. The added assertions are different: they reject inputs outside 0 to 23 that used to be accepted, which is a breaking tightening, so either keep them out of the published version or treat them as a major change.
 
 </details>
 

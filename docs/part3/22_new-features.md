@@ -70,17 +70,17 @@ _Read the tests._ A test suite is an executable description of what the code pro
 
 _Read the types and data definitions._ The shapes of the data constrain what the logic can do. A `Shipment` with three fields tells you a lot about what the tracker can and cannot report before you read a single function.
 
-_Follow the dependency graph, not the file listing._ The dependency arrows from [Chapter 17](./01_coupling#what-coupling-is) show what depends on what, and that is the structure to learn. For the tracker, the graph is small: `ParcelTracker` depends on `CarrierClient`, and each adapter implements it.
+_Follow the dependency graph, not the file listing._ The dependency arrows from [Chapter 17](./17_coupling#what-coupling-is) show what depends on what, and that is the structure to learn. For the tracker, the graph is small: `ParcelTracker` depends on `CarrierClient`, and each adapter implements it.
 
 <!---_Run it in the debugger._ Watching one path execute with real values corrects a mental model faster than reading does. The previous chapter's reproduction, a single call to `carrier.track`, is a convenient place for a first breakpoint.
 --->
 
-Let's look at the "follow one real path" approach on our tracker. Recall from [Chapter 19](./03_api_design#easy-to-use-hard-to-misuse) that a client looks a parcel up by passing `locate` a request. Following one lookup from the user interface to the carrier takes four steps:
+Let's look at the "follow one real path" approach on our tracker. Recall from [Chapter 19](./19_api-design#easy-to-use-hard-to-misuse) that a client looks a parcel up by passing `locate` a request. Following one lookup from the user interface to the carrier takes four steps:
 
 1. The user interface calls `tracker.locate({ trackingNumber: "Z2200417" })`.
 2. The request names no carrier, so `locate` asks each `CarrierClient` in its list in turn. Each of those is an adapter for one carrier's web service.
 3. The adapter that recognizes this number, `CarrierCClient`, builds a URL, calls `fetch`, and converts the response, mapping the carrier's own status words to the `ShipmentStatus` values the rest of the system uses.
-4. The adapter returns a `Result<Shipment, TrackingError>`, and `locate` returns the first successful result, or one of the `TrackingError` cases from [Chapter 19](./03_api_design#designing-the-failures) when no carrier has the parcel.
+4. The adapter returns a `Result<Shipment, TrackingError>`, and `locate` returns the first successful result, or one of the `TrackingError` cases from [Chapter 19](./19_api-design#designing-the-failures) when no carrier has the parcel.
 
 After four files, we have built a foundational understanding of the system:
 
@@ -107,16 +107,16 @@ Instead of aiming to understand all the details at once, keep a list of what you
 
 Once you have a model of the relevant parts, the design question is where the change belongs. A useful way to ask it is: where did the existing design anticipate a change of this kind?
 
-Such a place is an extension point, the term [Chapter 16](../part2/07_ocp#the-axis-of-change) used for a place where behaviour can be varied by adding code rather than editing existing code. That chapter looked at extension points from the point of view of the person creating one, who chooses an axis of change and decides whether the indirection is justified. This chapter looks at them from the point of view of someone who has inherited a design and needs to know what changes it will accept. Much of the industry literature uses a closely related term, _seam_, for a place where behaviour can be changed without editing the code around it.
+Such a place is an extension point, the term [Chapter 16](../part2/16_ocp#the-axis-of-change) used for a place where behaviour can be varied by adding code rather than editing existing code. That chapter looked at extension points from the point of view of the person creating one, who chooses an axis of change and decides whether the indirection is justified. This chapter looks at them from the point of view of someone who has inherited a design and needs to know what changes it will accept. Much of the industry literature uses a closely related term, _seam_, for a place where behaviour can be changed without editing the code around it.
 
 The last two parts of the textbook have built several kinds of extension point, which you should be able to recognize:
 
 - An interface with more than one implementation. New behaviour is added as a new implementation.
 - An abstract class with subclasses, where the base class defines a sequence of steps and leaves some of them for subclasses to fill in.
 - A collaborator passed in through a constructor rather than created internally, which can be replaced with a different one.
-- A composition root, the one place where concrete classes are chosen and connected, from [Chapter 18](./02_consuming_data#supplying-the-dependency). 
+- A composition root, the one place where concrete classes are chosen and connected, from [Chapter 18](./18_consuming-data#supplying-the-dependency). 
 
-All four rely on separation of concerns, from [Chapter 17](./01_coupling#cohesion-and-coupling). An extension point exists wherever a concern has been given its own place behind a contract, such as delivery over a channel, retrieval from a carrier, or formatting a message. A concern with its own boundary can be replaced through that boundary. A concern tangled into a class that does three other things cannot be changed without changing the other three.
+All four rely on separation of concerns, from [Chapter 17](./17_coupling#cohesion-and-coupling). An extension point exists wherever a concern has been given its own place behind a contract, such as delivery over a channel, retrieval from a carrier, or formatting a message. A concern with its own boundary can be replaced through that boundary. A concern tangled into a class that does three other things cannot be changed without changing the other three.
 
 When a request fits an extension point, the work is small. The sixth carrier is such a request, and the change is one new class:
 
@@ -153,9 +153,9 @@ const tracker: ParcelTracker = new ParcelTracker([
 ]);
 ```
 
-Overall, the change is one new file, one line added where the list of carriers is assembled, and one new test file. `ParcelTracker`, the existing adapters and the existing tests are all unchanged, and the existing suite still passes. The Open/Closed Principle from [Chapter 16](../part2/07_ocp#open-and-closed) promised this benefit. We were able to grow the system by addition alone, and only write new tests for the new carrier.
+Overall, the change is one new file, one line added where the list of carriers is assembled, and one new test file. `ParcelTracker`, the existing adapters and the existing tests are all unchanged, and the existing suite still passes. The Open/Closed Principle from [Chapter 16](../part2/16_ocp#open-and-closed) promised this benefit. We were able to grow the system by addition alone, and only write new tests for the new carrier.
 
-This change was cheap because of work we did earlier: defining `CarrierClient` instead of calling carriers directly, and the refactoring from [Chapter 20](./04_refactoring#working-in-small-steps), wheere we moved the status vocabulary back out of the middle of the system.
+This change was cheap because of work we did earlier: defining `CarrierClient` instead of calling carriers directly, and the refactoring from [Chapter 20](./20_refactoring#working-in-small-steps), wheere we moved the status vocabulary back out of the middle of the system.
 
 ## No Extension Point
 
@@ -183,15 +183,15 @@ First, it gives `locate` a side effect. **Command-query separation** is the guid
 
 `locate` was a query, so we could call it twice, from a test, in a loop, or not at all, and nothing visible changed. Now any caller that passes a `Notifier` sends a message every time it looks up a delayed parcel. If the screen that refreshes every thirty seconds passes one, the shopper is told about the same delay every thirty seconds.
 
-Second, it passes a parameter through code that does not need it. Any code that wants notifications has to get a `Notifier` to every place that calls `locate`, so code between the screen and the tracker has to carry a `Notifier` it never uses. This is how the scattering from [Chapter 17](./01_coupling#cohesion-and-coupling) is created, one parameter at a time.
+Second, it passes a parameter through code that does not need it. Any code that wants notifications has to get a `Notifier` to every place that calls `locate`, so code between the screen and the tracker has to carry a `Notifier` it never uses. This is how the scattering from [Chapter 17](./17_coupling#cohesion-and-coupling) is created, one parameter at a time.
 
 Third, it puts the delay rule in the wrong place. What counts as delayed is a policy, and it now lives inside the tracker's lookup method, where the next policy question will be added beside it as another conditional. When a feature seems to require a query to start changing things, that change usually belongs somewhere else.
 
 ### Refactoring First
 
-The alternative is the sequence [Chapter 20](./04_refactoring#refactoring-as-preparation) recommended: make the change easy, then make the easy change. That means two pieces of work in a deliberate order, and the first one adds no feature at all.
+The alternative is the sequence [Chapter 20](./20_refactoring#refactoring-as-preparation) recommended: make the change easy, then make the easy change. That means two pieces of work in a deliberate order, and the first one adds no feature at all.
 
-_First, create the extension point._ Our tracker needs a place where it announces each shipment it observes, and anything interested in those observations needs a contract to implement. This is the `PlayObserver` design from [Chapter 17](./01_coupling#cycle-fix-2-invert-one-direction-with-an-interface), used here so that the tracker does not need to know what anyone does with the information:
+_First, create the extension point._ Our tracker needs a place where it announces each shipment it observes, and anything interested in those observations needs a contract to implement. This is the `PlayObserver` design from [Chapter 17](./17_coupling#cycle-fix-2-invert-one-direction-with-an-interface), used here so that the tracker does not need to know what anyone does with the information:
 
 ```typescript
 /**
@@ -239,7 +239,7 @@ class ParcelTracker {
 
 With no observers supplied, the loop runs zero times, and the system behaves exactly as it did before. The existing suite confirms this by passing unchanged, which is the evidence that this commit was a refactoring. For every current caller, `locate` is still a query.
 
-_Then, make the easy change._ The feature is now a class that implements the contract. It holds whatever state the delay rule needs, and it sends messages through the `Notifier` channel from [Chapter 14](../part2/05_boundaries#declaring-an-interface):
+_Then, make the easy change._ The feature is now a class that implements the contract. It holds whatever state the delay rule needs, and it sends messages through the `Notifier` channel from [Chapter 14](../part2/14_boundaries#declaring-an-interface):
 
 ```typescript
 class DelayAlerter implements ShipmentObserver {
@@ -292,7 +292,7 @@ This design leaves two things to settle:
 - _A delay is noticed only when something looks the parcel up._ If only the shopper's screen calls `locate`, the shopper learns of a delay while already looking at it, so the composition root also needs a scheduled job that looks up each tracked parcel, for example every hour.
 - _`locate` is no longer a pure query._ Once a `DelayAlerter` is registered, a lookup can send a message. What the observer design changes is who owns that effect and how often it happens: no caller asks for a message, and looking up a delayed parcel once or a hundred times sends one message.
 
-`RecordingNotifier` from [Chapter 14](../part2/05_boundaries#test-doubles) and `StubCarrier` from [Chapter 18](./02_consuming_data#testing-without-the-network) let the feature be tested without a network or a real channel:
+`RecordingNotifier` from [Chapter 14](../part2/14_boundaries#test-doubles) and `StubCarrier` from [Chapter 18](./18_consuming-data#testing-without-the-network) let the feature be tested without a network or a real channel:
 
 ```typescript
 describe("DelayAlerter", () => {
@@ -314,9 +314,9 @@ describe("DelayAlerter", () => {
 
 As a diff, the notification feature is larger than the new carrier was. The new carrier changed no existing class. This feature adds a new contract and edits `ParcelTracker` to announce observations through it, although no existing caller or test has to change, because the new constructor parameter has a default value.
 
-That structural work changes no behaviour, so it goes in its own commit, separate from the commit that adds `DelayAlerter`. As [Chapter 20](./04_refactoring#what-refactoring-is) argued, two commits that each make one kind of change can be reviewed, and if necessary reverted, one at a time.
+That structural work changes no behaviour, so it goes in its own commit, separate from the commit that adds `DelayAlerter`. As [Chapter 20](./20_refactoring#what-refactoring-is) argued, two commits that each make one kind of change can be reviewed, and if necessary reverted, one at a time.
 
-For clients of the published library, the change adds one export and one optional parameter. Like the new operations and optional parameters in [Chapter 19](./03_api_design#breaking-changes)'s table, both are safe additions, so the change ships as a minor version. The forced-in version would also have passed that test, so compatibility alone does not show that a change is well designed.
+For clients of the published library, the change adds one export and one optional parameter. Like the new operations and optional parameters in [Chapter 19](./19_api-design#breaking-changes)'s table, both are safe additions, so the change ships as a minor version. The forced-in version would also have passed that test, so compatibility alone does not show that a change is well designed.
 
 <details class="tooltip deep-dive">
 <summary>When the Refactoring Is Too Large</summary>
@@ -325,7 +325,7 @@ The advice to refactor first assumes that the refactoring is in proportion to th
 
 This situation requires a decision, and the decision should be made deliberately rather than discovered halfway through the work. The options are to build the feature awkwardly and record the debt, to schedule the restructuring as its own piece of work with the feature waiting for it, or to decline the feature until something else makes the restructuring worthwhile.
 
-Whichever option you choose, make the choice visible. Taking the awkward route knowingly, with the reason written down where the next person will find it, is ordinary engineering. Taking it because nobody considered the alternative is how a system ends up in the state described at the start of [Chapter 20](./04_refactoring).
+Whichever option you choose, make the choice visible. Taking the awkward route knowingly, with the reason written down where the next person will find it, is ordinary engineering. Taking it because nobody considered the alternative is how a system ends up in the state described at the start of [Chapter 20](./20_refactoring).
 
 </details>
 
@@ -356,7 +356,7 @@ stop
 ```
 <!-- caption="Adding a feature. The design either anticipated the change or it must first be made to. The red step changes structure without adding behaviour; the green step adds behaviour without changing working code." -->
 
-Before changing anything, find out who else is affected. Other callers, other teams, and anything published all limit what you can do. For our tracker, that is every client of the published library, which is why we added the observer parameter with a default value. If the change affects a published API, apply the compatibility analysis from [Chapter 19](./03_api_design#breaking-changes) before writing any code.
+Before changing anything, find out who else is affected. Other callers, other teams, and anything published all limit what you can do. For our tracker, that is every client of the published library, which is why we added the observer parameter with a default value. If the change affects a published API, apply the compatibility analysis from [Chapter 19](./19_api-design#breaking-changes) before writing any code.
 
 Then break the work into steps that each leave the system working and tested, as Chapter 20 did for structural change. Do the uncertain parts early, while there is still time to change approach. If the delay rule turns out to need data the carriers do not provide, it is much better to discover that on the first afternoon than the last.
 
@@ -367,7 +367,7 @@ Working code is only part of a finished feature, and features are often shipped 
 - The new behaviour has tests, including tests for its failure cases. What happens when the notification channel is unavailable is part of the feature.
 - The whole regression suite passes.
 - Documentation and contracts are updated. If a class gained state, as `DelayAlerter` did with its record of each parcel's last status, its invariant is stated. If a published surface changed, its documentation changed with it.
-- No new code smells were introduced, by the standards of [Chapter 20](./04_refactoring#reading-the-symptoms).
+- No new code smells were introduced, by the standards of [Chapter 20](./20_refactoring#reading-the-symptoms).
 - The next feature is not harder because of this one.
 
 The last criterion distinguishes a feature that was added cleanly from one that was forced in. Our tracker now has an observer extension point it did not have before, so the next request of this kind will be cheap. If we had forced the notification in as a parameter and a conditional, the system would have been slightly worse afterwards, and the next request slightly more expensive. Repeated over many features, this is how a codebase becomes one that nobody wants to work in.
@@ -733,9 +733,9 @@ Model answers for the discussion parts.
 3. _Use the extension point._ See `ShortLoanRule` above. Created: `ShortLoanRule.ts` and its test file. Edited: one line in the composition root, where `new StandardRule()` becomes `new ShortLoanRule(shortLoanHoldings, new StandardRule())`. `LendingDesk`, `Loan` and `LoanStore` do not change.
 4. _Find the missing extension point._ Forced in: `checkIn(loanId: string, now: number, reservations?: ReservationStore, notifier?: Notifier)`, which after removing the loan looks up the holding's queue and sends a message. Problems:
    - `checkIn` is now a command that also runs a notification policy, so who is told and what is said live in the desk, where the next policy question will be added beside them.
-   - Two parameters travel through every caller of `checkIn`, carried by code that never uses them (scattering, [Chapter 17](./01_coupling#cohesion-and-coupling)).
+   - Two parameters travel through every caller of `checkIn`, carried by code that never uses them (scattering, [Chapter 17](./17_coupling#cohesion-and-coupling)).
    - Every test of `checkIn` now has to consider notifications, and testing a notification needs a whole desk.
-   - The desk gains two concrete collaborators it did not need (coupling, [Chapter 17](./01_coupling#what-coupling-is)).
+   - The desk gains two concrete collaborators it did not need (coupling, [Chapter 17](./17_coupling#what-coupling-is)).
    - Because both parameters are optional, some callers will notify and others will not, and nothing reports the difference.
 5. _Create the extension point, then use it._ First commit: `LoanObserver`, an `observers` constructor parameter with a default of `[]`, and a loop in `checkIn` that tells each observer. No feature is added. The evidence that nothing changed: the existing suite passes with no test edited, and a new test (the first `LendingDesk` test above) shows a desk built with no observers behaves as before, because the loop runs zero times. Second commit: `ReservationNotifier`, its two collaborators' contracts, the tests above, and one line in the composition root.
 6. _Judge completion._ Done when: the notifier has tests for a waiting member, for nobody waiting, and for a channel that fails; the whole suite passes; `LendingDesk`'s documentation says it tells its observers when a loan ends, and `ReservationStore` and `Notifier` are documented; no new smells (the desk did not grow a conditional); and the composition root wires it in. The next feature of this kind, such as telling staff when an overdue item comes back or updating a display, is cheaper than before: it is one more `LoanObserver`.

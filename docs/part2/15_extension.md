@@ -1,6 +1,6 @@
 # Extending Behaviour Through Polymorphism
 
-**Polymorphism** is the ability of one piece of code to do multiple things. In particular, it is used in object-oriented programming to describe how a piece of code using a particular *apparent* type can actually dispatch to implementations from multiple *actual* types. In [Chapter 14](./05_boundaries#many-implementations), we saw how interfaces lead to polymorphism. But classes have a second way to relate to each other that will also lead to polymorphism.
+**Polymorphism** is the ability of one piece of code to do multiple things. In particular, it is used in object-oriented programming to describe how a piece of code using a particular *apparent* type can actually dispatch to implementations from multiple *actual* types. In [Chapter 14](./14_boundaries#many-implementations), we saw how interfaces lead to polymorphism. But classes have a second way to relate to each other that will also lead to polymorphism.
 
 An interface lets unrelated classes commit to the same contract, but does not say that one class is a kind of another, or let a class reuse another's implementation: these are both the domain of class **extension**. A class can *extend* another, taking on its behaviour through **inheritance**. An instance of the extending class can be used wherever the original is expected. 
 
@@ -74,7 +74,7 @@ x.foo(); // runs, returns 5
 <details class="tooltip ts-tips">
 <summary> <code>protected</code></summary>
 
-[Chapter 12](./03_encapsulation#hiding-the-representation) introduced `public` and `private`; `protected` is a third access modifier. `protected` means that the method/field is accessible by this class *and all its subclasses*. A `private` method/field in a base class will not be accessible by its subclasses. For example:
+[Chapter 12](./12_encapsulation#hiding-the-representation) introduced `public` and `private`; `protected` is a third access modifier. `protected` means that the method/field is accessible by this class *and all its subclasses*. A `private` method/field in a base class will not be accessible by its subclasses. For example:
 
 ```typescript
 class Y {
@@ -494,7 +494,7 @@ In CPSC 110 you handled a data type with several variants by branching on which 
 
 ## Composition Over Inheritance
 
-Classes more often have a has-a relationship with each other than an is-a one. Most relationships between classes are better expressed by holding a collaborator, through composition or aggregation, and delegating to it, as described in [Chapter 11](./02_decomposition#delegation-through-composition-and-aggregation). The rest of this section uses "composition" in a broad sense to cover both composition and aggregation. 
+Classes more often have a has-a relationship with each other than an is-a one. Most relationships between classes are better expressed by holding a collaborator, through composition or aggregation, and delegating to it, as described in [Chapter 11](./11_decomposition#delegation-through-composition-and-aggregation). The rest of this section uses "composition" in a broad sense to cover both composition and aggregation. 
 
 To see when composition fits better, suppose the alert text needs more than one format, such as terse and verbose, and any channel should be able to use any format. We could build formatting into the class hierarchy, tying each format to a class with a different `decorate(..)` method. 
 
@@ -615,7 +615,7 @@ The gap widens as the system grows. Suppose it must support _c_ channels in _f_ 
 --->
 
 
-If you're not sure what makes sense in your design, composition is a more flexible default. A class may extend only one base, but it can hold as many collaborators as it needs, so capabilities that could never share one inheritance line can sit side by side. Further,  subclass depends on its base class's _implementation_, not only its contract, so it is affected by changes in how the base works. A collaborator is used only through its public contract, the boundary [Chapter 14](./05_boundaries#many-implementations) argued for. 
+If you're not sure what makes sense in your design, composition is a more flexible default. A class may extend only one base, but it can hold as many collaborators as it needs, so capabilities that could never share one inheritance line can sit side by side. Further,  subclass depends on its base class's _implementation_, not only its contract, so it is affected by changes in how the base works. A collaborator is used only through its public contract, the boundary [Chapter 14](./14_boundaries#many-implementations) argued for. 
 
 For these reasons, use inheritance only when one class is a _kind_ of another and shares a stable core of behaviour, and prefer composition everywhere else.
 

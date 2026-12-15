@@ -171,25 +171,25 @@ export default defineConfig({
             link: "/part2/",
             items: [{
                 text: "10: Building Abstractions",
-                link: "/part2/01_abstraction"
+                link: "/part2/10_abstraction"
             }, {
                 text: "11: Decomposing Systems",
-                link: "/part2/02_decomposition"
+                link: "/part2/11_decomposition"
             }, {
                 text: "12: Encapsulating What Varies",
-                link: "/part2/03_encapsulation"
+                link: "/part2/12_encapsulation"
             }, {
                 text: "13: Implementation Freedom",
-                link: "/part2/04_flexibility"
+                link: "/part2/13_flexibility"
             }, {
                 text: "14: Defining Boundaries",
-                link: "/part2/05_boundaries"
+                link: "/part2/14_boundaries"
             }, {
                 text: "15: Extending Behaviour",
-                link: "/part2/06_extension"
+                link: "/part2/15_extension"
             }, {
                 text: "16: Growing Systems",
-                link: "/part2/07_ocp"
+                link: "/part2/16_ocp"
             }],
         }, // end part 2
         {
@@ -197,27 +197,27 @@ export default defineConfig({
             link: "/part3/",
             items: [{
                 text: "17: Coupling",
-                link: "/part3/01_coupling"
+                link: "/part3/17_coupling"
             },
             {
                 text: "18: Consuming Data",
-                link: "/part3/02_consuming_data"
+                link: "/part3/18_consuming-data"
             },
             {
                 text: "19: Designing APIs",
-                link: "/part3/03_api_design"
+                link: "/part3/19_api-design"
             },
             {
                 text: "20: Maintaining Quality",
-                link: "/part3/04_refactoring"
+                link: "/part3/20_refactoring"
             },
             {
                 text: "21: Debugging",
-                link: "/part3/05_debugging"
+                link: "/part3/21_debugging"
             },
             {
                 text: "22: Adding New Features",
-                link: "/part3/06_new_features"
+                link: "/part3/22_new-features"
             }],
         }, // end part 3
         {

@@ -4,7 +4,7 @@ Types help us ensure our programs are not malformed. Tests demonstrate that beha
 
 But two codebases that have the same behaviour, can differ in their capacity to evolve. Unlike behaviour, there is no direct check to validate the evolvability of a system. A program can pass every test in its suite and honour every contract it publishes, and still be resistant to change. The resistance to change is never visible at the time it is introduced: it appears over time as subsequent changes get harder and harder to make.
 
-_Refactoring_ is the process of changing a software system without altering its behaviour, usually to improve the evolvability of a software system. It is most often performed to prepare for [fixing a bug](./05_debugging.html) or [adding a new feature](./06_new_features.html), to  help reduce the cost of that change.
+_Refactoring_ is the process of changing a software system without altering its behaviour, usually to improve the evolvability of a software system. It is most often performed to prepare for [fixing a bug](./21_debugging.html) or [adding a new feature](./22_new-features.html), to  help reduce the cost of that change.
 
 #### A Tracker That Grew
 
@@ -16,7 +16,7 @@ The design from the earlier chapters was sound. Each carrier had an adapter, the
 
 Three carriers later, adding a carrier requires much more. Each carrier introduced a small complication, which we handled where it appeared, but together the complications have moved carrier-specific knowledge out of the adapters and into the middle of the system. 
 
-Recall from [Chapter 18](./02_consuming_data.html) we had a `ShipmentStatus` type:
+Recall from [Chapter 18](./18_consuming-data.html) we had a `ShipmentStatus` type:
 ```typescript
 type ShipmentStatus = "inTransit" | "delivered" | "exception";
 ```
@@ -106,19 +106,19 @@ This invisibility makes technical debt dangerous. Debt taken on deliberately sho
 
 A **code smell** is a visible sign of possible technical debt. A code smell does not always indicate a problem and does not require you to change anything; it is a hint that the design of a piece of code deserves a second look. (It's called a *smell* rather than something more precise because it's really just a hint)
 
-You've seen many common code smells in this class. A _divergent change_ when you try to make an edit indicates [tangling](./01_coupling.html#cohesion-and-coupling), and _shotgun surgery_ when you try to make an edit indicates [scattering](./01_coupling.html#cohesion-and-coupling). These are two ways a design can fail to separate concerns, and most of the other smells derive from these top two:
+You've seen many common code smells in this class. A _divergent change_ when you try to make an edit indicates [tangling](./17_coupling.html#cohesion-and-coupling), and _shotgun surgery_ when you try to make an edit indicates [scattering](./17_coupling.html#cohesion-and-coupling). These are two ways a design can fail to separate concerns, and most of the other smells derive from these top two:
 
 | Smell | Where discussed |
 |---|---|
-| Shotgun surgery: one change, many files | Scattering ([Chapter 17](./01_coupling#cohesion-and-coupling)). |
-| Divergent change: one file, many unrelated reasons to change | Tangling ([Chapter 17](./01_coupling#cohesion-and-coupling)). |
-| Large class | The god class ([Chapter 11](../part2/02_decomposition#how-classes-lose-cohesion)). |
-| Duplicated code | Don't repeat yourself ([Chapter 15](../part2/06_extension#abstract-base-classes)). |
-| Long parameter list | The options object ([Chapter 19](./03_api_design#easy-to-use-hard-to-misuse)). |
-| Feature envy: a method more interested in another object's data than its own | Tell, Don't Ask ([Chapter 17](./01_coupling#reaching-past-a-neighbour)). |
-| Message chains: `a.b().c().d()` | The Law of Demeter ([Chapter 17](./01_coupling#reaching-past-a-neighbour)). |
-| Primitive obsession: strings and numbers where a type belongs | Value objects ([Chapter 13](../part2/04_flexibility#immutable-values)). |
-| Conditional on a type tag | Polymorphism instead of tag switching ([Chapter 15](../part2/06_extension#replacing-branches)). |
+| Shotgun surgery: one change, many files | Scattering ([Chapter 17](./17_coupling#cohesion-and-coupling)). |
+| Divergent change: one file, many unrelated reasons to change | Tangling ([Chapter 17](./17_coupling#cohesion-and-coupling)). |
+| Large class | The god class ([Chapter 11](../part2/11_decomposition#how-classes-lose-cohesion)). |
+| Duplicated code | Don't repeat yourself ([Chapter 15](../part2/15_extension#abstract-base-classes)). |
+| Long parameter list | The options object ([Chapter 19](./19_api-design#easy-to-use-hard-to-misuse)). |
+| Feature envy: a method more interested in another object's data than its own | Tell, Don't Ask ([Chapter 17](./17_coupling#reaching-past-a-neighbour)). |
+| Message chains: `a.b().c().d()` | The Law of Demeter ([Chapter 17](./17_coupling#reaching-past-a-neighbour)). |
+| Primitive obsession: strings and numbers where a type belongs | Value objects ([Chapter 13](../part2/13_flexibility#immutable-values)). |
+| Conditional on a type tag | Polymorphism instead of tag switching ([Chapter 15](../part2/15_extension#replacing-branches)). |
 
 For instance, a _large class_ and a _conditional on a type tag_ are both tangled.  On the other hand, _duplicated code_ and _primitive obsession_ are scattered.
 
@@ -249,11 +249,11 @@ class CarrierAClient implements CarrierClient {
 }
 ```
 
-Each adapter still ends with `return "inTransit"`, so a status a carrier has never sent is reported as in transit. That is a guess, and the converter in [Chapter 18](./02_consuming_data#converting-not-claiming) rejected unknown statuses instead. But removing the guess would change behaviour, so it is not part of this refactoring. It is a fix, to be made separately with its own test.
+Each adapter still ends with `return "inTransit"`, so a status a carrier has never sent is reported as in transit. That is a guess, and the converter in [Chapter 18](./18_consuming-data#converting-not-claiming) rejected unknown statuses instead. But removing the guess would change behaviour, so it is not part of this refactoring. It is a fix, to be made separately with its own test.
 
-Adding the sixth carrier now means writing a class that implements an interface and listing it where the carriers are assembled, which is what the design promised in the first place, and no existing adapter changes. In the vocabulary of [Chapter 16](../part2/07_ocp#the-axis-of-change), the refactoring restored an extension point that had always been there but had stopped working.
+Adding the sixth carrier now means writing a class that implements an interface and listing it where the carriers are assembled, which is what the design promised in the first place, and no existing adapter changes. In the vocabulary of [Chapter 16](../part2/16_ocp#the-axis-of-change), the refactoring restored an extension point that had always been there but had stopped working.
 
-The refactoring added no feature, fixed no bug, and changed no behaviour. Every shipment that resolved to `delivered` before still resolves to `delivered`, and the existing suite confirms this. The only change is where the knowledge lives, and therefore what the next change will cost. No exported signature changed, so no client of `@parcel/tracking` can tell that this happened. This was possible because we published a small surface, keeping the implementation freedom we sought in [Chapter 19](./03_api_design#choosing-the-surface) .
+The refactoring added no feature, fixed no bug, and changed no behaviour. Every shipment that resolved to `delivered` before still resolves to `delivered`, and the existing suite confirms this. The only change is where the knowledge lives, and therefore what the next change will cost. No exported signature changed, so no client of `@parcel/tracking` can tell that this happened. This was possible because we published a small surface, keeping the implementation freedom we sought in [Chapter 19](./19_api-design#choosing-the-surface) .
 
 ## Refactoring Process
 
@@ -563,12 +563,12 @@ describe("the refactored summary preserves behaviour", () => {
 Model answers for the discussion parts.
 
 1. _Name the smells._
-   - Long parameter list, two of them booleans: the control coupling of [Chapter 17](./01_coupling#degrees-of-coupling), and a case for the options object of [Chapter 19](./03_api_design#easy-to-use-hard-to-misuse).
-   - Conditional on a type tag, `format === "html"`, repeated. [Chapter 15](../part2/06_extension#replacing-branches) replaced such branches with polymorphism.
-   - Duplicated code: the html/text pair appears once per event kind and the comment promises a third copy (don't repeat yourself, [Chapter 15](../part2/06_extension#abstract-base-classes)).
+   - Long parameter list, two of them booleans: the control coupling of [Chapter 17](./17_coupling#degrees-of-coupling), and a case for the options object of [Chapter 19](./19_api-design#easy-to-use-hard-to-misuse).
+   - Conditional on a type tag, `format === "html"`, repeated. [Chapter 15](../part2/15_extension#replacing-branches) replaced such branches with polymorphism.
+   - Duplicated code: the html/text pair appears once per event kind and the comment promises a third copy (don't repeat yourself, [Chapter 15](../part2/15_extension#abstract-base-classes)).
    - Magic number `1.05`, where [Chapter 3](../part1/03_checking-invariants#documenting-invariants) would document the constraint and give it a name.
-   - Primitive obsession: `kind` and `format` are strings where a union ([Chapter 2](../part1/02_model-types#traffic-lights)) or a value object ([Chapter 13](../part2/04_flexibility#immutable-values)) belongs.
-   - Divergent change: a new format and a new event kind both edit this one function, the tangling of [Chapter 17](./01_coupling#cohesion-and-coupling).
+   - Primitive obsession: `kind` and `format` are strings where a union ([Chapter 2](../part1/02_model-types#traffic-lights)) or a value object ([Chapter 13](../part2/13_flexibility#immutable-values)) belongs.
+   - Divergent change: a new format and a new event kind both edit this one function, the tangling of [Chapter 17](./17_coupling#cohesion-and-coupling).
    - Dead code: `orders` and `total` are computed and never used, and `includeStaff` and `currency` are never read.
 2. _Establish a safety net._ Call the function as it is on a fixed list holding an order, an exception and an event of another kind, for each format (`"html"`, `"text"`, and one unexpected value), with `includeExceptions` true and false, and record the exact strings as expected values; add one test showing that `includeStaff` and `currency` change nothing. That is adequate because the only observable output is the returned string, and those inputs take every branch the formats have. The `1.05` affects nothing observable, since `total` is never returned, so no characterization test can see it: write the suspicion down as a separate issue, leave it alone during the refactoring, and when `total` is removed as dead code, the suite confirms the output is unchanged. If totals are ever added to the output, the rate gets its own test then.
 3. _Sequence the work._ Run the tests after every step, and commit after each green run.

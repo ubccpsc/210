@@ -181,7 +181,7 @@ endif
 ```
 <!-- caption="How <code>tsc</code> type checks and transforms TypeScript before it can execute. Green marks the output of a program that compiles, and red marks a program the compiler rejects." -->
 
-The compiled JavaScript is run by a **runtime environment**, usually just called the runtime. Web browsers have one built in, and this course uses [Node](https://nodejs.org/), a runtime for programs that run outside a browser.
+The compiled JavaScript is run by a **runtime environment**, usually called the runtime. Web browsers have one built in, and this course uses [Node](https://nodejs.org/), a runtime for programs that run outside a browser.
 
 <details class="tooltip deep-dive">
   <summary>Tools for Writing Source Code</summary>
@@ -328,7 +328,7 @@ A TypeScript function returns a value only through a `return` statement. The **`
 
 For instance, if the function `foo` contains `return <expression>;`, then when that statement runs, `foo` evaluates `<expression>` to `v`, and the call `foo()` is replaced with `v`.
 
-The `return` statement only makes sense if it appears in a function definition (or a method definition, which [Chapter 10](../part2/01_abstraction#class-functionality) introduces).
+The `return` statement only makes sense if it appears in a function definition (or a method definition, which [Chapter 10](../part2/10_abstraction#class-functionality) introduces).
 </details>
 
 The simplest example of a return statement is in the function `getString` below, which always returns the string `"STRING"`:

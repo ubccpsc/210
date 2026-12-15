@@ -1,6 +1,6 @@
 # Decomposing Systems into Cohesive Classes
 
-[Chapter 10](./01_abstraction#from-closures-to-classes) established the class as the unit of abstraction. A class bundles state that must respect an invariant with the operations that maintain that invariant, and gives the rest of the program a named type it can depend on. This lets us reason about one kind of thing at a time.
+[Chapter 10](./10_abstraction#from-closures-to-classes) established the class as the unit of abstraction. A class bundles state that must respect an invariant with the operations that maintain that invariant, and gives the rest of the program a named type it can depend on. This lets us reason about one kind of thing at a time.
 
 Classes let us build abstractions, but not every class is a good abstraction. We still have to decide what classes we need, what state each maintains, and what operations each provides. Making these decisions is called **decomposition**: breaking a problem into smaller pieces with well-defined roles. In object-oriented programming, we decompose a problem by deciding where one class ends and another begins.
 
@@ -255,7 +255,7 @@ class Playlist {
 
 `play` still does two things: get the current song, and tell the history it was played. But by pushing the history logic into its own class, we can easily change how `PlayHistory` orders or deduplicates songs without changing `Playlist`. You can compare this code to the first version of `Playlist` in the chapter; do you find this new version more readable?
 
-This split also makes testing easier. [Chapter 10](./01_abstraction#testing-classes) covered how to write tests for classes. Because `PlayHistory` owns its invariant and holds its own state, we can test it on its own. Likewise, we can now test `Playlist` for only the navigation invariant. When the two were combined in one class, the history could change only through `play()`, so every test of the history also had to set up the playlist's songs and current position.
+This split also makes testing easier. [Chapter 10](./10_abstraction#testing-classes) covered how to write tests for classes. Because `PlayHistory` owns its invariant and holds its own state, we can test it on its own. Likewise, we can now test `Playlist` for only the navigation invariant. When the two were combined in one class, the history could change only through `play()`, so every test of the history also had to set up the playlist's songs and current position.
 
 ## Delegation Through Composition and Aggregation
 

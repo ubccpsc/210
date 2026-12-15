@@ -271,7 +271,7 @@ const ShipmentSchema: z.ZodObject<{
 
 `z.number()` corresponds to the type `number`. `z.number().int().nonnegative()` corresponds to a documented invariant that no TypeScript type can express. The value came from outside the program, so the edge has to check the constraint anyway. That makes the edge a natural place to state the constraint once and enforce it automatically.
 
-This connects to [Chapter 12](../part2/03_encapsulation#maintaining-the-invariant). Validation at the edge establishes an invariant on incoming data in the same way that a constructor establishes one on a new object. After that point, the value is known to satisfy a condition that the type alone cannot express.
+This connects to [Chapter 12](../part2/12_encapsulation#maintaining-the-invariant). Validation at the edge establishes an invariant on incoming data in the same way that a constructor establishes one on a new object. After that point, the value is known to satisfy a condition that the type alone cannot express.
 
 </details>
 
@@ -279,7 +279,7 @@ This connects to [Chapter 12](../part2/03_encapsulation#maintaining-the-invarian
 
 Turning a value into text so it can be stored or transmitted is called **serialization**, and turning that text back into a value is **deserialization**. `JSON.stringify` and `JSON.parse` are the serialization functions we have been using.
 
-JSON holds data but not behaviour, which causes problems whenever a class is involved, such as the `Set`-based `GuestList` from [Chapter 12](../part2/03_encapsulation#changing-representations):
+JSON holds data but not behaviour, which causes problems whenever a class is involved, such as the `Set`-based `GuestList` from [Chapter 12](../part2/12_encapsulation#changing-representations):
 
 ```typescript
 const stored: string = JSON.stringify(guests);                 // {"capacity":2,"invited":{}}
@@ -466,7 +466,7 @@ In practice:
 
 So far, this chapter has considered a single call. The next design question is where in the program these calls should be made.
 
-The simplest approach is to call `fetch` wherever a shipment is needed. This works, but it spreads knowledge of the carrier's URL scheme, JSON shape, status vocabulary, and error conventions across every file that displays a parcel. When the carrier changes any of these, every one of those files has to change. This is the ripple effect from [Chapter 17](./01_coupling#the-ripple-effect), caused by a dependency we have no control over.
+The simplest approach is to call `fetch` wherever a shipment is needed. This works, but it spreads knowledge of the carrier's URL scheme, JSON shape, status vocabulary, and error conventions across every file that displays a parcel. When the carrier changes any of these, every one of those files has to change. This is the ripple effect from [Chapter 17](./17_coupling#the-ripple-effect), caused by a dependency we have no control over.
 
 The solution is the same one the previous chapter used: define the contract we want, and depend on that instead.
 
@@ -567,11 +567,11 @@ end note
 ```
 <!-- caption="The tracker depends on a contract we own, and each carrier is adapted to it." -->
 
-The tracker contains no URLs, no JSON, and no code that uses HTTP. Supporting a new carrier means adding a new adapter without changing the tracker. This is the Open/Closed Principle from [Chapter 16](../part2/07_ocp#open-and-closed) applied to a dependency on another company's service.
+The tracker contains no URLs, no JSON, and no code that uses HTTP. Supporting a new carrier means adding a new adapter without changing the tracker. This is the Open/Closed Principle from [Chapter 16](../part2/16_ocp#open-and-closed) applied to a dependency on another company's service.
 
 ## Supplying the Dependency
 
-Some code must still decide which carriers exist and pass them to the tracker. `ParcelTracker` does not create them. It receives them through its constructor and uses whatever it is given. Passing a dependency in from outside, rather than constructing it internally, is called **dependency injection**. It is the usual way to apply the Dependency Inversion Principle introduced in [Chapter 16](../part2/07_ocp#the-principles-together).
+Some code must still decide which carriers exist and pass them to the tracker. `ParcelTracker` does not create them. It receives them through its constructor and uses whatever it is given. Passing a dependency in from outside, rather than constructing it internally, is called **dependency injection**. It is the usual way to apply the Dependency Inversion Principle introduced in [Chapter 16](../part2/16_ocp#the-principles-together).
 
 The decision has to be made somewhere, and it is best to make it in one place at the program's entry point, called the **composition root**:
 
@@ -583,7 +583,7 @@ const tracker: ParcelTracker = new ParcelTracker([
 ]);
 ```
 
-This answers the question [Chapter 16](../part2/07_ocp#toward-evolution-and-scale) left open. Some code must always name concrete classes, so construction cannot be avoided. Instead, construction is gathered into a single place that the rest of the program does not depend on, and all other code names only contracts.
+This answers the question [Chapter 16](../part2/16_ocp#toward-evolution-and-scale) left open. Some code must always name concrete classes, so construction cannot be avoided. Instead, construction is gathered into a single place that the rest of the program does not depend on, and all other code names only contracts.
 
 ### Testing Without the Network
 
@@ -635,7 +635,7 @@ test("the tracker reports the first carrier that recognizes the number", async (
 
 </CollapsibleCode>
 
-`StubCarrier` is a test double, like the ones in [Chapter 14](../part2/05_boundaries#test-doubles), and test doubles are especially useful for external services. A stub can also produce situations that a real service will not produce on request, such as a carrier that cannot be reached, a carrier that reports a status we do not recognize, or every carrier failing at once. These paths are easy to get wrong in production and hard to exercise with a test that calls a live service.
+`StubCarrier` is a test double, like the ones in [Chapter 14](../part2/14_boundaries#test-doubles), and test doubles are especially useful for external services. A stub can also produce situations that a real service will not produce on request, such as a carrier that cannot be reached, a carrier that reports a status we do not recognize, or every carrier failing at once. These paths are easy to get wrong in production and hard to exercise with a test that calls a live service.
 
 #### Consuming Deliberately
 
@@ -992,7 +992,7 @@ Model answers for the discussion parts.
 4. Return a `Result`. The immediate caller is the price display, which must show something either way, so an unavailable rate is a routine outcome handled where it is detected ([Chapter 7](../part1/07_errors#results-or-exceptions)'s case for a failure value) and nothing further up needs to abort. That matches `safeParse`; `parse` would suit a batch job where a bad response should abort the run and be handled far above.
 5. See `RateSource` and `RatesServiceClient` above. Switching provider means one new adapter (its URL, its JSON shape, its converter) and one line in the composition root. `RateSource`, `PriceDisplay`, its tests and `StubRates` do not change.
 6. See `StubRates` and the three `PriceDisplay` tests above; none touches the network.
-7. _Consider staleness._ Record when the table was obtained and expose it, so a caller can show "rates as of 10:42" or refuse to convert when the table is older than a threshold. `retrievedAt` says when the service computed the rates, in the service's clock, which is a claim we did not make and cannot check against ours. Add our own `fetchedAt: number` (milliseconds since the epoch, our clock) to `RateTable`, set by the adapter from a time it is given rather than reads (controllability, [Chapter 12](../part2/03_encapsulation#designing-for-testability)), and keep `retrievedAt` as the service's statement.
+7. _Consider staleness._ Record when the table was obtained and expose it, so a caller can show "rates as of 10:42" or refuse to convert when the table is older than a threshold. `retrievedAt` says when the service computed the rates, in the service's clock, which is a claim we did not make and cannot check against ours. Add our own `fetchedAt: number` (milliseconds since the epoch, our clock) to `RateTable`, set by the adapter from a time it is given rather than reads (controllability, [Chapter 12](../part2/12_encapsulation#designing-for-testability)), and keep `retrievedAt` as the service's statement.
 
 </details>
 
