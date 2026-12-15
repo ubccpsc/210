@@ -132,7 +132,7 @@ end note
 
 ## Why Add Instead of Edit
 
-Why do we favour designs where we can add new features via addition, without direct editing? [Chapter 9](../part1/09_validation#regression-testing) already motivated this. Think of all the effort it takes you to test a system. Code that has been well-tested works. Every edit we make risks breaking something that worked before---what we call a regression. 
+Why do we favour designs where we can add new features via addition, without direct editing? [Chapter 8](../part1/08_validation#regression-testing) already motivated this. Think of all the effort it takes you to test a system. Code that has been well-tested works. Every edit we make risks breaking something that worked before---what we call a regression. 
 
 When we added a new branch to `notify(...)` in our tag-based design, we introduced a risk to the email and SMS branches. Perhaps we had to change some function-wide variables before setting up the push branch; if this disturbed the existing code, we'd have to reconsider our tests for it. You might better understand how severe a disturbance this would be if you consider just how many changes we'd have to make if our system had this tag-based design in all its other parts too: logging, formatting, delivery checking...
 

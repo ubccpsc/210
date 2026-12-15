@@ -1,8 +1,8 @@
 # Asynchronous Effects and Time
 
-The previous chapter ended with side effects, changes that reach beyond a function and often beyond the program entirely. Reading from and changing the world outside the program brings a further complication, asynchrony, which affects how we design code.
+[Chapter 6](./06_state-mutation#side-effects) ended with side effects, changes that reach beyond a function and often beyond the program entirely. Reading from and changing the world outside the program brings a further complication, asynchrony, which affects how we design code. Files and services can also fail, so the code here uses the exceptions of [Chapter 7](./07_errors) and the assertions of [Chapter 8](./08_validation).
 
-Programs become much more useful when they interact with other programs and other users. A weather station that can only summarise readings typed into its source code is a calculator, but a weather station that can load a year of readings from a file, fetch the current conditions from a web service, and make a report accessible over the web is a system. Most software systems need to interact with the world to accomplish their tasks:
+Programs become much more useful when they interact with other programs and other users. A weather station that can only summarize readings typed into its source code is a calculator, but a weather station that can load a year of readings from a file, fetch the current conditions from a web service, and make a report accessible over the web is a system. Most software systems need to interact with the world to accomplish their tasks:
 
 > As a weather-station operator, I want to load past readings from a file and fetch current conditions from the regional service, so that my station can publish complete reports without my entering the data by hand.
 
@@ -52,14 +52,14 @@ JavaScript, the language TypeScript is built on, was designed for web browsers, 
 You have been using deferred computation since the first chapter of the book. Every test does it:
 
 ```typescript
-test("longest freezing streak spans the early morning",
-    checkExpect(() => longestFreezingStreak(day), 2)
-);
+test("longest freezing streak spans the early morning", () => {
+    expect(longestFreezingStreak(day)).to.equal(2);
+});
 ```
 
-The anonymous function `() => longestFreezingStreak(day)` is not executed where it is written. It is handed to `checkExpect`, which stores it and runs it later, when the test framework decides. A function passed as an argument to be called later is a **callback**. Callbacks are how TypeScript expresses deferred computation.
+The anonymous function `() => { ... }` is not executed where it is written. It is handed to `test`, which stores it and runs it later, when the test framework decides. The thunks handed to `checkExpect` in the earlier chapters worked the same way. A function passed as an argument to be called later is a **callback**. Callbacks are how TypeScript expresses deferred computation.
 
-One way to see a callback in action is to slow it down. The examples below print with `console.log`, which prints its argument to the terminal. The built-in function `setTimeout` takes a callback and a duration in milliseconds, and executes the callback sometime after the duration has passed:
+One way to see a callback in action is to slow it down. The examples below print with `console.log`. The built-in function `setTimeout` takes a callback and a duration in milliseconds, and executes the callback sometime after the duration has passed:
 
 ```typescript
 console.log("starting the kettle");
@@ -228,7 +228,7 @@ The expression
 await <expression>
 ```
 
-where `<expression>` evaluates to a value of `Promise<T>` type, suspends execution until the promise settles. If the promise is fulfilled, `await <expression>` evaluates to the value it delivers, and execution resumes from there. If the promise is rejected, the `await` throws an error instead. The next chapter covers errors.
+where `<expression>` evaluates to a value of `Promise<T>` type, suspends execution until the promise settles. If the promise is fulfilled, `await <expression>` evaluates to the value it delivers, and execution resumes from there. If the promise is rejected, the `await` throws the promise's error instead, as if the awaited call had thrown it, and the exception propagates as described in [Chapter 7](./07_errors#exception-propagation).
 </details>
 
 `async` marks a function that may contain `await`, and it changes the function's return type. An `async` function always returns a promise of its result. `loadReport` is declared to return `Promise<string>`, not `string`, even though its body returns a string, because `loadReport` cannot give its caller a `string` immediately. It is itself waiting on `readFile`, so the caller of `loadReport` must in turn await `loadReport`.
@@ -298,38 +298,28 @@ A common mistake in asynchronous code is calling a promise-returning function an
 <details class="tooltip ts-tips">
 <summary>Testing <code>async</code> Functions</summary>
 
-The function you hand to `checkExpect` can be marked `async` too, and then it can await the functions it is testing:
+The function you hand to `test` can be marked `async` too, and then it can await the functions it is testing:
 
 ```typescript
-test("the report loads",
-    checkExpect(async () => {
-        const report: string = await loadReport();
-        return report.length > 0;
-    }, true)
-);
+test("the report loads", async () => {
+    const report: string = await loadReport();
+    expect(report.length).to.be.greaterThan(0);
+});
 ```
 
-The thunk has a body in braces, like the tests of mutating functions in [Chapter 6](./06_state-mutation), because the check takes two steps: awaiting the report and then measuring it. As there, the value the check compares must be returned explicitly, and the compiler rejects the check if the `return` is missing.
+An `async` test function returns a promise, and the test runner awaits it, so the test does not finish until every `await` inside it has completed. Each async call inside the body still needs its own `await`. Without it, the next line works with a promise rather than the value it delivers, and `expect` compares the promise itself.
 
-`checkExpect` awaits whatever its function produces, so the test does not finish until every `await` inside it has completed. This also means `checkExpect(() => loadReport(), expected)` works without an `await`, because the check awaits the promise the thunk returns. Inside a block body, though, each async call still needs its own `await`. Without it, the next line works with a promise rather than the value it delivers.
-
-`checkError`, from [Chapter 3](./03_checking-invariants#precondition-violations), runs the function it is given and passes only if that call fails with an error instead of producing a value. [Chapter 8](./08_errors) covers errors in depth. `checkError` awaits in the same way `checkExpect` does, which matters for the slow operations in this chapter, since a file may not exist and a service may not answer. An `async` function does not fail at the point you call it. It returns a promise that later rejects, and the thunk hands that promise back to the check by awaiting it:
+An `async` function does not fail at the point you call it. It returns a promise that later rejects, so `expect(() => f()).to.throw(...)` from [Chapter 8](./08_validation#from-checkexpect-to-expect) cannot see the failure: the call returns a promise without throwing. `rejects` tells `expect` to wait for the promise and then make its assertion about the rejection:
 
 ```typescript
-test("reading a missing file rejects the promise",
-    checkError(async () => {
-        return await readFile("no-such-file.txt", "utf8");
-    })
-);
+test("reading a missing file rejects the promise", async () => {
+    await expect(readFile("no-such-file.txt", "utf8")).rejects.to.throw("no such file");
+});
 ```
 
-Here `checkError` checks that the promise rejected rather than fulfilled. Because `checkError` detects when a function returns a promise, the compact form also works:
+The assertion passes only if the promise rejects with an error whose message contains the given text. It fails if the promise fulfills or rejects with a different message. Its counterpart, `resolves`, waits for a promise that should fulfill, as in `await expect(loadReport()).resolves.to.equal("...")`.
 
-```typescript
-test("reading a missing file rejects the promise",
-    checkError(async () => await readFile("no-such-file.txt", "utf8"))
-);
-```
+Without the `await` in front of `expect`, the test function finishes before the assertion has run. The test is reported as passing, and any failure appears only afterwards, as an unhandled error in the test run.
 
 </details>
 
@@ -385,20 +375,47 @@ Files on disk are stored as raw bytes. The second argument to `readFile` names t
 
 </details>
 
+### When a File Cannot Be Read
+
+`readFile` rejects its promise when the file does not exist or cannot be read, and the rejection reaches the program at the `await` as an exception. As in [Chapter 7](./07_errors#exception-propagation), the exception propagates up through each `async` caller, at that caller's own `await`, until a `catch` handles it. A function that can [recover](./07_errors#recovering-or-reporting) from a missing file catches the failure itself:
+
+```typescript
+/**
+ * Reads the station's notes, which are optional.
+ *
+ * @returns {Promise<string>} the text of notes.txt, or "" when it cannot be read.
+ */
+async function loadNotes(): Promise<string> {
+    try {
+        return await readFile("notes.txt", "utf8");
+    } catch {
+        return "";
+    }
+}
+```
+
+The `catch` handles the rejection only because the `await` is inside the `try`. Written as `return readFile("notes.txt", "utf8")`, the function would hand the pending promise to its caller and leave the `try` before the read finished, so a later rejection would never reach the `catch`.
+
+`loadReport` has no sensible answer when `report.txt` is missing, so it does not catch. The exception propagates to code that knows what to do with it, following the rule in [Chapter 7](./07_errors#results-or-exceptions).
+
 ### Converting Text to Numbers
 
 `readFile` returns a string, even if the file holds numbers. A line in a temperature log that represents `-4` arrives as the string `"-4"`, and the compiler will not accept that where it requires a `number`. But we can convert strings to numbers directly in the language:
 
 ```typescript
-test("a whole number converts", checkExpect(() => Number("-4"), -4));
-test("a decimal converts", checkExpect(() => Number("3.5"), 3.5));
-test("surrounding spaces are ignored", checkExpect(() => Number(" 12 "), 12));
+test("text spelling a number converts", () => {
+    expect(Number("-4")).to.equal(-4);
+    expect(Number("3.5")).to.equal(3.5);
+    expect(Number(" 12 ")).to.equal(12);    // surrounding spaces are ignored
+});
 ```
 
 `Number` always returns a number, for any string, so two kinds of text need care. The first is text with nothing in it. An empty string, or a string holding only spaces, converts to `0`:
 
 ```typescript
-test("an empty string converts to 0", checkExpect(() => Number(""), 0));
+test("an empty string converts to 0", () => {
+    expect(Number("")).to.equal(0);
+});
 ```
 
 A blank line in a temperature log would be recorded as a reading of zero degrees.
@@ -408,19 +425,19 @@ The second is text that does not represent a valid number, which converts to `Na
 ```typescript
 const notANumber: number = Number("mild");   // NaN
 
-test("NaN is not below 0", checkExpect(() => notANumber < 0, false));
-test("NaN is not above 23", checkExpect(() => notANumber > 23, false));
-test("NaN is not equal to itself",
-    checkExpect(() => notANumber === notANumber, false)
-);
+test("NaN fails every comparison", () => {
+    expect(notANumber < 0).to.be.false;
+    expect(notANumber > 23).to.be.false;
+    expect(notANumber === notANumber).to.be.false;
+});
 ```
 
-The first two checks show the danger. A range check written as `hour < 0 || hour > 23` finds nothing wrong with `NaN`, so an hour that could not be read would be accepted as valid. The third check shows that comparing a value with `NaN` using `===` cannot detect it either. There are two built-in functions that can evaluate `NaN`:
+The first two assertions show the danger. A range check written as `hour < 0 || hour > 23` finds nothing wrong with `NaN`, so an hour that could not be read would be accepted as valid. The third shows that comparing a value with `NaN` using `===` cannot detect it either. There are two built-in functions that can evaluate `NaN`:
 
 - `Number.isFinite(value)` returns `true` for any valid number. It is `false` for `NaN` and `Infinity`, which is what text spelling a number too large to represent converts to.
 - `Number.isInteger(value)` is `true` only for whole numbers, so it is `false` for `6.5` and for `NaN`.
 
-A conversion from text to a number has three steps: refuse empty text, convert it, and check the number before comparing it. The `Result` type from [Chapter 3](./03_checking-invariants#erroneous-outcomes) lets the function report which step failed:
+A conversion from text to a number has three steps: refuse empty text, convert it, and check the number before comparing it. Text that is not a valid hour is a routine part of reading data, and the immediate caller should always deal with it. By the criteria of [Chapter 7](./07_errors#results-or-exceptions), that makes a returned failure the better choice, so `toHour` uses the `Result` type from [Chapter 3](./03_checking-invariants#erroneous-outcomes) to report which step failed:
 
 ```typescript
 /**
@@ -444,16 +461,16 @@ function toHour(text: string): Result<number, string> {
     return { ok: true, value: hour };
 }
 
-test("an hour in range converts",
-    checkExpect(() => toHour("6"), { ok: true, value: 6 })
-);
+test("an hour in range converts", () => {
+    expect(toHour("6")).to.deep.equal({ ok: true, value: 6 });
+});
 
-test("a word is refused",
-    checkExpect(() => toHour("noon"), {
+test("a word is refused", () => {
+    expect(toHour("noon")).to.deep.equal({
         ok: false,
         error: "hour is not a whole number: noon"
-    })
-);
+    });
+});
 ```
 
 `text.trim()` removes any spaces at the start and end from `text`, so the first check refuses both an empty string and a string of spaces. The `Number.isInteger` check comes before the range check because it is the one that catches `NaN`.
@@ -650,33 +667,33 @@ After the first `if`, the compiler has narrowed `raw` to the type `object`, and 
 Each field is handled the same way: read it as `unknown`, check it with `typeof`, and only then use it. A field missing in the text reads as `undefined`, whose `typeof` is `"undefined"`, so one comparison against `"number"` refuses a missing field and a field of the wrong type. A field the type does not mention, such as a `note`, is never read and is left out of the result. The returned `Reading` is built from the checked values, and the invariant on `hour` from [Chapter 5](./05_arrays) holds for it because the converter checked that too.
 
 ```typescript
-test("a well-formed reading converts",
-    checkExpect(() => toReading(JSON.parse('{ "hour": 6, "tempCelsius": -4 }')), {
+test("a well-formed reading converts", () => {
+    expect(toReading(JSON.parse('{ "hour": 6, "tempCelsius": -4 }'))).to.deep.equal({
         ok: true,
         value: { hour: 6, tempCelsius: -4 }
-    })
-);
+    });
+});
 
-test("a renamed field is reported",
-    checkExpect(() => toReading(JSON.parse('{ "hour": 6, "temp": -4 }')), {
+test("a renamed field is reported", () => {
+    expect(toReading(JSON.parse('{ "hour": 6, "temp": -4 }'))).to.deep.equal({
         ok: false,
         error: "tempCelsius is missing or not a number"
-    })
-);
+    });
+});
 
-test("a number sent as text is reported",
-    checkExpect(() => toReading(JSON.parse('{ "hour": "6", "tempCelsius": -4 }')), {
+test("a number sent as text is reported", () => {
+    expect(toReading(JSON.parse('{ "hour": "6", "tempCelsius": -4 }'))).to.deep.equal({
         ok: false,
         error: "hour is missing or not a whole number"
-    })
-);
+    });
+});
 
-test("an array is not a reading",
-    checkExpect(() => toReading(JSON.parse("[6, -4]")), {
+test("an array is not a reading", () => {
+    expect(toReading(JSON.parse("[6, -4]"))).to.deep.equal({
         ok: false,
         error: "a reading must be a JSON object"
-    })
-);
+    });
+});
 ```
 
 The third test shows why the converter checks the field with `typeof` and does not convert it with `Number`. JSON distinguishes the number `6` from the string `"6"`, and a converter that accepted both would hide a mistake in whatever produced the text.
@@ -698,8 +715,13 @@ function toSky(value: unknown): Sky | undefined {
     return SKIES.find((sky: Sky) => sky === value);
 }
 
-test("a known sky converts", checkExpect(() => toSky("rain"), "rain"));
-test("an unknown sky does not", checkExpect(() => toSky("hail"), undefined));
+test("a known sky converts", () => {
+    expect(toSky("rain")).to.equal("rain");
+});
+
+test("an unknown sky does not", () => {
+    expect(toSky("hail")).to.be.undefined;
+});
 ```
 
 Converters like `toReading` are tedious to write, and they are only needed where data enters the program. Once a value has been converted, the rest of the code works with a `Reading` and never needs to look at `unknown` again. [Chapter 18](../part3/02_consuming_data#data-without-invariants) applies the same technique to data from services run by other people.
@@ -738,6 +760,8 @@ A service is data from somewhere we do not control. The careful version annotate
 ```typescript
 const raw: unknown = await response.json();
 ```
+
+If the service cannot be reached at all, `fetch` rejects, and the failure arrives at the `await` as an exception, as it does for a missing file. [Chapter 18](../part3/02_consuming_data#three-ways-a-call-fails) covers the other ways a call to a service can fail.
 
 ### Waiting in Parallel
 
@@ -869,7 +893,9 @@ async function versionTwo(): Promise<number> {
 
 Mutation introduced state and time inside the program. Asynchrony extends this to the world outside the program, where data lives on disks and other machines and arrives only after a wait. TypeScript's model is single-threaded and deferred. Slow operations return promises, `await` collects their values while the thread does other work, and `async` marks every function that waits. With files, JSON, and web services available, our programs can work with data from outside their own source code.
 
-These operations can also fail in ways pure computation cannot: a file may not exist, a network may be down, or a service may return malformed data. When an awaited promise rejects, the error appears in your program at the `await`. For this chapter's exercises, assume files exist and services answer. If your program crashes, read the error message and fix what it points to, most often a path or URL that is not quite right.
+These operations can also fail in ways pure computation cannot: a file may not exist, a network may be down, or a service may return malformed data. A rejected promise becomes an exception at the `await`, and malformed data becomes a `Result` at its converter, so the design choices of [Chapter 7](./07_errors) apply to asynchronous code as well.
+
+This closes [Part 1](../part1/index), which covered modelling a problem with types, writing contracts and tests, maintaining invariants, managing state, designing for failure, validating behaviour, and interacting with the outside world. [Part 2](../part2/index) builds on these foundational skills and extends them to systems where programs and teams grow beyond what one person can manage, and we can no longer rely on one programmer's discipline to maintain invariants.
 
 <details class="tooltip exercise">
   <summary>Exercise: A Journal on Disk</summary>
@@ -880,9 +906,10 @@ Practise using `async` and `await` for reading and writing files on a new kind o
 
 The journal is a plain text file, one entry per line.
 
-1. Write `async function lineCount(path: string): Promise<number>` that reads the file at `path` as text (pass `"utf8"` to `readFile`) and returns how many entries it has, ignoring empty lines. (Hint: <span class="hint">`text.split("\n")` gives an array of the lines, and a file that ends with a newline has an empty last line.</span>) Test it with an async check, of the form <span class="hint">`test("...", checkExpect(async () => await lineCount("entries.txt"), ...))`</span>.
+1. Write `async function lineCount(path: string): Promise<number>` that reads the file at `path` as text (pass `"utf8"` to `readFile`) and returns how many entries it has, ignoring empty lines. (Hint: <span class="hint">`text.split("\n")` gives an array of the lines, and a file that ends with a newline has an empty last line.</span>) Test it with an async test, of the form <span class="hint">`test("...", async () => { expect(await lineCount("entries.txt")).to.equal(...); })`</span>.
 2. Write `async function backUp(path: string): Promise<void>` that reads the journal and writes its contents to a new file at `path + ".bak"`. Write the doc comment: <span class="hint">record that the function modifies the file system, as [Chapter 6](./06_state-mutation#side-effects) required.</span> Note that <span class="hint">the two `await`s must run in order: the backup cannot be written before the contents have been read</span>.
 3. Write `async function restore(path: string): Promise<void>` that reads the backup <span class="hint">at `path + ".bak"`</span> and writes its contents back to `path`, replacing the journal with the backed-up copy. Write the doc comment: <span class="hint">document the file-system change,</span> and, <span class="hint">as in `backUp`, make sure the read finishes before the write begins</span>.
+4. A writer may ask to restore a journal that was never backed up. Write a test showing that `restore` then rejects and leaves the journal unchanged. <span class="hint">Use `await expect(...).rejects.to.throw(...)`, and check which message `readFile` gives for a missing file.</span>
 
 <details class="tooltip deep-dive"><summary>Solution</summary>
 
@@ -890,7 +917,7 @@ The journal is a plain text file, one entry per line.
 
 ```typescript
 import { readFile, writeFile } from "fs/promises";
-import { test, checkExpect } from "@ubccpsc/210-toolkit/testing";
+import { test, expect } from "vitest";
 
 /**
  * Counts the entries in a journal file, one entry per line.
@@ -926,42 +953,40 @@ async function restore(path: string): Promise<void> {
     await writeFile(path, text);
 }
 
-test("lineCount counts one entry per line",
-    checkExpect(async () => {
-        await writeFile("entries.txt", "Monday: ran\nTuesday: rested\nWednesday: ran again\n");
-        return await lineCount("entries.txt");
-    }, 3)
-);
+test("lineCount counts one entry per line", async () => {
+    await writeFile("entries.txt", "Monday: ran\nTuesday: rested\nWednesday: ran again\n");
+    expect(await lineCount("entries.txt")).to.equal(3);
+});
 
-test("an empty journal has no entries",
-    checkExpect(async () => {
-        await writeFile("empty.txt", "");
-        return await lineCount("empty.txt");
-    }, 0)
-);
+test("an empty journal has no entries", async () => {
+    await writeFile("empty.txt", "");
+    expect(await lineCount("empty.txt")).to.equal(0);
+});
 
-test("backUp copies the journal to the .bak file",
-    checkExpect(async () => {
-        await writeFile("journal.txt", "one\ntwo\n");
-        await backUp("journal.txt");
-        return await readFile("journal.txt.bak", "utf8");
-    }, "one\ntwo\n")
-);
+test("backUp copies the journal to the .bak file", async () => {
+    await writeFile("journal.txt", "one\ntwo\n");
+    await backUp("journal.txt");
+    expect(await readFile("journal.txt.bak", "utf8")).to.equal("one\ntwo\n");
+});
 
-test("restore replaces the journal with the backup",
-    checkExpect(async () => {
-        await writeFile("diary.txt", "one\ntwo\n");
-        await backUp("diary.txt");
-        await writeFile("diary.txt", "lost everything\n");
-        await restore("diary.txt");
-        return await readFile("diary.txt", "utf8");
-    }, "one\ntwo\n")
-);
+test("restore replaces the journal with the backup", async () => {
+    await writeFile("diary.txt", "one\ntwo\n");
+    await backUp("diary.txt");
+    await writeFile("diary.txt", "lost everything\n");
+    await restore("diary.txt");
+    expect(await readFile("diary.txt", "utf8")).to.equal("one\ntwo\n");
+});
+
+test("restore rejects when there is no backup", async () => {
+    await writeFile("unsaved.txt", "never backed up\n");
+    await expect(restore("unsaved.txt")).rejects.to.throw("no such file");
+    expect(await readFile("unsaved.txt", "utf8")).to.equal("never backed up\n");
+});
 ```
 
 </CollapsibleCode>
 
-Each test writes the files it needs inside its check, so no test depends on another. `lineCount` ignores empty lines, because a file that ends with a newline splits into one more string than it has entries.
+Each test writes the files it needs in its own body, so no test depends on another. `lineCount` ignores empty lines, because a file that ends with a newline splits into one more string than it has entries. The last test also checks that the journal is unchanged: `restore` fails at the `await` on its `readFile`, before it reaches the `writeFile`.
 
 </details>
 

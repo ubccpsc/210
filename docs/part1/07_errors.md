@@ -326,7 +326,7 @@ An assertion should fail only when there is a bug, and the right response to a b
 
 A thrown exception is handled with a `try`/`catch` statement. Code that might throw goes in the `try` block. The code to run if it throws goes in the `catch` block.
 
-For example, `enrolStudent` handles a failure from `enrolAll`:
+For example, `enrolStudent` handles a failure from `enrolAll`. It reports the outcome with `console.log`, which prints its argument to the terminal:
 
 ```typescript
 /**

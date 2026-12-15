@@ -45,7 +45,7 @@ Part 3 covers three connected themes across six chapters, one per lecture.
 
 #### The Practice of Change
 
-4. [Code Quality and Refactoring](./04_refactoring) originates from a fact of long-lived systems: working code can still be hard to work on. This chapter develops judgement about internal quality, readability, the size and nesting of units, and the smells that signal trouble, and introduces refactoring: improving structure without changing behaviour, with the regression testing from [Chapter 9](../part1/09_validation#regression-testing) checking that the system still works as expected.
+4. [Code Quality and Refactoring](./04_refactoring) originates from a fact of long-lived systems: working code can still be hard to work on. This chapter develops judgement about internal quality, readability, the size and nesting of units, and the smells that signal trouble, and introduces refactoring: improving structure without changing behaviour, with the regression testing from [Chapter 8](../part1/08_validation#regression-testing) checking that the system still works as expected.
 
 5. [Debugging Failures and Localizing Faults](./05_debugging) treats a bug report as a claim that the system misbehaves, usually far from the fault that causes it. The chapter looks at systematic debugging: reproducing the failure, forming and testing hypotheses, localising the fault, fixing it, and checking that the original problem is resolved.
 

@@ -64,8 +64,8 @@ _Deterministic._ A failure that appears on one run in five is much harder to fix
 
 - _Randomness_ can be passed in as parameters (the controllability argument from [Chapter 12](../part2/03_encapsulation#designing-for-testability)).
 - _Remote calls_ can be replaced with the test doubles from [Chapter 18](./02_consuming_data#testing-without-the-network).
-- _Stale test state_ can be removed with the lifecycle hooks from [Chapter 9](../part1/09_validation#shared-setup).
-- [_Concurrency_](https://en.wikipedia.org/wiki/Concurrent_computing) is a common and difficult source of nondeterministic failures, but it is [mostly](../part1/07_async) beyond the scope of this course.
+- _Stale test state_ can be removed with the lifecycle hooks from [Chapter 8](../part1/08_validation#shared-setup).
+- [_Concurrency_](https://en.wikipedia.org/wiki/Concurrent_computing) is a common and difficult source of nondeterministic failures, but it is [mostly](../part1/09_async) beyond the scope of this course.
 
 _Minimal._ Start from whatever reproduces the failure and remove things: fewer inputs, fewer steps. Stop when removing anything else makes the failure disappear.
 
@@ -270,7 +270,7 @@ This is the same kind of converter as in [Chapter 18](./02_consuming_data#conver
 
 The fix is finished when the reported failure is gone and nothing that worked before has changed. Run the new test and watch it pass; it stays in the suite to guard against this fault returning. Then we repeat the reproduction from the start of the chapter: `carrier.track("Z2200417")` now reports the parcel as `exception`, which is consistent with a parcel that never arrived.
 
-A change can also affect parts of the system it was not meant to touch, so run the whole suite, not only the new test. [Chapter 20](./04_refactoring#working-in-small-steps) made the same argument about restructuring, and it is why both chapters depend on the regression suite from [Chapter 9](../part1/09_validation#regression-testing).
+A change can also affect parts of the system it was not meant to touch, so run the whole suite, not only the new test. [Chapter 20](./04_refactoring#working-in-small-steps) made the same argument about restructuring, and it is why both chapters depend on the regression suite from [Chapter 8](../part1/08_validation#regression-testing).
 
 ## Fixing a Public API
 
@@ -307,7 +307,7 @@ Little of this process is new. "Good design" properties turn out to make a syste
 - low coupling so that the chain of dependencies is short ([Chapter 17](https://ubccpsc.github.io/210/part3/01_coupling.html)), 
 - validation at the edge so that bad data is rejected where it enters rather than misinterpreted three layers later ([Chapter 19](https://ubccpsc.github.io/210/part3/03_api_design.html)), 
 - assertions that make incorrect state visible ([Chapter 3](https://ubccpsc.github.io/210/part1/03_checking-invariants.html)), and 
-- a regression suite that can check any fix ([Chapter 9](https://ubccpsc.github.io/210/part1/09_validation.html)). 
+- a regression suite that can check any fix ([Chapter 8](https://ubccpsc.github.io/210/part1/08_validation.html)). 
 
 None of these were introduced as debugging techniques, but all of them help when something goes wrong.
 

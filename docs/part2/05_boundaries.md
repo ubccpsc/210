@@ -368,7 +368,7 @@ alerts.send("disk almost full"); // allowed: send is declared on Notifier
 // alerts.address                // rejected: address is not part of Notifier
 ```
 
-That restriction may look like a loss, but it is what we want in this scenario. The code relies only on what `Notifier` promises, so the object behind `alerts` can be of any type that implements `Notifier`. If we had declared the variable as an `EmailNotifier`, the code would have to be modified or duplicated to work with other kinds of notifier. The practice of declaring the most general type that still offers the operations the code needs is summarised as _program to an interface, not an implementation_: prefer the apparent type that names the contract over the one that names a specific class.
+That restriction may look like a loss, but it is what we want in this scenario. The code relies only on what `Notifier` promises, so the object behind `alerts` can be of any type that implements `Notifier`. If we had declared the variable as an `EmailNotifier`, the code would have to be modified or duplicated to work with other kinds of notifier. The practice of declaring the most general type that still offers the operations the code needs is summarized as _program to an interface, not an implementation_: prefer the apparent type that names the contract over the one that names a specific class.
 
 ## Many Implementations
 
@@ -425,7 +425,7 @@ test("alertAll delivers the message over every channel", () => {
 });
 ```
 
-`RecordingNotifier` is a third implementation of `Notifier`, written only for tests. A stand-in like this is called a **test double**. A test double that only hands back fixed answers is often called a stub, and one that records how it was called, like `RecordingNotifier`, is often called a **mock object**. It satisfies the same contract as the real thing but is simpler and observable, so the code under test can be exercised in isolation. Interfaces make the specification-based testing from [Chapter 9](../part1/09_validation#specification-based-testing) easy: the test and the code under test both depend on the contract, and the real delivery mechanism is not involved at all. Designing against interfaces therefore makes code easier to test.
+`RecordingNotifier` is a third implementation of `Notifier`, written only for tests. A stand-in like this is called a **test double**. A test double that only hands back fixed answers is often called a stub, and one that records how it was called, like `RecordingNotifier`, is often called a **mock object**. It satisfies the same contract as the real thing but is simpler and observable, so the code under test can be exercised in isolation. Interfaces make the specification-based testing from [Chapter 8](../part1/08_validation#specification-based-testing) easy: the test and the code under test both depend on the contract, and the real delivery mechanism is not involved at all. Designing against interfaces therefore makes code easier to test.
 
 ```plantuml
 @startuml

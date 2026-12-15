@@ -254,7 +254,7 @@ arrow from E2.n to AA.s
 
 ### Richer Failures
 
-Consider a function that lists the sections a student can currently enrol in: those courses they have not already passed and whose prerequisites they have completed. We reuse the `Section` and `Student` types from [Chapter 8](./08_errors#a-student-enrolling-in-sections), with a catalogue that now offers two first-year courses:
+Consider a function that lists the sections a student can currently enrol in: those courses they have not already passed and whose prerequisites they have completed. We reuse the `Section` and `Student` types from [Chapter 7](./07_errors#a-student-enrolling-in-sections), with a catalogue that now offers two first-year courses:
 
 <CollapsibleCode>
 
@@ -779,8 +779,6 @@ So far, the tests you have written helped you get an implementation right. Catch
 #### Validating with Confidence
 
 The type checker rules out malformed programs before they run, and tests show that the program does what its contract promises when it runs. Each testing technique in this chapter checks something different: assertions ordered from general to specific explain why a test failed, partitioning inputs and outputs chooses the cases a suite needs, coverage shows code the suite does not run, and re-running the suite after every change catches regressions. Together they give good reason to believe a program honours its contract.
-
-This closes [Part 1](../part1/index), which covered modelling a problem with types, writing contracts and tests, maintaining invariants, managing state, interacting with the outside world, and designing for failure. [Part 2](../part2/index) builds on these foundational skills and extends them to systems where programs and teams grow beyond what one person can manage, and we can no longer rely on one programmer's discipline to maintain invariants.
 
 <details class="tooltip exercise">
   <summary>Exercise: Validating a Shipping Calculator</summary>

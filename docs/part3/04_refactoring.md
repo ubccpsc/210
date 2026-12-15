@@ -159,7 +159,7 @@ A feature gives users something they did not have. A bug fix restores behaviour 
 
 Refactoring has no immediate benefit. You take working code and restructure it, and if everything goes to plan, the result behaves _exactly as it did before_. So what? No user or client notices, and it's not even better for you (yet). You have taken on the full risk of modifying a working system in exchange for a benefit that does not yet exist (i.e., hoping the refactor will make your next bug fix or feature  easier). 
 
-Because the benefit is deferred and the risk is immediate, the risk has to be actively managed. Regression suites from [Chapter 9](../part1/09_validation#regression-testing) reduces this risk, when it is used in a specific workflow:
+Because the benefit is deferred and the risk is immediate, the risk has to be actively managed. Regression suites from [Chapter 8](../part1/08_validation#regression-testing) reduces this risk, when it is used in a specific workflow:
 
 1. _Run the suite first, before touching anything._ Confirm the tests pass. This step is easy to skip, but is always the wrong choice. If a test was already failing when you started, a failure afterwards doesn't tell you whether your change is at fault.
 2. _Make the change._

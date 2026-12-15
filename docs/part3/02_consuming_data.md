@@ -13,7 +13,7 @@ The term API covers two situations that look different but share the same underl
 
 A **library API** is code we `import` and call directly. Most systems use many libraries, for everything from date arithmetic to encryption, so that their authors do not have to build that functionality themselves. Library calls are fast and behave like any other function call: the code runs in our system, and either returns or throws. It is common practice to need to evaluate whether a library is appropriate, and to figure out how to use it correctly. 
 
-You have been using this skill since [Chapter 9](../part1/09_validation#from-checkexpect-to-expect). Every `expect(...).to.equal(...)` you have written is a call into Chai's `expect`, part of a library other engineers wrote. You read [its documentation](https://www.chaijs.com/api/bdd/) when you chose between `to.equal` and `to.deep.equal`, and again when you looked up whether the assertion you wanted was `to.include` or `to.have.members`. You depended on its contract when you wrote `to.throw` and trusted it to run your function, catch the error, and compare the message. You have not looked at its implementation, and never will. The same is true of `readFile`, of `JSON.parse`, and of every array operation from Part 1. 
+You have been using this skill since [Chapter 8](../part1/08_validation#from-checkexpect-to-expect). Every `expect(...).to.equal(...)` you have written is a call into Chai's `expect`, part of a library other engineers wrote. You read [its documentation](https://www.chaijs.com/api/bdd/) when you chose between `to.equal` and `to.deep.equal`, and again when you looked up whether the assertion you wanted was `to.include` or `to.have.members`. You depended on its contract when you wrote `to.throw` and trusted it to run your function, catch the error, and compare the message. You have not looked at its implementation, and never will. The same is true of `readFile`, of `JSON.parse`, and of every array operation from Part 1. 
 
 A **web service API** is code we call over HTTP. It usually runs on someone else's physical machine. Web services usually provide higher-level operations than libraries. A library might parse a date, while a web service might report where a parcel is. A web service call leaves our computer and crosses a network. It may take a second or more, fail partway through, or return something we did not expect.
 
@@ -72,7 +72,7 @@ type Shipment = {
 
 In this textbook so far, nearly every value we worked with was built by code we controlled or at least type checked. A `GuestList` could only come from the `GuestList` constructor, which let the constructor establish an invariant and the class preserve it. The code we wrote had created it and checked it. Values that arrive from external code has no such guarantees. None of our constructors ran, and its type annotation is only a claim, since our compiler never validated them. The carrier's response is a sequence of bytes that we hope describes a shipment. It could just as well be an error page or an older version of the format.
 
-[Chapter 8](../part1/08_errors#results-or-exceptions) recommended checking data as soon as it enters your program, and turning it into either a trusted value or a clear error where it enters. In this chapter we'll call that place the **edge**: the point in the code where data of unknown shape is converted into either a validated value or an error. The guiding principle for this is:
+[Chapter 7](../part1/07_errors#results-or-exceptions) recommended checking data as soon as it enters your program, and turning it into either a trusted value or a clear error where it enters. In this chapter we'll call that place the **edge**: the point in the code where data of unknown shape is converted into either a validated value or an error. The guiding principle for this is:
 
 > Convert data once, at the edge, into a typed value whose invariant holds. This ensures the program only has to work with values it can trust.
 
@@ -89,11 +89,11 @@ That reliability came from the setting rather than from the code. Once data arri
 
 ## JSON and the Type Hole
 
-Carriers do not send us `Shipment` objects. They send text, usually in JSON, which you have already used in [Chapter 7](../part1/07_async#reading-and-writing-json) to move data between a program and a file. `JSON.stringify` turns a value into text, and `JSON.parse` turns text back into a value.
+Carriers do not send us `Shipment` objects. They send text, usually in JSON, which you have already used in [Chapter 9](../part1/09_async#reading-and-writing-json) to move data between a program and a file. `JSON.stringify` turns a value into text, and `JSON.parse` turns text back into a value.
 
 Two properties of JSON matter for this chapter. The first is what JSON can represent: strings, numbers, booleans, `null`, arrays, and objects with string keys. JSON has no `Date`, no `undefined`, no `Map` or `Set`, no custom types, and no functions, so any other kind of value has to be encoded using those forms.
 
-The second property is what happens to our types when text is turned back into values. `JSON.parse` returns `any`, because the text is not known until runtime, so the compiler has nothing to inspect. The same is true of `response.json()`, which reads the body of a web service response. [Chapter 7](../part1/07_async#calling-web-services) used a line like this one:
+The second property is what happens to our types when text is turned back into values. `JSON.parse` returns `any`, because the text is not known until runtime, so the compiler has nothing to inspect. The same is true of `response.json()`, which reads the body of a web service response. [Chapter 9](../part1/09_async#calling-web-services) used a line like this one:
 
 ```typescript
 const report: StationReport = await response.json();
@@ -110,7 +110,7 @@ TypeScript has two types for a value whose type is not known, and they behave di
 
 You haven't seen a lot of `any` so far in this course because we have configured TypeScript and our lint rules to reject it, so the type checker cannot be turned off by accident in code you write. `any` can still enter your code though through the return type of a function someone else wrote, such as `JSON.parse`.
 
-`unknown`, introduced in [Chapter 7](../part1/07_async#checking-parsed-data), is the safe alternative. A value of type `unknown` cannot be used until its type has been checked, so `unknown` forces the check that `any` lets you skip. Annotating incoming data as `unknown` turns a hidden problem into a compilation error on the line where validation is missing. Give incoming data the type `unknown`, and use a conversion function as the only way to turn it into a more specific type.
+`unknown`, introduced in [Chapter 9](../part1/09_async#checking-parsed-data), is the safe alternative. A value of type `unknown` cannot be used until its type has been checked, so `unknown` forces the check that `any` lets you skip. Annotating incoming data as `unknown` turns a hidden problem into a compilation error on the line where validation is missing. Give incoming data the type `unknown`, and use a conversion function as the only way to turn it into a more specific type.
 
 </details>
 
@@ -125,7 +125,7 @@ const shipment: Shipment = JSON.parse(text) as Shipment;   // a claim, not a che
 <details class="tooltip ts-tips">
 <summary>The <code>as</code> Operator</summary>
 
-[Chapter 7](../part1/07_async#checking-parsed-data) used `as` once, directly after a check, and we recommend using it as little as possible. `as` tells the compiler that a value has a type the compiler could not work out on its own:
+[Chapter 9](../part1/09_async#checking-parsed-data) used `as` once, directly after a check, and we recommend using it as little as possible. `as` tells the compiler that a value has a type the compiler could not work out on its own:
 
 ```typescript
 <expression> as <Type>
@@ -135,13 +135,13 @@ const shipment: Shipment = JSON.parse(text) as Shipment;   // a claim, not a che
 
 TypeScript calls this operator a _type assertion_. For clarity, this chapter calls it a _claim_ instead. An `assert` tests a condition while the program runs, and halts when the condition is false. `as` tests nothing and cannot fail.
 
-There is one narrow legitimate use, the one Chapter 7 relied on and the next section returns to, where the surrounding code has already established the fact being claimed. Everywhere else, using `as` to make a type error go away replaces a compile-time error with a failure at runtime.
+There is one narrow legitimate use, the one Chapter 9 relied on and the next section returns to, where the surrounding code has already established the fact being claimed. Everywhere else, using `as` to make a type error go away replaces a compile-time error with a failure at runtime.
 
 </details>
 
 ## Converting, Not Claiming
 
-Instead of making a claim, we can write a converter of the kind [Chapter 7](../part1/07_async#checking-parsed-data) wrote for a `Reading`: a function that takes an `unknown` value and returns a `Result` holding either a value we can trust or an explanation of what was wrong:
+Instead of making a claim, we can write a converter of the kind [Chapter 9](../part1/09_async#checking-parsed-data) wrote for a `Reading`: a function that takes an `unknown` value and returns a `Result` holding either a value we can trust or an explanation of what was wrong:
 
 <CollapsibleCode>
 
@@ -198,7 +198,7 @@ The error messages are also useful. The message "unrecognized status: held-at-de
 <details class="tooltip deep-dive">
 <summary>Claiming After Checking</summary>
 
-The converter uses `as` twice, even though the previous section argued against it. Both uses come after a check that establishes the fact being claimed. `raw as Record<string, unknown>` follows three tests confirming that `raw` is an object, is not `null`, and is not an array, as it did in Chapter 7, and `status as ShipmentStatus` follows a test confirming that `status` is one of the three permitted strings. In each case, the claim tells the compiler something the code has already checked. The claim is needed because TypeScript's type narrowing cannot work out these particular conclusions on its own.
+The converter uses `as` twice, even though the previous section argued against it. Both uses come after a check that establishes the fact being claimed. `raw as Record<string, unknown>` follows three tests confirming that `raw` is an object, is not `null`, and is not an array, as it did in Chapter 9, and `status as ShipmentStatus` follows a test confirming that `status` is one of the three permitted strings. In each case, the claim tells the compiler something the code has already checked. The claim is needed because TypeScript's type narrowing cannot work out these particular conclusions on its own.
 
 The important distinction is between a claim used _instead_ of a check and a claim used _after_ a check. A claim used instead of a check is unverified, and nothing will ever verify it. A claim used after a check works around a limitation of the type checker, and the check makes the claim true. To tell them apart, look at the code above the `as` and ask whether it has already established what is being claimed.
 
@@ -248,7 +248,7 @@ function toShipment(raw: unknown): Result<Shipment, string> {
 
 The return type of `safeParse` has the same structure as the `Result` type, with different field names. It is a tagged union with a boolean field that says which case applies. One case carries the validated value, and the other carries an error. Both designs have this shape because it is a good way for an operation that can fail to make its caller handle the failure.
 
-Zod also offers `parse`, which returns the value directly and throws when validation fails. These are the two mechanisms from [Chapter 8](../part1/08_errors#results-or-exceptions), and Zod lets the caller choose between them. Use `safeParse` when invalid data is a routine outcome that the immediate caller should handle. Use `parse` when invalid data should abort the current operation and be handled much further up the callstack. A well-designed library leaves this decision to its caller, and the next chapter returns to this idea when we design a library of our own.
+Zod also offers `parse`, which returns the value directly and throws when validation fails. These are the two mechanisms from [Chapter 7](../part1/07_errors#results-or-exceptions), and Zod lets the caller choose between them. Use `safeParse` when invalid data is a routine outcome that the immediate caller should handle. Use `parse` when invalid data should abort the current operation and be handled much further up the callstack. A well-designed library leaves this decision to its caller, and the next chapter returns to this idea when we design a library of our own.
 
 The cost of using the library is a new dependency, and all of the dangers we have warned about for dependencies also apply here. Zod has versions, a new version can break existing code, and the library could be abandoned. The code shown here targets Zod 4, including the type names in its annotations, so check the current documentation before relying on this page. But validation is repetitive, boring, easy to get subtly wrong, and harmful when wrong, so a well-maintained library is often the better choice for any non-trivial validation.
 
@@ -358,7 +358,7 @@ A request sends data to the service in one of three places, and the convention i
 
 This chapter looks at a web service from the client's side. The [REST Cookbook](../reference/cookbooks/rest/REST) describes the same conventions from the server's side, including how a service chooses a status code.
 
-Reading a response uses `fetch` and `await` from [Chapter 7](../part1/07_async#calling-web-services):
+Reading a response uses `fetch` and `await` from [Chapter 9](../part1/09_async#calling-web-services):
 
 ```typescript
 const response: Response = await fetch("https://api.carrier-a.example/shipments/9K4T");
@@ -441,7 +441,7 @@ Each failure produces a different message, which a maintainer reading a log will
 
 Network calls have two other properties that local calls do not have.
 
-_Latency cannot be hidden._ The call takes real time, so `track` is `async`, and so is every function that calls it, all the way up to the code that handles the user's click. [Chapter 7](../part1/07_async#async-and-await) described how `async` spreads to callers, and web services are where you will see this most often.
+_Latency cannot be hidden._ The call takes real time, so `track` is `async`, and so is every function that calls it, all the way up to the code that handles the user's click. [Chapter 9](../part1/09_async#async-and-await) described how `async` spreads to callers, and web services are where you will see this most often.
 
 _A response is a snapshot._ The carrier told us where the parcel was at the moment we asked. By the time the answer is displayed, the parcel may have moved. Data fetched over a network may be out of date as soon as it arrives, and a design that treats it as current will eventually show a user incorrect information.
 
@@ -680,7 +680,7 @@ Work through the following:
 1. _Name the failures._ List everything that can go wrong with this call. For each one, say whether this code detects it, and what the caller receives when it does not.
 2. _Close the type hole by hand._ Rewrite `getRates` so that the body enters the program as `unknown`, and write the conversion function that turns it into either a `RateTable` or an error message. The `rates` field is the hardest part, because its keys are not known in advance, so every entry has to be checked to confirm that it maps a string to a number (`Object.keys(value)` lists an object's property names). Decide whether a rate of `0`, a negative rate, or an empty `rates` object should be accepted, and document the decision.
 3. _Close it again with a schema._ Write a Zod schema for the same response, derive the `RateTable` type from it, and replace your converter with one call to `safeParse`. Compare the two versions: their length, how clearly each states the constraints from question 2, and what happens to each when the service adds a field.
-4. _Choose an error mechanism._ Should `getRates` return a `Result` or throw? Justify your choice using the criteria from Chapter 8. The immediate caller is a price display that must show the user something either way. Say which of Zod's two methods matches your choice.
+4. _Choose an error mechanism._ Should `getRates` return a `Result` or throw? Justify your choice using the criteria from Chapter 7. The immediate caller is a price display that must show the user something either way. Say which of Zod's two methods matches your choice.
 5. _Isolate it._ Define the interface the rest of the program should depend on, so that no other file mentions `fetch`, the URL, or the service's JSON shape. Explain what would have to change if the tool switched to a different rates provider, and what would not.
 6. _Test it._ Write a test double for your interface and two tests that use it: one where rates are available, and one where the service is unreachable. Neither test may make a network call.
 7. _Consider staleness._ A rate fetched an hour ago may no longer be correct. Describe one design that makes the age of the data visible to a caller. Say whether the existing `retrievedAt` field is enough to support it, and if not, what you would add to `RateTable`.
@@ -989,7 +989,7 @@ Model answers for the discussion parts.
    Stale data is not a failure of the call; see step 7.
 2. See `toRateTable` above. Decisions: a rate of `0` or below is rejected, because a non-positive multiplier cannot be a price; an empty `rates` object is accepted, because a table with no rates is still a well-formed answer and the display has nothing to convert.
 3. See `RateTableSchema` above. The schema version is a few lines against about thirty. Its constraints are stated once, where the field is declared (`z.number().positive()`), and read as a description rather than a sequence of checks. When the service adds a field, both versions accept the response: the hand-written converter copies only the fields it knows, and Zod strips unknown keys. When the service renames or removes a field, both reject it with a message; Zod's names the path.
-4. Return a `Result`. The immediate caller is the price display, which must show something either way, so an unavailable rate is a routine outcome handled where it is detected ([Chapter 8](../part1/08_errors#results-or-exceptions)'s case for a failure value) and nothing further up needs to abort. That matches `safeParse`; `parse` would suit a batch job where a bad response should abort the run and be handled far above.
+4. Return a `Result`. The immediate caller is the price display, which must show something either way, so an unavailable rate is a routine outcome handled where it is detected ([Chapter 7](../part1/07_errors#results-or-exceptions)'s case for a failure value) and nothing further up needs to abort. That matches `safeParse`; `parse` would suit a batch job where a bad response should abort the run and be handled far above.
 5. See `RateSource` and `RatesServiceClient` above. Switching provider means one new adapter (its URL, its JSON shape, its converter) and one line in the composition root. `RateSource`, `PriceDisplay`, its tests and `StubRates` do not change.
 6. See `StubRates` and the three `PriceDisplay` tests above; none touches the network.
 7. _Consider staleness._ Record when the table was obtained and expose it, so a caller can show "rates as of 10:42" or refuse to convert when the table is older than a threshold. `retrievedAt` says when the service computed the rates, in the service's clock, which is a claim we did not make and cannot check against ours. Add our own `fetchedAt: number` (milliseconds since the epoch, our clock) to `RateTable`, set by the adapter from a time it is given rather than reads (controllability, [Chapter 12](../part2/03_encapsulation#designing-for-testability)), and keep `retrievedAt` as the service's statement.

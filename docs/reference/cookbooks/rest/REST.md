@@ -66,7 +66,7 @@ This format is dictated by the HTTP standard, which describes the protocol that 
 
 ### The Server's Point of View
 
-[Chapter 7](../../../part1/07_async#calling-web-services) called a web service with `fetch`. The web service is a program that starts, configures itself, and then waits for requests.
+[Chapter 9](../../../part1/09_async#calling-web-services) called a web service with `fetch`. The web service is a program that starts, configures itself, and then waits for requests.
 
 When a request arrives, the server finds the function responsible for it and calls that function once. The function is called a _handler_. A table of routes says which handler answers which request:
 
@@ -118,7 +118,7 @@ A request is text, so every value in it reaches the handler as a string or as un
 | a query parameter that was not sent | | `undefined` |
 | the body | `{"hour":15,"tempCelsius":8}` | whatever the JSON text held, of type `unknown` |
 
-Anyone can send any request, so none of these values can be trusted to have the right form. A number in a path or query string has to be converted and checked, as [Converting Text to Numbers](../../../part1/07_async#converting-text-to-numbers) in Chapter 7 describes. A body has to be checked field by field before it is used, as [Checking Parsed Data](../../../part1/07_async#checking-parsed-data) describes. A missing query parameter and an empty one are different cases, and a handler usually has to decide what to do for each.
+Anyone can send any request, so none of these values can be trusted to have the right form. A number in a path or query string has to be converted and checked, as [Converting Text to Numbers](../../../part1/09_async#converting-text-to-numbers) in Chapter 9 describes. A body has to be checked field by field before it is used, as [Checking Parsed Data](../../../part1/09_async#checking-parsed-data) describes. A missing query parameter and an empty one are different cases, and a handler usually has to decide what to do for each.
 
 ## Designing Responses
 
@@ -271,7 +271,7 @@ No server is started and nothing is sent anywhere, so the test is fast and gives
 
 Four strategies make these tests useful:
 
-- Build a new service for each test, in `beforeEach` as [Chapter 9](../../../part1/09_validation#shared-setup) describes, on a small amount of data for which you know all the correct answers.
+- Build a new service for each test, in `beforeEach` as [Chapter 8](../../../part1/08_validation#shared-setup) describes, on a small amount of data for which you know all the correct answers.
 - Check the status code and the body. A test that checks only the status passes when the body is wrong.
 - Test each failure in the contract with its own test.
 - Test a change by asking for it afterwards. A `POST` that answers `201` has not been shown to record anything until a `GET` returns the new reading:

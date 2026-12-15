@@ -545,7 +545,7 @@ The condition states what should hold, and the description is printed only when 
 import assert from "node:assert/strict";
 ```
 
-The description is optional: `assert(daysLate >= 0)` also works, but when it fails it reports only the expression that was false, not what the failure means. [Chapter 8](./08_errors#throwing-an-exception) shows how `assert` stops the program, using a mechanism called an exception.
+The description is optional: `assert(daysLate >= 0)` also works, but when it fails it reports only the expression that was false, not what the failure means. [Chapter 7](./07_errors#throwing-an-exception) shows how `assert` stops the program, using a mechanism called an exception.
 
 </details>
 

@@ -14,19 +14,19 @@ But the rest of the system has changed around them:
 
 > As a listener, I want to see a summary of what I played this week, so that I can rediscover songs I enjoyed recently.
 
-Let's say we write a new `WeeklyRecap` class to implement this. The history is already recorded, so the quickest implementation asks `Playlist` for the history and summarises it:
+Let's say we write a new `WeeklyRecap` class to implement this. The history is already recorded, so the quickest implementation asks `Playlist` for the history and summarizes it:
 
 <CollapsibleCode>
 
 ```typescript
 class WeeklyRecap {
-    /** The playlist whose history is summarised. */
+    /** The playlist whose history is summarized. */
     private readonly playlist: Playlist;
 
     /**
      * Creates a recap of the given playlist's history.
      *
-     * @param {Playlist} playlist the playlist whose history is summarised.
+     * @param {Playlist} playlist the playlist whose history is summarized.
      */
     public constructor(playlist: Playlist) {
         this.playlist = playlist;
@@ -147,7 +147,7 @@ Following an arrow backwards tells you what a change to a class can break. `Play
 <details class="tooltip deep-dive">
 <summary>Fan-In and Fan-Out</summary>
 
-Two numbers summarise a class's position in the dependency graph. **Fan-out** is the number of classes a class depends on. It indicates how fragile the class is, because a change to any of those classes can break it. **Fan-in** is the number of classes that depend on a given class. It indicates how expensive the class is to change, because each of those classes may need to be revisited when it changes.
+Two numbers summarize a class's position in the dependency graph. **Fan-out** is the number of classes a class depends on. It indicates how fragile the class is, because a change to any of those classes can break it. **Fan-in** is the number of classes that depend on a given class. It indicates how expensive the class is to change, because each of those classes may need to be revisited when it changes.
 
 The two numbers call for different design choices. A class with high fan-in should be kept small and stable. Interfaces work well as high fan-in types because they have no implementation to change. A class with high fan-out usually connects many other objects together. A system should have few of these classes, and they should sit in its outer layer, close to where the program starts.
 
@@ -156,7 +156,7 @@ The two numbers call for different design choices. A class with high fan-in shou
 <details class="tooltip ts-tips">
 <summary><code>import</code> Is a Dependency</summary>
 
-In TypeScript, a file's dependencies are listed at the top of the file. Each `import` names something the file cannot compile without, so the import list summarises what the file is coupled to. A file with twenty lines of imports has a large fan-out, and you can see this before reading any of its code. Not all imports carry the same weight. Importing a type or an interface commits you only to a shape. Importing a class that you construct with `new` commits you to that specific implementation.
+In TypeScript, a file's dependencies are listed at the top of the file. Each `import` names something the file cannot compile without, so the import list summarizes what the file is coupled to. A file with twenty lines of imports has a large fan-out, and you can see this before reading any of its code. Not all imports carry the same weight. Importing a type or an interface commits you only to a shape. Importing a class that you construct with `new` commits you to that specific implementation.
 
 </details>
 
@@ -185,13 +185,13 @@ Suppose the recap should cover either the past day or the past week. The smalles
 
 ```typescript
 class Recap {
-    /** The history the recap summarises. */
+    /** The history the recap summarizes. */
     private readonly log: PlayLog;
 
     /**
      * Creates a recap of the given history.
      *
-     * @param {PlayLog} log the history to summarise.
+     * @param {PlayLog} log the history to summarize.
      */
     public constructor(log: PlayLog) {
         this.log = log;
@@ -232,13 +232,13 @@ When there are only a few fixed modes, the fix is to give each mode its own name
 
 ```typescript
 class Recap {
-    /** The history the recap summarises. */
+    /** The history the recap summarizes. */
     private readonly log: PlayLog;
 
     /**
      * Creates a recap of the given history.
      *
-     * @param {PlayLog} log the history to summarise.
+     * @param {PlayLog} log the history to summarize.
      */
     public constructor(log: PlayLog) {
         this.log = log;
@@ -372,13 +372,13 @@ class PlayHistory implements PlayLog {
 
 ```typescript
 class WeeklyRecap {
-    /** The history the recap summarises. */
+    /** The history the recap summarizes. */
     private readonly log: PlayLog;
 
     /**
      * Creates a recap of the given history.
      *
-     * @param {PlayLog} log the history to summarise.
+     * @param {PlayLog} log the history to summarize.
      */
     public constructor(log: PlayLog) {
         this.log = log;

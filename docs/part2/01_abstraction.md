@@ -585,7 +585,7 @@ digraph objects {
 
 ## Testing Classes
 
-In Chapter 9, we tested functions by passing them arguments and inspecting the result. Testing a class is different, because an object carries state between calls. A test usually constructs an object, performs a sequence of operations, and then checks the resulting state: the object's observable behaviour, not a single return value. This test adds two songs to a `Playlist`, moves to the second, and removes it:
+In Chapter 8, we tested functions by passing them arguments and inspecting the result. Testing a class is different, because an object carries state between calls. A test usually constructs an object, performs a sequence of operations, and then checks the resulting state: the object's observable behaviour, not a single return value. This test adds two songs to a `Playlist`, moves to the second, and removes it:
 
 ```typescript
 const songA: Song = { title: "Aubade", artist: "Dawn Quartet", durationSeconds: 180 };
@@ -603,7 +603,7 @@ test("removing the current song keeps the position valid", () => {
 
 The test-design ideas from Part 1 still apply. Equivalence classes and boundaries now describe sequences of method calls rather than single arguments: an empty playlist, a one-song playlist, and removing the current song versus another song.
 
-Almost every test of a class starts by building a fresh object. Writing `new Playlist()` at the top of every test is repetitive, but sharing one object across tests is worse, because one test's changes would leak into the next. A `beforeEach` hook inside a `describe` block, as in [Chapter 9](../part1/09_validation#shared-setup), is the natural place to create a fresh object:
+Almost every test of a class starts by building a fresh object. Writing `new Playlist()` at the top of every test is repetitive, but sharing one object across tests is worse, because one test's changes would leak into the next. A `beforeEach` hook inside a `describe` block, as in [Chapter 8](../part1/08_validation#shared-setup), is the natural place to create a fresh object:
 
 ```typescript
 describe("Playlist", () => {

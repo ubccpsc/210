@@ -155,14 +155,14 @@ export default defineConfig({
                 text: "06: Mutation and Side Effects",
                 link: "/part1/06_state-mutation"
             }, {
-                text: "07: Asynchronous Effects",
-                link: "/part1/07_async"
+                text: "07: Designing for Failure",
+                link: "/part1/07_errors"
             }, {
-                text: "08: Designing for Failure",
-                link: "/part1/08_errors"
+                text: "08: Validating Behaviour",
+                link: "/part1/08_validation"
             }, {
-                text: "09: Validating Behaviour",
-                link: "/part1/09_validation"
+                text: "09: Asynchronous Effects",
+                link: "/part1/09_async"
             }]
 
         }, // end part 1

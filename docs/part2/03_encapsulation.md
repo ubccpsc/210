@@ -133,7 +133,7 @@ You don't need either detail for this course. How strictly a language enforces `
 
 ## Maintaining the Invariant
 
-Because the representation of the guest list (`invited`) is private, the constructor is the only way to create a `GuestList`. This makes it the natural place to establish the invariant and to throw an error ([Chapter 8](../part1/08_errors#throwing-an-exception)) when the input cannot be turned into a valid object.
+Because the representation of the guest list (`invited`) is private, the constructor is the only way to create a `GuestList`. This makes it the natural place to establish the invariant and to throw an error ([Chapter 7](../part1/07_errors#throwing-an-exception)) when the input cannot be turned into a valid object.
 
 The `GuestList` with information hiding, above, still accepts invalid input: `new GuestList(-1)` produces a `GuestList` with invalid capacity. The constructor should reject it:
 

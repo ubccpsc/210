@@ -33,33 +33,33 @@ Terms introduced in **bold** throughout the textbook, linked to the section wher
 ## B
 
 - **Base Class** — [Extending Behaviour Through Polymorphism § Abstract Base Classes](/part2/06_extension#abstract-base-classes)
-- **Behaviour-Driven Development** — [Validating Behaviour § From `checkExpect` to `expect`](/part1/09_validation#from-checkexpect-to-expect)
+- **Behaviour-Driven Development** — [Validating Behaviour § From `checkExpect` to `expect`](/part1/08_validation#from-checkexpect-to-expect)
 <!-- EXCLUDED, do not re-add. Was a bold list label in Chapter 13's Immutable
      Values; the book uses "binding" in its everyday sense from Chapter 2 on.
 - **Binding** — [Preserving Implementation Freedom with Abstract Values § Immutable Values](/part2/04_flexibility#immutable-values)
 -->
 - **Block** — [Learning a New Programming Language § <code>if</code> statements](/part1/01_new-language#if-statements)
 - **Block Scope** — [Mutation and Side Effects § Scope: Where Names Live](/part1/06_state-mutation#scope-where-names-live)
-- **Blocking** — [Asynchronous Effects and Time § How Long Computers Wait](/part1/07_async#how-long-computers-wait)
+- **Blocking** — [Asynchronous Effects and Time § How Long Computers Wait](/part1/09_async#how-long-computers-wait)
 - **Body** — [Consuming Data and Services by Using APIs § Calling a Web Service](/part3/02_consuming_data#calling-a-web-service)
 - **Boundary Value Analysis** — [Checking Invariants § Deriving Tests](/part1/03_checking-invariants#deriving-tests)
 - **Branch** — [Learning a New Programming Language § <code>if</code> statements](/part1/01_new-language#if-statements)
 - **Branch, Else** — [Learning a New Programming Language § <code>if</code> statements](/part1/01_new-language#if-statements)
 - **Branch, Then** — [Learning a New Programming Language § <code>if</code> statements](/part1/01_new-language#if-statements)
-- **Branch Coverage** — [Validating Behaviour § Code Coverage](/part1/09_validation#code-coverage)
+- **Branch Coverage** — [Validating Behaviour § Code Coverage](/part1/08_validation#code-coverage)
 - **Breaking Change** — [Designing APIs to Provide Data and Services § Choosing the Surface](/part3/03_api_design#choosing-the-surface)
 - **Breakpoint** — [Mutation and Side Effects § State Gives Loops a Memory](/part1/06_state-mutation#state-gives-loops-a-memory)
 
 ## C
 
-- **Call Stack** — [Designing for Failure § Throwing an Exception](/part1/08_errors#throwing-an-exception)
-- **Callback** — [Asynchronous Effects and Time § Callbacks](/part1/07_async#callbacks)
+- **Call Stack** — [Designing for Failure § Throwing an Exception](/part1/07_errors#throwing-an-exception)
+- **Callback** — [Asynchronous Effects and Time § Callbacks](/part1/09_async#callbacks)
 - **Characterization Test** — [Code Quality and Refactoring § Risk Now, Benefit Later](/part3/04_refactoring#risk-now-benefit-later)
 - **Class** — [Building Abstractions with Classes](/part2/01_abstraction#building-abstractions-with-classes)
 - **Client** — [Maintaining Invariants § Constructor Functions](/part1/04_maintaining-invariants#constructor-functions)
 - **Closed for Modification** — [Growing Systems with the Open/Closed Principle § Open and Closed](/part2/07_ocp#open-and-closed)
 - **Closure** — [Maintaining Invariants § Hiding State with a Closure](/part1/04_maintaining-invariants#hiding-state-with-a-closure)
-- **Code Coverage** — [Validating Behaviour § Code Coverage](/part1/09_validation#code-coverage)
+- **Code Coverage** — [Validating Behaviour § Code Coverage](/part1/08_validation#code-coverage)
 - **Code Fluency** — [UBC CPSC 210: Software Construction](/index#ubc-cpsc-210-software-construction)
 - **Code Smell** — [Code Quality and Refactoring § Reading the Symptoms](/part3/04_refactoring#reading-the-symptoms)
 - **Code Under Test** — [Checking Invariants § The Testing Process](/part1/03_checking-invariants#the-testing-process)
@@ -91,7 +91,7 @@ Terms introduced in **bold** throughout the textbook, linked to the section wher
 - **Decomposition** — [Decomposing Systems into Cohesive Classes](/part2/02_decomposition#decomposing-systems-into-cohesive-classes)
 - **Default Parameter Value** — [Preserving Implementation Freedom with Abstract Values § Immutable Values](/part2/04_flexibility#immutable-values)
 - **Defensive Copying** — [Encapsulating What Varies § When References Escape](/part2/03_encapsulation#when-references-escape)
-- **Deferred Computation** — [Asynchronous Effects and Time § One Thread at a Time](/part1/07_async#one-thread-at-a-time)
+- **Deferred Computation** — [Asynchronous Effects and Time § One Thread at a Time](/part1/09_async#one-thread-at-a-time)
 - **Delegation** — [Decomposing Systems into Cohesive Classes § Delegation Through Composition and Aggregation](/part2/02_decomposition#delegation-through-composition-and-aggregation)
 - **Dependency** — [Coupling and Dependencies § What Coupling Is](/part3/01_coupling#what-coupling-is)
 - **Dependency Injection** — [Consuming Data and Services by Using APIs § Supplying the Dependency](/part3/02_consuming_data#supplying-the-dependency)
@@ -105,9 +105,9 @@ Terms introduced in **bold** throughout the textbook, linked to the section wher
 - **Dot Notation** — [Using Types to Model Problems § Reading an Object's Properties](/part1/02_model-types#reading-an-object-s-properties)
 - **Dynamic** — [Learning a New Programming Language § Static and Dynamic Views](/part1/01_new-language#static-and-dynamic-views)
 - **Dynamic Dispatch** — [Extending Behaviour Through Polymorphism § Dynamic Dispatch](/part2/06_extension#dynamic-dispatch)
-<!-- EXCLUDED, do not re-add. Bolded again in Chapter 8 as a reminder; the term is
+<!-- EXCLUDED, do not re-add. Bolded again in Chapter 7 as a reminder; the term is
      covered by "Dynamic", defined with the static view in Chapter 1.
-- **Dynamic View** — [Designing for Failure § Exceptions Hide Causes](/part1/08_errors#exceptions-hide-causes)
+- **Dynamic View** — [Designing for Failure § Exceptions Hide Causes](/part1/07_errors#exceptions-hide-causes)
 -->
 - **Dynamically-Typed** — [UBC CPSC 210: Software Construction § Language Choice](/index#language-choice)
 
@@ -119,12 +119,12 @@ Terms introduced in **bold** throughout the textbook, linked to the section wher
 - **Equivalence Class Partitioning** — [Checking Invariants § Deriving Tests](/part1/03_checking-invariants#deriving-tests)
 - **Equivalence Classes** — [Checking Invariants § Equivalence Classes](/part1/03_checking-invariants#equivalence-classes)
 - **Erroneous Outcome** — [Checking Invariants § Erroneous Outcomes](/part1/03_checking-invariants#erroneous-outcomes)
-- **Event** — [Asynchronous Effects and Time § Callbacks](/part1/07_async#callbacks)
-- **Event Loop** — [Asynchronous Effects and Time § Callbacks](/part1/07_async#callbacks)
-- **Event-Driven Programming** — [Asynchronous Effects and Time § Callbacks](/part1/07_async#callbacks)
-- **Exception** — [Designing for Failure § Throwing an Exception](/part1/08_errors#throwing-an-exception)
-- **Exceptions, Checked** — [Designing for Failure § Results or Exceptions?](/part1/08_errors#results-or-exceptions)
-- **Exceptions, Unchecked** — [Designing for Failure § Results or Exceptions?](/part1/08_errors#results-or-exceptions)
+- **Event** — [Asynchronous Effects and Time § Callbacks](/part1/09_async#callbacks)
+- **Event Loop** — [Asynchronous Effects and Time § Callbacks](/part1/09_async#callbacks)
+- **Event-Driven Programming** — [Asynchronous Effects and Time § Callbacks](/part1/09_async#callbacks)
+- **Exception** — [Designing for Failure § Throwing an Exception](/part1/07_errors#throwing-an-exception)
+- **Exceptions, Checked** — [Designing for Failure § Results or Exceptions?](/part1/07_errors#results-or-exceptions)
+- **Exceptions, Unchecked** — [Designing for Failure § Results or Exceptions?](/part1/07_errors#results-or-exceptions)
 - **Expressions** — [Learning a New Programming Language § Control Flow Statements](/part1/01_new-language#control-flow-statements)
 - **Extension** — [Extending Behaviour Through Polymorphism](/part2/06_extension#extending-behaviour-through-polymorphism)
 - **Extension Point** — [Growing Systems with the Open/Closed Principle § The Axis of Change](/part2/07_ocp#the-axis-of-change)
@@ -132,8 +132,8 @@ Terms introduced in **bold** throughout the textbook, linked to the section wher
 ## F
 
 - **Failure** — [Debugging Failures and Localizing Faults § Failures and Faults](/part3/05_debugging#failures-and-faults)
-- **Failure, Returned** — [Designing for Failure § Results or Exceptions?](/part1/08_errors#results-or-exceptions)
-- **Failure, Thrown** — [Designing for Failure § Results or Exceptions?](/part1/08_errors#results-or-exceptions)
+- **Failure, Returned** — [Designing for Failure § Results or Exceptions?](/part1/07_errors#results-or-exceptions)
+- **Failure, Thrown** — [Designing for Failure § Results or Exceptions?](/part1/07_errors#results-or-exceptions)
 - **Falsy** — [Uncovered Language Features § Truthiness](/reference/language-features#truthiness)
 - **Fan-In** — [Coupling and Dependencies § What Coupling Is](/part3/01_coupling#what-coupling-is)
 - **Fan-Out** — [Coupling and Dependencies § What Coupling Is](/part3/01_coupling#what-coupling-is)
@@ -141,7 +141,7 @@ Terms introduced in **bold** throughout the textbook, linked to the section wher
 - **Fault Localization** — [Debugging Failures and Localizing Faults](/part3/05_debugging#debugging-failures-and-localizing-faults)
 - **Field** — [Building Abstractions with Classes § Class State](/part2/01_abstraction#class-state)
 - **Fragile Base Class Problem** — [Extending Behaviour Through Polymorphism § Composition Over Inheritance](/part2/06_extension#composition-over-inheritance)
-- **Fulfilled** — [Asynchronous Effects and Time § Promises: A Future Value](/part1/07_async#promises-a-future-value)
+- **Fulfilled** — [Asynchronous Effects and Time § Promises: A Future Value](/part1/09_async#promises-a-future-value)
 - **Functional Programming** — [Building Abstractions with Classes § Programming Paradigms](/part2/01_abstraction#programming-paradigms)
 
 ## G
@@ -177,13 +177,13 @@ Terms introduced in **bold** throughout the textbook, linked to the section wher
 
 ## J
 
-- **JSON** — [Asynchronous Effects and Time § Reading and Writing JSON](/part1/07_async#reading-and-writing-json)
-- **JSON Array** — [Asynchronous Effects and Time § Reading and Writing JSON](/part1/07_async#reading-and-writing-json)
-- **JSON Object** — [Asynchronous Effects and Time § Reading and Writing JSON](/part1/07_async#reading-and-writing-json)
+- **JSON** — [Asynchronous Effects and Time § Reading and Writing JSON](/part1/09_async#reading-and-writing-json)
+- **JSON Array** — [Asynchronous Effects and Time § Reading and Writing JSON](/part1/09_async#reading-and-writing-json)
+- **JSON Object** — [Asynchronous Effects and Time § Reading and Writing JSON](/part1/09_async#reading-and-writing-json)
 
 ## K
 
-- **Key** — [Asynchronous Effects and Time § Reading and Writing JSON](/part1/07_async#reading-and-writing-json)
+- **Key** — [Asynchronous Effects and Time § Reading and Writing JSON](/part1/09_async#reading-and-writing-json)
 
 ## L
 
@@ -194,8 +194,8 @@ Terms introduced in **bold** throughout the textbook, linked to the section wher
 - **Library** — [Designing APIs to Provide Data and Services § Publishing the Tracker](/part3/03_api_design#publishing-the-tracker)
 -->
 - **Library API** — [Consuming Data and Services by Using APIs § Two Kinds of API](/part3/02_consuming_data#two-kinds-of-api)
-- **Lifecycle Hooks** — [Validating Behaviour § Shared Setup](/part1/09_validation#shared-setup)
-- **Line Coverage** — [Validating Behaviour § Code Coverage](/part1/09_validation#code-coverage)
+- **Lifecycle Hooks** — [Validating Behaviour § Shared Setup](/part1/08_validation#shared-setup)
+- **Line Coverage** — [Validating Behaviour § Code Coverage](/part1/08_validation#code-coverage)
 - **Liskov Substitution Principle** — [Extending Behaviour Through Polymorphism § Honouring the Contract](/part2/06_extension#honouring-the-contract)
 - **Logical Operators** — [Learning a New Programming Language § Combining Conditions](/part1/01_new-language#combining-conditions)
 - **Loop** — [Arrays and Iteration § Writing Your Own Loops](/part1/05_arrays#writing-your-own-loops)
@@ -215,7 +215,7 @@ Terms introduced in **bold** throughout the textbook, linked to the section wher
      governs names, not objects"), not a defined term.
 - **Names** — [Mutation and Side Effects § Scope: Where Names Live](/part1/06_state-mutation#scope-where-names-live)
 -->
-- **Non-Local Return** — [Designing for Failure § Exception Propagation](/part1/08_errors#exception-propagation)
+- **Non-Local Return** — [Designing for Failure § Exception Propagation](/part1/07_errors#exception-propagation)
 
 ## O
 
@@ -235,7 +235,7 @@ Terms introduced in **bold** throughout the textbook, linked to the section wher
 -->
 - **Open for Extension** — [Growing Systems with the Open/Closed Principle § Open and Closed](/part2/07_ocp#open-and-closed)
 - **Open/Closed Principle** — [Growing Systems with the Open/Closed Principle](/part2/07_ocp#growing-systems-with-the-open-closed-principle)
-- **Operating System** — [Asynchronous Effects and Time § `async` and `await`](/part1/07_async#async-and-await)
+- **Operating System** — [Asynchronous Effects and Time § `async` and `await`](/part1/09_async#async-and-await)
 - **Optional** — [Designing APIs to Provide Data and Services § Easy to Use, Hard to Misuse](/part3/03_api_design#easy-to-use-hard-to-misuse)
 - **Optional Chaining** — [Designing APIs to Provide Data and Services § Easy to Use, Hard to Misuse](/part3/03_api_design#easy-to-use-hard-to-misuse)
 - **Options Object** — [Designing APIs to Provide Data and Services § Easy to Use, Hard to Misuse](/part3/03_api_design#easy-to-use-hard-to-misuse)
@@ -247,15 +247,15 @@ Terms introduced in **bold** throughout the textbook, linked to the section wher
 - **Pass-by-Reference** — [Mutation and Side Effects § What a Function Can Change](/part1/06_state-mutation#what-a-function-can-change)
 - **Pass-by-Value** — [Mutation and Side Effects § What a Function Can Change](/part1/06_state-mutation#what-a-function-can-change)
 - **Path** — [Checking Invariants § Equivalence Classes](/part1/03_checking-invariants#equivalence-classes)
-- **Path Coverage** — [Validating Behaviour § Code Coverage](/part1/09_validation#code-coverage)
-- **Pending** — [Asynchronous Effects and Time § Promises: A Future Value](/part1/07_async#promises-a-future-value)
+- **Path Coverage** — [Validating Behaviour § Code Coverage](/part1/08_validation#code-coverage)
+- **Pending** — [Asynchronous Effects and Time § Promises: A Future Value](/part1/09_async#promises-a-future-value)
 - **Plugin Architecture** — [Growing Systems with the Open/Closed Principle § Why Add Instead of Edit](/part2/07_ocp#why-add-instead-of-edit)
 - **Pointers** — [Mutation and Side Effects § Copies and References](/part1/06_state-mutation#copies-and-references)
 - **Polymorphism** — [Extending Behaviour Through Polymorphism](/part2/06_extension#extending-behaviour-through-polymorphism)
 - **Postcondition** — [Checking Invariants § Identifying Invariants](/part1/03_checking-invariants#identifying-invariants)
 - **Precondition** — [Checking Invariants § Identifying Invariants](/part1/03_checking-invariants#identifying-invariants)
 - **Primitive** — [Using Types to Model Problems](/part1/02_model-types#using-types-to-model-problems)
-- **Promise** — [Asynchronous Effects and Time § Promises: A Future Value](/part1/07_async#promises-a-future-value)
+- **Promise** — [Asynchronous Effects and Time § Promises: A Future Value](/part1/09_async#promises-a-future-value)
 - **Pure Function** — [Mutation and Side Effects § Side Effects](/part1/06_state-mutation#side-effects)
 
 ## Q
@@ -267,11 +267,11 @@ Terms introduced in **bold** throughout the textbook, linked to the section wher
 ## R
 
 - **Reassignment** — [Mutation and Side Effects § Reassignment](/part1/06_state-mutation#reassignment)
-- **Recovery** — [Designing for Failure § Recovering or Reporting](/part1/08_errors#recovering-or-reporting)
+- **Recovery** — [Designing for Failure § Recovering or Reporting](/part1/07_errors#recovering-or-reporting)
 - **Refactoring** — [Code Quality and Refactoring § What Refactoring Is](/part3/04_refactoring#what-refactoring-is)
 - **Reference** — [Mutation and Side Effects § Copies and References](/part1/06_state-mutation#copies-and-references)
-- **Regression** — [Validating Behaviour § Regression Testing](/part1/09_validation#regression-testing)
-- **Rejected** — [Asynchronous Effects and Time § Promises: A Future Value](/part1/07_async#promises-a-future-value)
+- **Regression** — [Validating Behaviour § Regression Testing](/part1/08_validation#regression-testing)
+- **Rejected** — [Asynchronous Effects and Time § Promises: A Future Value](/part1/09_async#promises-a-future-value)
 - **Representation** — [Encapsulating What Varies § Hiding the Representation](/part2/03_encapsulation#hiding-the-representation)
 - **Representative** — [Checking Invariants § Equivalence Classes](/part1/03_checking-invariants#equivalence-classes)
 - **Reproduce** — [Debugging Failures and Localizing Faults § Reproduction](/part3/05_debugging#reproduction)
@@ -290,7 +290,7 @@ Terms introduced in **bold** throughout the textbook, linked to the section wher
 - **Schema** — [Consuming Data and Services by Using APIs § Using a Schema Library](/part3/02_consuming_data#using-a-schema-library)
 - **Scope** — [Mutation and Side Effects § Scope: Where Names Live](/part1/06_state-mutation#scope-where-names-live)
 - **Semantic Versioning** — [Designing APIs to Provide Data and Services § Breaking Changes](/part3/03_api_design#breaking-changes)
-- **Sentinel Values** — [Designing for Failure § Returning a Failure Value](/part1/08_errors#returning-a-failure-value)
+- **Sentinel Values** — [Designing for Failure § Returning a Failure Value](/part1/07_errors#returning-a-failure-value)
 - **Separation of Concerns** — [Coupling and Dependencies § Cohesion and Coupling](/part3/01_coupling#cohesion-and-coupling)
 - **Serialization** — [Consuming Data and Services by Using APIs § What Serialization Loses](/part3/02_consuming_data#what-serialization-loses)
 - **Short-Circuit Evaluation** — [Learning a New Programming Language § Combining Conditions](/part1/01_new-language#combining-conditions)
@@ -303,18 +303,18 @@ Terms introduced in **bold** throughout the textbook, linked to the section wher
      "Interface Segregation Principle".
 - **Small Contracts** — [Growing Systems with the Open/Closed Principle § The Principles Together](/part2/07_ocp#the-principles-together)
 -->
-- **Specification-Based Testing** — [Validating Behaviour § Specification-Based Testing](/part1/09_validation#specification-based-testing)
+- **Specification-Based Testing** — [Validating Behaviour § Specification-Based Testing](/part1/08_validation#specification-based-testing)
 - **State** — [Mutation and Side Effects § Reassignment](/part1/06_state-mutation#reassignment)
 - **Statement** — [Learning a New Programming Language § Control Flow Statements](/part1/01_new-language#control-flow-statements)
 - **Static** — [Learning a New Programming Language § Static and Dynamic Views](/part1/01_new-language#static-and-dynamic-views)
-<!-- EXCLUDED, do not re-add. Bolded again in Chapter 8 as a reminder; the term is
+<!-- EXCLUDED, do not re-add. Bolded again in Chapter 7 as a reminder; the term is
      covered by "Static", defined with the dynamic view in Chapter 1.
-- **Static View** — [Designing for Failure § Exceptions Hide Causes](/part1/08_errors#exceptions-hide-causes)
+- **Static View** — [Designing for Failure § Exceptions Hide Causes](/part1/07_errors#exceptions-hide-causes)
 -->
 - **Statically-Typed** — [UBC CPSC 210: Software Construction § Language Choice](/index#language-choice)
 - **Status Code** — [Consuming Data and Services by Using APIs § Calling a Web Service](/part3/02_consuming_data#calling-a-web-service)
 - **Strictly Equal** — [Using Types to Model Problems § Branching on the Case](/part1/02_model-types#branching-on-the-case)
-- **Structure-Based Testing** — [Validating Behaviour § Structure-Based Testing](/part1/09_validation#structure-based-testing)
+- **Structure-Based Testing** — [Validating Behaviour § Structure-Based Testing](/part1/08_validation#structure-based-testing)
 - **Stub** — [Checking Invariants § The Testing Process](/part1/03_checking-invariants#the-testing-process)
 - **Subclass** — [Extending Behaviour Through Polymorphism § Abstract Base Classes](/part2/06_extension#abstract-base-classes)
 <!-- EXCLUDED, do not re-add. Bold in the Chapter 16 recap list, but that list
@@ -337,10 +337,10 @@ Terms introduced in **bold** throughout the textbook, linked to the section wher
 - **Ternary Operator** — [Uncovered Language Features § The Ternary Operator](/reference/language-features#the-ternary-operator)
 - **Test Double** — [Defining Boundaries with Interfaces § Test Doubles](/part2/05_boundaries#test-doubles)
 - **Tests** — [Part 1: Foundations of Software Construction § Layered Correctness](/part1/index#layered-correctness)
-- **Text Encoding** — [Asynchronous Effects and Time § Reading and Writing Files](/part1/07_async#reading-and-writing-files)
-- **Thread** — [Asynchronous Effects and Time § One Thread at a Time](/part1/07_async#one-thread-at-a-time)
-- **Threading Model** — [Asynchronous Effects and Time § One Thread at a Time](/part1/07_async#one-thread-at-a-time)
-- **Throw** — [Designing for Failure § Throwing an Exception](/part1/08_errors#throwing-an-exception)
+- **Text Encoding** — [Asynchronous Effects and Time § Reading and Writing Files](/part1/09_async#reading-and-writing-files)
+- **Thread** — [Asynchronous Effects and Time § One Thread at a Time](/part1/09_async#one-thread-at-a-time)
+- **Threading Model** — [Asynchronous Effects and Time § One Thread at a Time](/part1/09_async#one-thread-at-a-time)
+- **Throw** — [Designing for Failure § Throwing an Exception](/part1/07_errors#throwing-an-exception)
 - **Thunk** — [Learning a New Programming Language § Testing the Dynamic View](/part1/01_new-language#testing-the-dynamic-view)
 - **Truthy** — [Uncovered Language Features § Truthiness](/reference/language-features#truthiness)
 - **Type, Actual** — [Defining Boundaries with Interfaces § Apparent and Actual Types](/part2/05_boundaries#apparent-and-actual-types)
@@ -361,5 +361,5 @@ Terms introduced in **bold** throughout the textbook, linked to the section wher
 
 ## W
 
-- **Web Service** — [Asynchronous Effects and Time § Calling Web Services](/part1/07_async#calling-web-services)
+- **Web Service** — [Asynchronous Effects and Time § Calling Web Services](/part1/09_async#calling-web-services)
 - **Web Service API** — [Consuming Data and Services by Using APIs § Two Kinds of API](/part3/02_consuming_data#two-kinds-of-api)
