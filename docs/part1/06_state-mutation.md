@@ -197,6 +197,107 @@ test("a streak at the end of the day is counted",
 
 </details>
 
+### `while` Loops
+
+A `for of` loop runs its body once for each element of an array, so the array determines how many passes there are. Some loops have no array to iterate over, so the number of passes can't depend on needing that number.
+
+> As a weather forecaster, I want to estimate how many hours it will be until the temperature is no longer below freezing, so that I can tell road crews when to expect a thaw.
+
+A `while` loop repeats its body for as long as a condition holds:
+
+```typescript
+/**
+ * Estimates how many whole hours pass before a temperature is no
+ * longer below freezing, when it rises by the same amount every hour.
+ *
+ * Precondition: risePerHour > 0.
+ *
+ * @param {number} tempCelsius the temperature now.
+ * @param {number} risePerHour the degrees the temperature rises each hour.
+ * @returns {number} the number of hours until the temperature is at least 0.
+ */
+function hoursToThaw(tempCelsius: number, risePerHour: number): number {
+    let temp: number = tempCelsius; // the estimated temperature after `hours` hours
+    let hours: number = 0;
+
+    while (temp < 0) {
+        temp = temp + risePerHour;
+        hours = hours + 1;
+    }
+    return hours;
+}
+```
+
+<details class="tooltip ts-tips">
+<summary><code>while</code> Loops</summary>
+
+A `while` loop of the form:
+
+```typescript
+while (<condition>) {
+    <statement-1>;
+    <statement-2>;
+}
+```
+is a statement that executes as follows:
+
+1. Evaluates `<condition>`. If it is `false`, the loop ends, and execution continues with the statement after the loop.
+2. Otherwise, runs the statements in the body of the loop in order, then returns to step 1.
+
+The condition is evaluated before every pass, including the first, so the body of a `while` loop may run zero times.
+
+</details>
+
+`temp` and `hours` are the loop's state, as `current` and `longest` were in `longestFreezingStreak`. A trace of `hoursToThaw(-4, 1.5)` shows the condition being evaluated before each pass:
+
+| `temp` before | `temp < 0`? | `temp` after | `hours` after |
+|---|---|---|---|
+| -4 | Yes | -2.5 | 1 |
+| -2.5 | Yes | -1 | 2 |
+| -1 | Yes | 0.5 | 3 |
+| 0.5 | No | the loop ends | |
+
+```typescript
+test("a cold morning thaws in three hours",
+    checkExpect(() => hoursToThaw(-4, 1.5), 3)
+);
+
+test("a temperature above freezing needs no hours",
+    checkExpect(() => hoursToThaw(3, 1.5), 0)
+);
+```
+
+In the second test, the condition is `false` the first time it is evaluated so the body never runs and the function returns `0`.
+
+A `for of` loop always ends, because an array has a last element. A `while` loop ends only if its body eventually makes the condition `false`. With a `risePerHour` of `0`, a below-freezing `temp` would never change and the loop would never end. A loop that cannot end is called an **infinite loop**, and the program runs until someone stops it. The precondition `risePerHour > 0` rules this out, because every pass then moves `temp` closer to `0`. When you write a `while` loop, it is important to ensure that every pass brings its condition closer to `false`.
+
+<details class="tooltip ts-tips">
+<summary>Index-Based <code>for</code> Loops</summary>
+
+A `while` loop that counts has three parts: a variable with a starting value, a condition on that variable, and an update at the end of every pass. This loop visits the indexes of `day` in order:
+
+```typescript
+let i: number = 0;
+while (i < day.length) {
+    // use day[i]
+    i = i + 1;
+}
+```
+
+An index-based `for` statement provides this in a structured form:
+
+```typescript
+for (let i: number = 0; i < day.length; i = i + 1) {
+    // use day[i]
+}
+```
+
+The two loops do the same work. The condition is evaluated before every pass, and the update runs after every pass. This kind of loop is sometimes called a traditional or C-style `for` loop, and its update is often written `i++`, which means `i = i + 1`.
+
+`for of` is generally preferred for visiting the elements of an array. Use the index-based `for` when the body needs the value of `i`, for example to compare `day[i]` with its neighbour `day[i - 1]` or if you need to do something less common like iterating backwards (e.g., using `i--` instead of `i++`).
+
+</details>
+
 ## Changing Objects and Arrays
 
 Reassigning a variable is one kind of mutation. The second kind is changing the contents of an object or array, and it needs no `let` at all:

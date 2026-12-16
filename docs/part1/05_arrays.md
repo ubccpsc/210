@@ -387,7 +387,7 @@ Both use `-1` for "not found" because it can never be a valid index, so the resu
 
 `map`, `filter`, `reduce`, and `find` are commonly used, but they are prescriptive. `map` always produces one output per input, `filter` always visits every element and keeps the matches, and `find` always stops at the first match. These are broadly useful, but you will often need something that does not fit them.
 
-When a computation does not match a named pattern, for example because it relates elements to one another rather than examining each one on its own, we need a general mechanism that the built-in operations are themselves made of: a **loop**. The loop we use is the `for of` statement. It runs its body once for each element of an array, in order, binding the element to a name:
+When a computation does not match a named pattern, for example because it relates elements to one another rather than examining each one on its own, we need a general mechanism that the built-in operations are themselves made of: a **loop**. The loop we use in this chapter is the `for of` statement. It runs its body once for each element of an array, in order, binding the element to a name:
 
 ```typescript
 for (const reading of day) {

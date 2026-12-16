@@ -166,6 +166,7 @@ Terms introduced in **bold** throughout the textbook, linked to the section wher
 - **Imperative Programming** — [Building Abstractions with Classes § Programming Paradigms](/part2/10_abstraction#programming-paradigms)
 - **Implementation Freedom** — [Preserving Implementation Freedom with Abstract Values](/part2/13_flexibility#preserving-implementation-freedom-with-abstract-values)
 - **Index** — [Arrays and Iteration § Creating and Using Arrays](/part1/05_arrays#creating-and-using-arrays)
+- **Infinite Loop** — [Mutation and Side Effects § `while` Loops](/part1/06_state-mutation#while-loops)
 - **Information Hiding** — [Encapsulating What Varies](/part2/12_encapsulation#encapsulating-what-varies)
 - **Inheritance** — [Extending Behaviour Through Polymorphism](/part2/15_extension#extending-behaviour-through-polymorphism)
 - **Instance** — [Building Abstractions with Classes § Classes and Constructors](/part2/10_abstraction#classes-and-constructors)
