@@ -287,7 +287,7 @@ Terms introduced in **bold** throughout the textbook, linked to the section wher
 ## S
 
 - **Scattering** — [Coupling and Dependencies § Cohesion and Coupling](/part3/17_coupling#cohesion-and-coupling)
-- **Schema** — [Consuming Data and Services by Using APIs § Using a Schema Library](/part3/18_consuming-data#using-a-schema-library)
+- **Schema** — [Consuming Data and Services by Using APIs § Converting, Not Claiming](/part3/18_consuming-data#converting-not-claiming)
 - **Scope** — [Mutation and Side Effects § Scope: Where Names Live](/part1/06_state-mutation#scope-where-names-live)
 - **Semantic Versioning** — [Designing APIs to Provide Data and Services § Breaking Changes](/part3/19_api-design#breaking-changes)
 - **Sentinel Values** — [Designing for Failure § Returning a Failure Value](/part1/07_errors#returning-a-failure-value)

@@ -249,6 +249,8 @@ async function f(x: X, y: Y, z: Z): Promise<T> {
 
 If an `await` expression appears in a function body, that function must be declared `async`.
 
+The body decides how the returned promise settles. When the body returns a value, the promise is fulfilled with it. When the body throws, the promise is rejected with the thrown error.
+
 </details>
 
 `async` and `await` do not make anything run faster, and they do not create threads. There is still exactly one statement executing at any moment. They are a more readable syntax for deferred computation: the same deferral the `setTimeout` example performed with a callback, written so that the code reads top to bottom again.
@@ -313,11 +315,11 @@ When an `async` function fails, the call still returns a promise, which rejects 
 
 ```typescript
 test("reading a missing file rejects the promise", async () => {
-    await expect(readFile("no-such-file.txt", "utf8")).rejects.to.throw("no such file");
+    await expect(readFile("no-such-file.txt", "utf8")).rejects.toThrow();
 });
 ```
 
-The assertion passes only if the promise rejects with an error whose message contains the given text. It fails if the promise fulfills or rejects with a different message. Its counterpart, `resolves`, waits for a promise that should fulfill, as in `await expect(loadReport()).resolves.to.equal("...")`.
+After `rejects`, the assertion is written `toThrow`, as one word. `to.throw` behaves the same when the test runs, but the type checker does not accept it after `rejects`. The assertion passes if the promise rejects and fails if it fulfills. Like `to.throw`, it accepts a message: `rejects.toThrow("no such file")` also requires the error's message to contain that text. Here the message comes from the operating system, so the test leaves it out. The counterpart of `rejects` is `resolves`, which waits for a promise that should fulfill, as in `await expect(loadReport()).resolves.to.equal("...")`.
 
 Without the `await` in front of `expect`, the test function finishes before the assertion has run. The test is reported as passing, and any failure appears only afterwards, as an unhandled error in the test run.
 
@@ -397,6 +399,60 @@ async function loadNotes(): Promise<string> {
 The `catch` handles the rejection only because the `await` is inside the `try`. Written as `return readFile("notes.txt", "utf8")`, the function would hand the pending promise to its caller and leave the `try` before the read finished, so a later rejection would never reach the `catch`.
 
 `loadReport` has no sensible answer when `report.txt` is missing, so it does not catch. The exception propagates to code that knows what to do with it, following the rule in [Chapter 7](./07_errors#results-or-exceptions).
+
+### Throwing from an `async` Function
+
+An error thrown inside an `async` function reaches the caller the way a `readFile` failure does, as a rejected promise. For example, if `loadReport` refuses a report with no text:
+
+```typescript
+/**
+ * Reads today's report.
+ *
+ * @returns {Promise<string>} the text of report.txt.
+ * @throws {Error} "report.txt is empty" when the file has no text.
+ */
+async function loadReport(): Promise<string> {
+    const report: string = await readFile("report.txt", "utf8");
+    if (report.length === 0) {
+        throw new Error("report.txt is empty");
+    }
+    return report;
+}
+```
+
+A call to `loadReport()` still returns a promise, and the `throw` rejects that promise. The error becomes an exception again at the caller's `await`:
+
+| The body of the `async` function | The promise it returned | The caller's `await` |
+|---|---|---|
+| returns a value | is fulfilled with that value | evaluates to the value |
+| throws an error | is rejected with that error | throws the error |
+
+A caller therefore sees a missing file and an empty file in the same way, and one `try`/`catch` around the `await` handles both of these cases:
+
+```typescript
+/**
+ * Prints today's report, or a notice when there is no usable report.
+ */
+async function printReport(): Promise<void> {
+    try {
+        const report: string = await loadReport();
+        console.log(report);
+    } catch {
+        console.log("no report today");
+    }
+}
+```
+
+`loadReport` can now fail in two ways, so the test for the new failure gives the message to tell them apart:
+
+```typescript
+test("an empty report rejects the promise", async () => {
+    await writeFile("report.txt", "", "utf8");
+    await expect(loadReport()).rejects.toThrow("report.txt is empty");
+});
+```
+
+Forgetting the `await` is more costly when the call can fail. If `printReport` called `loadReport();` on a line of its own, without the `await`, the `try` block would finish while the promise was still pending, so the `catch` would never run. This means when the promise later rejected, no code would be waiting to catch it. This is called an _unhandled rejection_.
 
 ### Converting Text to Numbers
 
@@ -909,7 +965,7 @@ The journal is a plain text file, one entry per line.
 1. Write `async function lineCount(path: string): Promise<number>` that reads the file at `path` as text (pass `"utf8"` to `readFile`) and returns how many entries it has, ignoring empty lines. (Hint: <span class="hint">`text.split("\n")` gives an array of the lines, and a file that ends with a newline has an empty last line.</span>) Test it with an async test, of the form <span class="hint">`test("...", async () => { expect(await lineCount("entries.txt")).to.equal(...); })`</span>.
 2. Write `async function backUp(path: string): Promise<void>` that reads the journal and writes its contents to a new file at `path + ".bak"`. Write the doc comment: <span class="hint">record that the function modifies the file system, as [Chapter 6](./06_state-mutation#side-effects) required.</span> Note that <span class="hint">the two `await`s must run in order: the backup cannot be written before the contents have been read</span>.
 3. Write `async function restore(path: string): Promise<void>` that reads the backup <span class="hint">at `path + ".bak"`</span> and writes its contents back to `path`, replacing the journal with the backed-up copy. Write the doc comment: <span class="hint">document the file-system change,</span> and, <span class="hint">as in `backUp`, make sure the read finishes before the write begins</span>.
-4. A writer may ask to restore a journal that was never backed up. Write a test showing that `restore` then rejects and leaves the journal unchanged. <span class="hint">Use `await expect(...).rejects.to.throw(...)`, and check which message `readFile` gives for a missing file.</span>
+4. A writer may ask to restore a journal that was never backed up. Write a test showing that `restore` then rejects and leaves the journal unchanged. <span class="hint">Use `await expect(...).rejects.toThrow()`.</span>
 
 <details class="tooltip deep-dive"><summary>Solution</summary>
 
@@ -979,7 +1035,7 @@ test("restore replaces the journal with the backup", async () => {
 
 test("restore rejects when there is no backup", async () => {
     await writeFile("unsaved.txt", "never backed up\n");
-    await expect(restore("unsaved.txt")).rejects.to.throw("no such file");
+    await expect(restore("unsaved.txt")).rejects.toThrow();
     expect(await readFile("unsaved.txt", "utf8")).to.equal("never backed up\n");
 });
 ```

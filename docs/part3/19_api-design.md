@@ -35,14 +35,14 @@ package "@parcel/tracking (published)" {
 
 package "internal (never exported)" {
   class CarrierAClient
-  class ShipmentSchema
+  class CarrierBClient
 }
 
 class TrackingEndpoint
 
 ParcelTracker o--> "*" CarrierClient
 CarrierClient <|.. CarrierAClient
-CarrierAClient ..> ShipmentSchema
+CarrierClient <|.. CarrierBClient
 TrackingEndpoint ..> ParcelTracker
 
 note bottom of TrackingEndpoint
@@ -91,7 +91,7 @@ export type { CarrierClient } from "./CarrierClient";
 
 Above, each line re-exports a name defined in another file, and `export type` re-exports a name that is only a type. This file exports eight names. 
 
-Notice we have not exported `CarrierAClient`.  `CarrierAClient` and the schema are part of how the library does its job, not part of what it promises, so we avoid exporting them to maintain implementation freedom. A client that cannot use `CarrierAClient` cannot come to depend on it, so we can rewrite, rename, or delete it without affecting anyone. 
+Notice we have not exported `CarrierAClient`.  `CarrierAClient` and its converter `toShipment` are part of how the library does its job, not part of what it promises, so we avoid exporting them to maintain implementation freedom. A client that cannot use `CarrierAClient` cannot come to depend on it, so we can rewrite, rename, or delete it without affecting anyone. 
 
 Clients still need working carriers, so `createTracker` returns a `ParcelTracker` that is already configured with every carrier the library supports. `createTracker` is the library's composition root. `CarrierClient` is exported so that clients can supply their own carriers when they need to, such as the test doubles from the previous chapter:
 
@@ -115,7 +115,7 @@ When choosing what to export, there are two common mistakes to avoid.
 
 _Do not export internal types for convenience._ It is tempting to export a helper because a test needs it, or because exporting it is easier than organising the code properly. Every export is permanent, and a type exported for our convenience becomes a type we must maintain for our clients.
 
-_Do not let a dependency's types into the signature._ The previous chapter used Zod to validate carrier responses, and derived `Shipment` from the schema with `z.infer`. If our published signature mentions a Zod type, then Zod's next major version becomes our breaking change, and our clients are forced to upgrade a library they didn't want to depend on. To avoid this, we should define our own types at the boundary and keep the dependency internal:
+_Do not let a dependency's types into the signature._ Suppose `CarrierAClient` read the carrier's timestamps with a date library such as Luxon, and `Shipment` declared `lastSeenAt` with that library's `DateTime` type. Our published signature would then mention a type we do not own. The library's next major version would become our breaking change, and our clients would be forced to upgrade a library they didn't want to depend on. To avoid this, we should define our own types at the boundary and keep the dependency internal:
 
 ```typescript
 // exported: a type we own and control
@@ -440,7 +440,7 @@ A first draft of the library's `index.ts` exports everything the team has writte
 export { BookingService } from "./BookingService";
 export { Room, Booking, TimeSlot } from "./types";
 export { SqlConnection } from "./db/SqlConnection";
-export { validateWithZod } from "./validation";
+export { toLuxonDateTime } from "./dates";
 export { RoomRow, BookingRow } from "./db/rows";
 ```
 
@@ -818,7 +818,7 @@ describe("BookingService.book", () => {
 
 Model answers for the discussion parts.
 
-1. _Trim the surface._ Keep `BookingService` (the operation), and `Room`, `Booking` and `TimeSlot`, which appear in its signatures (re-exported with `export type`). Remove `SqlConnection`: clients would open their own connections and depend on the schema, and the choice of database would become permanent. Remove `validateWithZod`: it puts Zod's types in the contract, so Zod's next major version becomes our breaking change. Remove `RoomRow` and `BookingRow`: they are the storage shape, and clients that read rows directly break on every column rename.
+1. _Trim the surface._ Keep `BookingService` (the operation), and `Room`, `Booking` and `TimeSlot`, which appear in its signatures (re-exported with `export type`). Remove `SqlConnection`: clients would open their own connections and depend on the schema, and the choice of database would become permanent. Remove `toLuxonDateTime`: it puts the date library's types in the contract, so that library's next major version becomes our breaking change. Remove `RoomRow` and `BookingRow`: they are the storage shape, and clients that read rows directly break on every column rename.
 2. _Find the misuse._ Three calls that compile and are wrong: `roomId` and `userId` swapped (both strings); `start` and `minutes` swapped (both numbers); `allowOverlap` and `notify` swapped, or either passed as a meaningless `true` (both booleans, the control coupling of [Chapter 17](./17_coupling#degrees-of-coupling)). The redesign above takes one `BookingRequest`, so every argument is named at the call site. `RoomId` and `UserId` are value objects ([Chapter 13](../part2/13_flexibility#immutable-values)), so swapping them no longer compiles. `StartTime` and `Duration` are also distinct value objects within `TimeSlot`, so swapping `start` and `minutes` no longer compiles. A duration that is negative or not a whole number is rejected at runtime. The two booleans are gone: whether overlaps are allowed is the service's policy, not a per-call flag, and notification is a separate operation.
 3. _Design the failures._ `BookingError` is a tagged union a client branches on, and `book` returns a `Result`. Every failure is a routine outcome the scheduling tool shows its user, the caller is the right place to handle it, and a `Result` makes handling it unavoidable. The documentation says the list is complete, so adding a new case is a breaking change (the deep dive in [Designing the Failures](#designing-the-failures)).
 4. See the documentation comment on `book` above. The non-promises: callers may not rely on the format of a booking's id, which leaves us free to move from counters to generated identifiers, and may not rely on which overlapping booking is reported, which leaves the overlap search free to change order or run against a database index.

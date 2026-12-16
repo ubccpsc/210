@@ -741,7 +741,7 @@ describe("Thermostat", () => {
     });
 
     test("an empty range is refused", () => {
-        expect(() => new Thermostat(22, 18)).to.throw("minTarget must not exceed maxTarget");
+        expect(() => new Thermostat(22, 18)).to.throw();
     });
 });
 ```

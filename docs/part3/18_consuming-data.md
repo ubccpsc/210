@@ -154,7 +154,7 @@ Instead of making a claim, we can write a converter of the kind [Chapter 9](../p
  * ok: false with a description of the first problem found.
  */
 function toShipment(raw: unknown): Result<Shipment, string> {
-    if (typeof raw !== "object" || raw === null || Array.isArray(raw)) {
+    if (typeof raw !== "object" || raw === null || Array.isArray(raw) === true) {
         return { ok: false, error: "response body is not a JSON object" };
     }
     const fields: Record<string, unknown> = raw as Record<string, unknown>;
@@ -204,74 +204,14 @@ The important distinction is between a claim used _instead_ of a check and a cla
 
 </details>
 
-## Using a Schema Library
-
-Very little of `toShipment` is specific to shipments. It confirms that a value is an object, that a field is present, that the field holds a string rather than a number, and that the string is one of a permitted set. These checks are not about parcel tracking. A converter for a different type would have almost the same lines, with different names.
-
-Work that is repetitive, mechanical, and costly when done wrong is a good candidate for a library. In this case, we want a library that can compare the expected shape of a value with an actual value to see if they agree. Zod is a library that can do this job. A Zod **schema** is a value that describes the shape data must have:
-
-```typescript
-import { z } from "zod";
-
-const ShipmentSchema: z.ZodObject<{
-    trackingNumber: z.ZodString;
-    status: z.ZodEnum<{ inTransit: "inTransit"; delivered: "delivered"; exception: "exception" }>;
-    lastSeenAt: z.ZodNumber;
-}> = z.object({
-    trackingNumber: z.string(),
-    status: z.enum(["inTransit", "delivered", "exception"]),
-    lastSeenAt: z.number()
-});
-```
-
-The annotation names the type that Zod 4 gives this schema, field by field. The schema looks much like the `Shipment` type declaration. Instead of maintaining both, the type can be derived from the schema:
-
-```typescript
-type Shipment = z.infer<typeof ShipmentSchema>;
-```
-
-In a type position, `typeof ShipmentSchema` means the type of the `ShipmentSchema` value, and `z.infer` computes the TypeScript type that the schema accepts. This `typeof` is a different operator from the one `toShipment` used earlier: that one runs at runtime and produces a string, while this one exists only at compile time and produces a type.
-
-A handwritten type and a handwritten validator are two descriptions of the same data, and over time they tend to diverge. For example, someone might remove a status from `ShipmentStatus` and forget to remove it from the `known` array in `toShipment`. The converter would then accept a status that the type no longer allows, and the `as ShipmentStatus` claim would hide the problem from the compiler. Ordinary maintenance has reopened the type hole, and the code still looks correct. Deriving the type from the schema prevents this, because there is only one description, and the type is computed from it.
-
-Validation then takes one call:
-
-```typescript
-function toShipment(raw: unknown): Result<Shipment, string> {
-    const parsed: z.ZodSafeParseResult<Shipment> = ShipmentSchema.safeParse(raw);
-    if (parsed.success === false) {
-        return { ok: false, error: parsed.error.message };
-    }
-    return { ok: true, value: parsed.data };
-}
-```
-
-The return type of `safeParse` has the same structure as the `Result` type, with different field names. It is a tagged union with a boolean field that says which case applies. One case carries the validated value, and the other carries an error. Both designs have this shape because it is a good way for an operation that can fail to make its caller handle the failure.
-
-Zod also offers `parse`, which returns the value directly and throws when validation fails. These are the two mechanisms from [Chapter 7](../part1/07_errors#results-or-exceptions), and Zod lets the caller choose between them. Use `safeParse` when invalid data is a routine outcome that the immediate caller should handle. Use `parse` when invalid data should abort the current operation and be handled much further up the callstack. A well-designed library leaves this decision to its caller, and the next chapter returns to this idea when we design a library of our own.
-
-The cost of using the library is a new dependency, and all of the dangers we have warned about for dependencies also apply here. Zod has versions, a new version can break existing code, and the library could be abandoned. The code shown here targets Zod 4, including the type names in its annotations, so check the current documentation before relying on this page. But validation is repetitive, boring, easy to get subtly wrong, and harmful when wrong, so a well-maintained library is often the better choice for any non-trivial validation.
-
 <details class="tooltip deep-dive">
-<summary>Schemas Beyond Shape</summary>
+<summary>Schema Libraries</summary>
 
-A schema library can check more than which fields exist. It can also check constraints that a TypeScript type cannot express, which are the kind of invariants Part 1 had to write in comments and enforce by hand:
+`toShipment` is not all that specific to shipments. It confirms that a value is an object, that a field is present, that the field holds a string and not a number, and that the string is one of a permitted set. A converter for a different type would have almost the same lines, with only slightly different properties and values.
 
-```typescript
-const ShipmentSchema: z.ZodObject<{
-    trackingNumber: z.ZodString;
-    status: z.ZodEnum<{ inTransit: "inTransit"; delivered: "delivered"; exception: "exception" }>;
-    lastSeenAt: z.ZodNumber;
-}> = z.object({
-    trackingNumber: z.string().min(1),
-    status: z.enum(["inTransit", "delivered", "exception"]),
-    lastSeenAt: z.number().int().nonnegative()
-});
-```
+This kind of repetitive work is a good candidate for a library. A _schema library_ such as [Zod](https://zod.dev/) takes a **schema**, a value that describes the shape data must have, and performs the checks that `toShipment` performs by hand. It can also derive the TypeScript type from the schema. 
 
-`z.number()` corresponds to the type `number`. `z.number().int().nonnegative()` corresponds to a documented invariant that no TypeScript type can express. The value came from outside the program, so the edge has to check the constraint anyway. That makes the edge a natural place to state the constraint once and enforce it automatically.
-
-This connects to [Chapter 12](../part2/12_encapsulation#maintaining-the-invariant). Validation at the edge establishes an invariant on incoming data in the same way that a constructor establishes one on a new object. After that point, the value is known to satisfy a condition that the type alone cannot express.
+Using a library costs a new dependency, which introduces some future risk for the project, but can avoid errors introduced by writing repetitive code by hand. This course writes its converters by hand, which is practical for data of the size we handle, but for larger projects, using a library is usually the right choice.
 
 </details>
 
@@ -290,21 +230,11 @@ Serialization records an object's fields, but not its class or its methods. Dese
 
 An object with behaviour therefore needs an explicit reconstruction step, which is another conversion function. The function reads the deserialized fields, validates them, and passes them to the real constructor. The object is then created the same way as every other instance, and its invariant is established the same way. Saving state to a file and reading it back is the same problem as reading a carrier's response, and it has the same solution.
 
-A schema library does not change this. `safeParse` returns validated data and nothing more. Turning that data into an object with methods and a class invariant is still our job. It is easy to assume that a validation library has done more than it has, so be clear about the division of work. The schema establishes that the deserialized fields are present and well-formed. The class's constructor establishes everything else the class guarantees.
+For example, suppose a guest list is saved as its capacity and an array of guest ids, such as `{"capacity":2,"guests":["ada","grace"]}`. The conversion function checks the shape of the data, then builds the object through the constructor and `add`:
 
-For example, suppose a guest list is saved as its capacity and an array of guest ids, such as `{"capacity":2,"guests":["ada","grace"]}`. The schema checks the shape of the data, and the conversion function builds the object through the constructor and `add`:
+<CollapsibleCode>
 
 ```typescript
-const StoredGuestListSchema: z.ZodObject<{
-    capacity: z.ZodNumber;
-    guests: z.ZodArray<z.ZodString>;
-}> = z.object({
-    capacity: z.number(),
-    guests: z.array(z.string())
-});
-
-type StoredGuestList = z.infer<typeof StoredGuestListSchema>;
-
 /**
  * Rebuilds a guest list from deserialized data.
  *
@@ -312,22 +242,42 @@ type StoredGuestList = z.infer<typeof StoredGuestListSchema>;
  * @returns {Result<GuestList, string>} the guest list, or a description of what is wrong with the data.
  */
 function toGuestList(raw: unknown): Result<GuestList, string> {
-    const parsed: z.ZodSafeParseResult<StoredGuestList> = StoredGuestListSchema.safeParse(raw);
-    if (parsed.success === false) {
-        return { ok: false, error: parsed.error.message };
+    if (typeof raw !== "object" || raw === null || Array.isArray(raw) === true) {
+        return { ok: false, error: "stored guest list is not a JSON object" };
     }
-    if (parsed.data.capacity < 1 || parsed.data.guests.length > parsed.data.capacity) {
+    const fields: Record<string, unknown> = raw as Record<string, unknown>;
+
+    const capacity: unknown = fields.capacity;
+    if (typeof capacity !== "number") {
+        return { ok: false, error: "capacity is missing or not a number" };
+    }
+
+    const guests: unknown = fields.guests;
+    if (Array.isArray(guests) === false) {
+        return { ok: false, error: "guests is missing or not an array" };
+    }
+    const guestIds: string[] = [];
+    for (const guest of guests as unknown[]) {
+        if (typeof guest !== "string") {
+            return { ok: false, error: "a guest id is not a string" };
+        }
+        guestIds.push(guest);
+    }
+
+    if (capacity < 1 || guestIds.length > capacity) {
         return { ok: false, error: "capacity does not fit the guests" };
     }
-    const list: GuestList = new GuestList(parsed.data.capacity);
-    for (const guestId of parsed.data.guests) {
+    const list: GuestList = new GuestList(capacity);
+    for (const guestId of guestIds) {
         list.add(guestId);
     }
     return { ok: true, value: list };
 }
 ```
 
-The second check covers the two conditions under which the constructor or `add` would throw, so malformed data produces an error result instead of an exception.
+</CollapsibleCode>
+
+The last check covers the two conditions under which the constructor or `add` would throw, so malformed data produces an error result instead of an exception.
 
 <details class="tooltip deep-dive">
 <summary>Other Exchange Formats</summary>
@@ -679,11 +629,10 @@ Work through the following:
 
 1. _Name the failures._ List everything that can go wrong with this call. For each one, say whether this code detects it, and what the caller receives when it does not.
 2. _Close the type hole by hand._ Rewrite `getRates` so that the body enters the program as `unknown`, and write the conversion function that turns it into either a `RateTable` or an error message. The `rates` field is the hardest part, because its keys are not known in advance, so every entry has to be checked to confirm that it maps a string to a number (`Object.keys(value)` lists an object's property names). Decide whether a rate of `0`, a negative rate, or an empty `rates` object should be accepted, and document the decision.
-3. _Close it again with a schema._ Write a Zod schema for the same response, derive the `RateTable` type from it, and replace your converter with one call to `safeParse`. Compare the two versions: their length, how clearly each states the constraints from question 2, and what happens to each when the service adds a field.
-4. _Choose an error mechanism._ Should `getRates` return a `Result` or throw? Justify your choice using the criteria from Chapter 7. The immediate caller is a price display that must show the user something either way. Say which of Zod's two methods matches your choice.
-5. _Isolate it._ Define the interface the rest of the program should depend on, so that no other file mentions `fetch`, the URL, or the service's JSON shape. Explain what would have to change if the tool switched to a different rates provider, and what would not.
-6. _Test it._ Write a test double for your interface and two tests that use it: one where rates are available, and one where the service is unreachable. Neither test may make a network call.
-7. _Consider staleness._ A rate fetched an hour ago may no longer be correct. Describe one design that makes the age of the data visible to a caller. Say whether the existing `retrievedAt` field is enough to support it, and if not, what you would add to `RateTable`.
+3. _Choose an error mechanism._ Should `getRates` return a `Result` or throw? Justify your choice using the criteria from Chapter 7. The immediate caller is a price display that must show the user something either way.
+4. _Isolate it._ Define the interface the rest of the program should depend on, so that no other file mentions `fetch`, the URL, or the service's JSON shape. Explain what would have to change if the tool switched to a different rates provider, and what would not.
+5. _Test it._ Write a test double for your interface and two tests that use it: one where rates are available, and one where the service is unreachable. Neither test may make a network call.
+6. _Consider staleness._ A rate fetched an hour ago may no longer be correct. Describe one design that makes the age of the data visible to a caller. Say whether the existing `retrievedAt` field is enough to support it, and if not, what you would add to `RateTable`.
 
 <details class="tooltip deep-dive">
 <summary>Solution</summary>
@@ -692,9 +641,8 @@ Work through the following:
 
 ```typescript
 import { describe, test, expect } from "vitest";
-import { z } from "zod";
 
-// Chapter 18 exercise: Consuming a Currency Service (steps 2, 3, 5 and 6)
+// Chapter 18 exercise: Consuming a Currency Service (steps 2, 4 and 5)
 
 type Result<T, E> = { ok: true; value: T } | { ok: false; error: E };
 
@@ -723,7 +671,7 @@ type RateTable = {
  * with a description of the first problem found.
  */
 function toRateTable(raw: unknown): Result<RateTable, string> {
-    if (typeof raw !== "object" || raw === null || Array.isArray(raw)) {
+    if (typeof raw !== "object" || raw === null || Array.isArray(raw) === true) {
         return { ok: false, error: "response body is not a JSON object" };
     }
     const fields: Record<string, unknown> = raw as Record<string, unknown>;
@@ -739,7 +687,7 @@ function toRateTable(raw: unknown): Result<RateTable, string> {
     }
 
     const rates: unknown = fields.rates;
-    if (typeof rates !== "object" || rates === null || Array.isArray(rates)) {
+    if (typeof rates !== "object" || rates === null || Array.isArray(rates) === true) {
         return { ok: false, error: "rates is missing or not a JSON object" };
     }
     const entries: Record<string, unknown> = rates as Record<string, unknown>;
@@ -758,35 +706,7 @@ function toRateTable(raw: unknown): Result<RateTable, string> {
     return { ok: true, value: { base: base, retrievedAt: retrievedAt, rates: checked } };
 }
 
-// Step 3: the same checks as a schema. The type is derived from the schema.
-const RateTableSchema: z.ZodObject<{
-    base: z.ZodString;
-    retrievedAt: z.ZodNumber;
-    rates: z.ZodRecord<z.ZodString, z.ZodNumber>;
-}> = z.object({
-    base: z.string(),
-    retrievedAt: z.number(),
-    rates: z.record(z.string(), z.number().positive())
-});
-
-type RateTableFromSchema = z.infer<typeof RateTableSchema>;
-
-/**
- * Converts an unvalidated response body into a RateTable by using the schema.
- *
- * @param {unknown} raw the parsed body, of unknown shape.
- * @returns {Result<RateTableFromSchema, string>} ok: true with a valid table, or ok: false
- * with a description of the problems found.
- */
-function toRateTableWithSchema(raw: unknown): Result<RateTableFromSchema, string> {
-    const parsed: z.ZodSafeParseResult<RateTableFromSchema> = RateTableSchema.safeParse(raw);
-    if (parsed.success === false) {
-        return { ok: false, error: parsed.error.message };
-    }
-    return { ok: true, value: parsed.data };
-}
-
-// Step 5: the contract the rest of the program depends on.
+// Step 4: the contract the rest of the program depends on.
 /**
  * A source of current exchange rates.
  */
@@ -870,7 +790,7 @@ class PriceDisplay {
     }
 }
 
-// Step 6: a test double and three tests that make no network call.
+// Step 5: a test double and three tests that make no network call.
 class StubRates implements RateSource {
     /** The answer every call returns. */
     private readonly answer: Result<RateTable, string>;
@@ -937,7 +857,6 @@ describe("toRateTable", () => {
         };
 
         expect(toRateTable(raw).ok).to.equal(false);
-        expect(toRateTableWithSchema(raw).ok).to.equal(false);
     });
     test("rejects a zero rate and accepts an empty table", () => {
         expect(toRateTable({ base: "CAD", retrievedAt: 1, rates: { USD: 0 } }).ok).to.equal(false);
@@ -961,16 +880,10 @@ describe("toRateTable", () => {
 
         for (const raw of [missingBase, missingTimestamp, missingRates]) {
             expect(toRateTable(raw).ok).to.equal(false);
-            expect(toRateTableWithSchema(raw).ok).to.equal(false);
         }
     });
-    test("the schema version agrees on all of these", () => {
-        expect(toRateTableWithSchema(sample)).to.deep.equal({ ok: true, value: sample });
-        expect(toRateTableWithSchema({ base: "CAD", retrievedAt: 1, rates: { USD: "0.74" } }).ok).to.equal(false);
-        expect(toRateTableWithSchema({ base: "CAD", retrievedAt: 1, rates: { USD: 0 } }).ok).to.equal(false);
-        expect(toRateTableWithSchema({ base: "CAD", retrievedAt: 1, rates: {} }).ok).to.equal(true);
-        // an added field passes through the hand-written converter (dropped) and the schema (stripped)
-        expect(toRateTableWithSchema({ base: "CAD", retrievedAt: 1, rates: {}, source: "ecb" }).ok).to.equal(true);
+    test("accepts a response with a field the converter does not know", () => {
+        expect(toRateTable({ base: "CAD", retrievedAt: 1, rates: {}, source: "ecb" }).ok).to.equal(true);
     });
 });
 ```
@@ -986,13 +899,12 @@ Model answers for the discussion parts.
    - The body is JSON of the wrong shape (a missing `rates`, rates sent as strings, a renamed field in a new version): not detected, because the `as` claim hands the caller a value typed `RateTable` that is not one. The failure appears later, for example as `NaN` prices.
    - The base currency is unknown: whatever the service does about it (a `400`, or an empty `rates`), the code treats it like any other response.
 
-   Stale data is not a failure of the call; see step 7.
+   Stale data is not a failure of the call; see step 6.
 2. See `toRateTable` above. Decisions: a rate of `0` or below is rejected, because a non-positive multiplier cannot be a price; an empty `rates` object is accepted, because a table with no rates is still a well-formed answer and the display has nothing to convert.
-3. See `RateTableSchema` above. The schema version is a few lines against about thirty. Its constraints are stated once, where the field is declared (`z.number().positive()`), and read as a description rather than a sequence of checks. When the service adds a field, both versions accept the response: the hand-written converter copies only the fields it knows, and Zod strips unknown keys. When the service renames or removes a field, both reject it with a message; Zod's names the path.
-4. Return a `Result`. The immediate caller is the price display, which must show something either way, so an unavailable rate is a routine outcome handled where it is detected ([Chapter 7](../part1/07_errors#results-or-exceptions)'s case for a failure value) and nothing further up needs to abort. That matches `safeParse`; `parse` would suit a batch job where a bad response should abort the run and be handled far above.
-5. See `RateSource` and `RatesServiceClient` above. Switching provider means one new adapter (its URL, its JSON shape, its converter) and one line in the composition root. `RateSource`, `PriceDisplay`, its tests and `StubRates` do not change.
-6. See `StubRates` and the three `PriceDisplay` tests above; none touches the network.
-7. _Consider staleness._ Record when the table was obtained and expose it, so a caller can show "rates as of 10:42" or refuse to convert when the table is older than a threshold. `retrievedAt` says when the service computed the rates, in the service's clock, which is a claim we did not make and cannot check against ours. Add our own `fetchedAt: number` (milliseconds since the epoch, our clock) to `RateTable`, set by the adapter from a time it is given rather than reads (controllability, [Chapter 12](../part2/12_encapsulation#designing-for-testability)), and keep `retrievedAt` as the service's statement.
+3. Return a `Result`. The immediate caller is the price display, which must show something either way, so an unavailable rate is a routine outcome handled where it is detected ([Chapter 7](../part1/07_errors#results-or-exceptions)'s case for a failure value) and nothing further up needs to abort. A batch job where a bad response should abort the run, and be handled far above, would throw instead.
+4. See `RateSource` and `RatesServiceClient` above. Switching provider means one new adapter (its URL, its JSON shape, its converter) and one line in the composition root. `RateSource`, `PriceDisplay`, its tests and `StubRates` do not change.
+5. See `StubRates` and the three `PriceDisplay` tests above; none touches the network.
+6. _Consider staleness._ Record when the table was obtained and expose it, so a caller can show "rates as of 10:42" or refuse to convert when the table is older than a threshold. `retrievedAt` says when the service computed the rates, in the service's clock, which is a claim we did not make and cannot check against ours. Add our own `fetchedAt: number` (milliseconds since the epoch, our clock) to `RateTable`, set by the adapter from a time it is given rather than reads (controllability, [Chapter 12](../part2/12_encapsulation#designing-for-testability)), and keep `retrievedAt` as the service's statement.
 
 </details>
 

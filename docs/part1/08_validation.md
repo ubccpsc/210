@@ -44,7 +44,7 @@ test("an unknown section throws",
 
 // now
 test("an unknown section throws", () => {
-    expect(() => requireSection(catalogue, "NOPE")).to.throw("no section with id NOPE");
+    expect(() => requireSection(catalogue, "NOPE")).to.throw();
 });
 ```
 
@@ -68,17 +68,23 @@ Any assertion (like `throw`) that must observe the execution of `f` needs to be 
 
 ```typescript
 const v: number = f();          // if f throws, the test stops here, before expect runs
-expect(v).to.throw("error");    // otherwise v is f's result, not a function expect can run
+expect(v).to.throw();           // otherwise v is f's result, not a function expect can run
 ```
 
 With the wrapper, `expect` receives the function itself, runs it, and observes the throw:
 
 ```typescript
-expect(() => f()).to.throw("error");
+expect(() => f()).to.throw();
 ```
 </details>
 
-`to.throw` is also more precise than `checkError`. It takes the message we expect the failure to carry, and passes only if the thrown error's message contains it. A `checkError` test written with one failure in mind would still pass if a different failure happened, while a `to.throw` test with a message would fail.
+`to.throw()` with no argument passes when the call throws any error, as `checkError` did. `to.throw` also accepts the message we expect the failure to carry, and then passes only if the thrown error's message contains that text:
+
+```typescript
+expect(() => requireSection(catalogue, "NOPE")).to.throw("no section with id NOPE");
+```
+
+A test with a message is more precise: written with one failure in mind, it fails if a different failure happens. It also fails when someone rewords the message, even though the function still behaves correctly. A test without a message will not fail with the reworded message, so it is less likely to fail when nothing is wrong. We mostly write `to.throw()` with no argument in this book, and give the message when a function can throw in more than one way and the test has to tell the failures apart.
 
 <details class="tooltip deep-dive">
   <summary>Behaviour-Driven Development (BDD)</summary>
@@ -97,7 +103,7 @@ Chai's `expect` is a **behaviour-driven development** (BDD) assertion library. B
 For example, the assertion
 
 ```typescript
-expect(() => requireSection(catalogue, "NOPE")).to.throw("no section with id NOPE");
+expect(() => requireSection(catalogue, "NOPE")).to.throw();
 ```
 
 is longer than the `checkError` version, but it reads almost the same as the English sentence it stands for. If the test description is also clear, the whole test case is a readable description of the behaviour it checks. A test suite written this way also documents what the code is meant to do. Chai favours a longer, readable form over a terse one for this reason.
@@ -119,7 +125,7 @@ Beyond equality, Chai groups its assertions by the kind of property they check. 
 | Membership | `expect(ids).to.have.members(["CPSC110", "CPSC121"])` | An array has exactly these elements, in any order |
 | Property | `expect(section).to.have.property("id", "CPSC210")` | An object has the property, with the given value |
 | Numeric | `expect(fee).to.be.at.most(10)` | A numeric comparison holds |
-| Throws | `expect(() => f()).to.throw("...")` | The call raises an error |
+| Throws | `expect(() => f()).to.throw()` | The call raises an error (`to.throw("...")` also checks its message) |
 
 <details class="tooltip link-110">
 <summary>A Family of Checks</summary>
@@ -251,6 +257,31 @@ arrow from T2.n to E2.s
 arrow from E2.n to AA.s
 ```
 <!-- caption="beforeEach and afterEach wrap every test in a group; beforeAll and afterAll run once for the group." -->
+
+<details class="tooltip ts-tips">
+<summary>Running Some of the Tests: <code>only</code>, <code>skip</code>, and <code>todo</code></summary>
+
+`test` has three variants that change which cases the runner executes:
+
+```typescript
+test.only("the first reading is shifted by the offset", () => {
+    // while any case in this file is marked only, the unmarked cases are skipped
+});
+
+test.skip("a zero offset leaves the readings unchanged", () => {
+    // this case is not run
+});
+
+test.todo("a negative offset lowers every reading");
+```
+
+- `test.only` runs only the cases marked with it within one file. It is useful while you work on one failing test.
+- `test.skip` switches a case off without deleting it.
+- `test.todo` takes a description and no function. This records a case you want to write later.
+
+`describe.only` and `describe.skip` do the same for a whole `describe` block.
+
+</details>
 
 ### Richer Failures
 

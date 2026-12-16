@@ -67,7 +67,7 @@ _Deterministic._ A failure that appears on one run in five is much harder to fix
 - _Stale test state_ can be removed with the lifecycle hooks from [Chapter 8](../part1/08_validation#shared-setup).
 - [_Concurrency_](https://en.wikipedia.org/wiki/Concurrent_computing) is a common and difficult source of nondeterministic failures, but it is [mostly](../part1/09_async) beyond the scope of this course.
 
-_Minimal._ Start from whatever reproduces the failure and remove things: fewer inputs, fewer steps. Stop when removing anything else makes the failure disappear.
+_Minimal._ Start from whatever reproduces the failure and remove things: fewer inputs, fewer steps. Stop when removing anything else makes the failure disappear. Once the reproduction is a test, `test.only` from [Chapter 8](../part1/08_validation#shared-setup) runs it without the rest of its file.
 
 
 Minimizing a reproduction is useful even when the original reproduction is already reliable, because minimizing is a form of localization. Every element you remove without losing the failure is an element you don't have to analyze while debugging. If you shrink a reproduction from a full interaction with an application to a single call to one adapter, you've narrowed the search from the whole program to a few dozen lines, before you have read any code.

@@ -459,10 +459,8 @@ Every operation above examines elements one at a time: the function you hand to 
 function hasRepeatedTemperature(day: Reading[]): boolean {
     for (const first of day) {
         for (const second of day) {
-            if (first.hour !== second.hour) {
-                if (first.tempCelsius === second.tempCelsius) {
-                    return true; // a repeat; stop the whole search
-                }
+            if (first.hour !== second.hour && first.tempCelsius === second.tempCelsius) {
+                return true; // a repeat; stop the whole search
             }
         }
     }
@@ -470,7 +468,7 @@ function hasRepeatedTemperature(day: Reading[]): boolean {
 }
 ```
 
-Here the loops nest: for each `first` reading, the inner loop walks the whole array looking for a different hour (the outer `if`) reporting the same temperature. The comparison involves two elements at once, which the named operations cannot express because their functions see one element at a time.
+Here the loops nest: for each `first` reading, the inner loop walks the whole array looking for a different hour reporting the same temperature. The condition combines the two tests with `&&` from [Chapter 1](./01_new-language#combining-conditions). The comparison involves two elements at once, which the named operations cannot express because their functions see one element at a time.
 
 ```typescript
 const repeats: Reading[] = [
@@ -640,10 +638,8 @@ function cheapestFirst(order: Item[]): Item[] {
 function hasDuplicateName(order: Item[]): boolean {
     for (const first of order) {
         for (const second of order) {
-            if (order.indexOf(first) !== order.indexOf(second)) {
-                if (first.name === second.name) {
-                    return true; // a shared name; stop the whole search
-                }
+            if (order.indexOf(first) !== order.indexOf(second) && first.name === second.name) {
+                return true; // a shared name; stop the whole search
             }
         }
     }
