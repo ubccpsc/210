@@ -85,7 +85,7 @@ Dynamic problems only appear when the code runs: a function that compiles but re
 
 ### The Testing View
 
-Tests run from the **Testing View** (the beaker icon on the left-hand bar). It lists every test file and every test inside it. The official [Testing](https://code.visualstudio.com/docs/debugtest/testing) documentation covers this view in depth.
+Tests run from the **Testing View** (the beaker icon on the left-hand bar). Sometimes the testing view won't appear until you open a file that contains tests. It lists every test file and every test inside it. The official [Testing](https://code.visualstudio.com/docs/debugtest/testing) documentation covers this view in depth.
 
 ![Testing View](https://raw.githubusercontent.com/ubccpsc/210/main/docs/reference/cookbooks/vscode/img/beaker.png)
 
