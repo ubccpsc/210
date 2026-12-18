@@ -4,7 +4,7 @@
 
 You already know how to program, and you already know that programs can go wrong. Part 1 builds on that groundwork and lays the foundations of software construction that apply across a broad set of programming languages.
 
-We will cover two concerns across Part 1. The first concern is capability: the building blocks a real program needs, from structured data to collections, changing state, and communication with files and services. You know many building blocks already. The new ones signal a shift to imperative programming. Along the way we will learn TypeScript, a language that can do more than the teaching languages in CPSC 110 and checks far more of your work.
+We will cover two concerns across Part 1. The first concern is capability. A real program needs building blocks like structured data, collections, changing state, and communication with files and services. You know many building blocks already. The new ones signal a shift to imperative programming. Along the way we will learn TypeScript, a language that can do more than the teaching languages in CPSC 110 and checks far more of your work.
 
 The second concern is correctness: specifying what a program should do precisely enough that the language, the tests, or you can confirm that it does. In CPSC 110 you learned to defend against mistakes through _discipline_: you documented each function's signature, you wrote examples before the function bodies, and you followed design recipes carefully. That discipline worked, but almost none of it was enforced. A signature that said `(@signature Number -> String)` was a promise you made to yourself, but the language did not check it. TypeScript will allow us to enforce many more correctness properties. We will be careful to separate three kinds of assurance: guarantees the compiler can check before the program runs, behaviours that can only be confirmed by running it, and promises that still rest on the discipline of the programmer.
 
@@ -52,7 +52,7 @@ One concern remains. An invariant the language cannot check must still be kept t
 
 ## Chapter Overview
 
-Part 1 covers four broad themes across nine chapters.
+Part 1 covers five broad themes across nine chapters.
 
 #### The Language and Its Data
 
@@ -68,13 +68,16 @@ Part 1 covers four broad themes across nine chapters.
 
 5. [Arrays and Iteration](./05_arrays) introduces collections and the operations over them: `map`, `filter`, `reduce`, and `find`, with the `for of` loop beneath them.
 6. [Mutation and Side Effects](./06_state-mutation) adds state that changes over time, along with the references, aliasing, scope, and side effects that come with it.
-7. [Asynchronous Effects and Time](./07_async) reaches outside the program to files and web services, where a result arrives only after a wait, using promises and `async`/`await`, and exchanges data with them as JSON.
 
 #### Handling and Verifying Failure
 
-8. [Designing for Failure](./08_errors) treats failure as part of a function's contract, choosing between returning a failure the type checker forces callers to confront and throwing an exception that propagates to a handler above.
-9. [Validating Behaviour](./09_validation) moves from the course toolkit to the assertion vocabulary of a real test framework, partitions inputs and outputs, and uses coverage and regression to judge whether a suite checks enough.
+7. [Designing for Failure](./07_errors) treats failure as part of a function's contract, choosing between returning a failure the type checker forces callers to confront and throwing an exception that propagates to a handler above.
+8. [Validating Behaviour](./08_validation) moves from the course toolkit to the assertion vocabulary of a real test framework, partitions inputs and outputs, and uses coverage and regression to judge whether a suite checks enough.
+
+#### The World Outside the Program
+
+9. [Asynchronous Effects and Time](./09_async) reaches outside the program to files and web services, where a result arrives only after a wait, using promises and `async`/`await`, and exchanges data with them as JSON.
 
 ## Toward [Part 2](../part2/index): Abstraction
 
-Part 1 ends with promises the language cannot check and a technique for keeping these promises through disciplined design. [Part 2](../part2/index) moves that approach into the code itself: classes bundle data together with the operations allowed on it, and encapsulation puts the representation out of reach so an invariant cannot be broken from outside. From there it builds the vocabulary for abstractions that others can depend on: interfaces that state a contract, implementations that can stand in for one another, and designs that stay open to extension as requirements change.
+Part 1 ends with invariants the language cannot check and a technique for maintaining them through disciplined design. [Part 2](../part2/index) moves that approach into the code itself: classes bundle data together with the operations allowed on it, and encapsulation puts the representation out of reach so an invariant cannot be broken from outside. From there it builds the vocabulary for abstractions that others can depend on: interfaces that state a contract, implementations that can stand in for one another, and designs that stay open to extension as requirements change.

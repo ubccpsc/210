@@ -181,6 +181,8 @@ endif
 ```
 <!-- caption="How <code>tsc</code> type checks and transforms TypeScript before it can execute. Green marks the output of a program that compiles, and red marks a program the compiler rejects." -->
 
+The compiled JavaScript is run by a **runtime environment**, usually called the runtime. Web browsers have one built in, and this course uses [Node](https://nodejs.org/), a runtime for programs that run outside a browser.
+
 <details class="tooltip deep-dive">
   <summary>Tools for Writing Source Code</summary>
 
@@ -326,7 +328,7 @@ A TypeScript function returns a value only through a `return` statement. The **`
 
 For instance, if the function `foo` contains `return <expression>;`, then when that statement runs, `foo` evaluates `<expression>` to `v`, and the call `foo()` is replaced with `v`.
 
-The `return` statement only makes sense if it appears in a function definition (or a method definition, which [Chapter 10](../part2/01_abstraction#class-functionality) introduces).
+The `return` statement only makes sense if it appears in a function definition (or a method definition, which [Chapter 10](../part2/10_abstraction#class-functionality) introduces).
 </details>
 
 The simplest example of a return statement is in the function `getString` below, which always returns the string `"STRING"`:
@@ -447,7 +449,57 @@ isB(80);    // evaluates to false: the first comparison is true, but the second 
 isB(67);    // evaluates to false: the first comparison is false
 ```
 
+The same operators combine conditions in an `if`. A score below `0` or above `100` can be caught with one condition with `||`:
+
+```typescript
+function describeScore(score: number): string {
+    if (score < 0 || score > 100) {
+        return "not a valid score";
+    }
+    return letterGrade(score);
+}
+
+describeScore(72);     // evaluates to "B"
+describeScore(-5);     // evaluates to "not a valid score": the first comparison is true
+describeScore(140);    // evaluates to "not a valid score": the second comparison is true
+```
+
 `&&` and `||` evaluate their left operand first, and skip the right one when the left already settles the answer: `false && b` is `false` whatever `b` is, and `true || b` is `true`. This is called **short-circuit evaluation**, and it lets the left operand guard the right one. In this course, both operands are always expressions that evaluate to a `boolean`.
+
+The guard is useful when a subsequent operand makes sense only if the prior ones are `true`. An average, for example, exists only when at least one score has been recorded:
+
+```typescript
+function passedOnAverage(total: number, count: number): boolean {
+    return count > 0 && total / count >= 50;
+}
+```
+
+When `count` is `0`, the first operand is `false`, so the division on the right is never evaluated.
+
+<details class="tooltip ts-tips">
+<summary>Nested <code>if</code> Statements and <code>&&</code></summary>
+
+An `if` placed directly inside another runs its body only when both conditions are `true`:
+
+```typescript
+if (score >= 68) {
+    if (score < 80) {
+        return "B";
+    }
+}
+```
+
+One `if` with `&&` tests the same thing with less nesting:
+
+```typescript
+if (score >= 68 && score < 80) {
+    return "B";
+}
+```
+
+In general, prefer the single condition because it is easier to read. Keep the nested form when either `if` has an `else`, or when the outer block holds other statements as well as the inner `if`. Avoid compound conditions when they end up being long, as reading (and reasoning) about these can be tricky.
+
+</details>
 
 We rarely write `!`. A condition such as `found === false`, or `found !== true` where that reads more naturally, states what is being tested, whereas `!found` asks the reader to work it out. The comparison is more visible to a new reader, so that is the form you will see throughout the textbook.
 

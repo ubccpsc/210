@@ -10,7 +10,7 @@ In TypeScript, arrays come with the traversal operations already written for tra
 
 This chapter uses a single running example:
 
-> As a weather-station operator, I want to summarise a day of hourly temperature readings, so that I can publish accurate daily reports without computing them by hand.
+> As a weather-station operator, I want to summarize a day of hourly temperature readings, so that I can publish accurate daily reports without computing them by hand.
 
 Each weather reading records the hour it was taken and the temperature at that time. The day's weather data is a sequence of these readings.
 
@@ -114,7 +114,7 @@ digraph readingArray {
 
 TypeScript provides operations that cover the most common things a program does with a sequence. Most of them take a function as their input. The input function describes what should happen to one element, and the operation applies the function across the whole array. The input functions will usually be declared with arrow functions (lambdas), which we saw in [Chapter 1](./01_new-language#testing-the-dynamic-view). We call an operation on an array `a` as `a.operation(fun)`, where `fun` says what to do with each element.
 
-The four most commonly used operations are `map`, `filter`, `reduce`, and `find`. `map` transforms every element, `filter` keeps a subset, `find` locates one element, and `reduce` summarises the array. A fifth, `toSorted`, puts the elements in order. The section ends with four more: `slice` takes a range, `includes` and `indexOf` take a value, and `findIndex` takes a function, like `find`, but returns a position.
+The four most commonly used operations are `map`, `filter`, `reduce`, and `find`. `map` transforms every element, `filter` keeps a subset, `find` locates one element, and `reduce` summarizes the array. A fifth, `toSorted`, puts the elements in order. The section ends with four more: `slice` takes a range, `includes` and `indexOf` take a value, and `findIndex` takes a function, like `find`, but returns a position.
 
 <details class="tooltip link-110">
 <summary><code>map</code>, <code>filter</code>, <code>foldr</code></summary>
@@ -194,7 +194,7 @@ With `reduce` and `length` we can write a summary function in the style of the p
  *
  * Precondition: day contains at least one reading.
  *
- * @param {Reading[]} day the readings to summarise.
+ * @param {Reading[]} day the readings to summarize.
  * @returns {number} the mean of the temperatures in day.
  */
 function meanTemp(day: Reading[]): number {
@@ -387,7 +387,7 @@ Both use `-1` for "not found" because it can never be a valid index, so the resu
 
 `map`, `filter`, `reduce`, and `find` are commonly used, but they are prescriptive. `map` always produces one output per input, `filter` always visits every element and keeps the matches, and `find` always stops at the first match. These are broadly useful, but you will often need something that does not fit them.
 
-When a computation does not match a named pattern, for example because it relates elements to one another rather than examining each one on its own, we need a general mechanism that the built-in operations are themselves made of: a **loop**. The loop we use is the `for of` statement. It runs its body once for each element of an array, in order, binding the element to a name:
+When a computation does not match a named pattern, for example because it relates elements to one another rather than examining each one on its own, we need a general mechanism that the built-in operations are themselves made of: a **loop**. The loop we use in this chapter is the `for of` statement. It runs its body once for each element of an array, in order, binding the element to a name:
 
 ```typescript
 for (const reading of day) {
@@ -459,10 +459,8 @@ Every operation above examines elements one at a time: the function you hand to 
 function hasRepeatedTemperature(day: Reading[]): boolean {
     for (const first of day) {
         for (const second of day) {
-            if (first.hour !== second.hour) {
-                if (first.tempCelsius === second.tempCelsius) {
-                    return true; // a repeat; stop the whole search
-                }
+            if (first.hour !== second.hour && first.tempCelsius === second.tempCelsius) {
+                return true; // a repeat; stop the whole search
             }
         }
     }
@@ -470,7 +468,7 @@ function hasRepeatedTemperature(day: Reading[]): boolean {
 }
 ```
 
-Here the loops nest: for each `first` reading, the inner loop walks the whole array looking for a different hour (the outer `if`) reporting the same temperature. The comparison involves two elements at once, which the named operations cannot express because their functions see one element at a time.
+Here the loops nest: for each `first` reading, the inner loop walks the whole array looking for a different hour reporting the same temperature. The condition combines the two tests with `&&` from [Chapter 1](./01_new-language#combining-conditions). The comparison involves two elements at once, which the named operations cannot express because their functions see one element at a time.
 
 ```typescript
 const repeats: Reading[] = [
@@ -494,16 +492,16 @@ In contrast, write a loop when the computation does not fit a named pattern: whe
 
 #### On Iteration
 
-Arrays give sequences built-in support in the language, and their operations package the traversals we used to write by hand: `map` to transform, `filter` to select, `reduce` to summarise, `find` to search, `toSorted` to order, with `for of` underneath them all for the computations that fit no named pattern.
+Arrays give sequences built-in support in the language, and their operations package the traversals we used to write by hand: `map` to transform, `filter` to select, `reduce` to summarize, `find` to search, `toSorted` to order, with `for of` underneath them all for the computations that fit no named pattern.
 
 One property everything in this chapter shared: none of these operations changed `day`, our array of daily temperatures. Every `map`, `filter`, and `toSorted` produced a new array, every `reduce` produced a new value, and even our hand-written loops only read the elements they visited. The original readings were never changed.
 
 <details class="tooltip exercise">
-  <summary>Exercise: Summarising an Order</summary>
+  <summary>Exercise: Summarizing an Order</summary>
 
 Practise this chapter's tools using `map`, `filter`, `reduce`, `find`, `toSorted`, and a `for of` on a new collection.
 
-> As an online shop, I want to summarise a customer's order, so that I can show line items, totals, and stock problems at a glance.
+> As an online shop, I want to summarize a customer's order, so that I can show line items, totals, and stock problems at a glance.
 
 Each item in an order records a name, a unit price, and a quantity:
 
@@ -640,10 +638,8 @@ function cheapestFirst(order: Item[]): Item[] {
 function hasDuplicateName(order: Item[]): boolean {
     for (const first of order) {
         for (const second of order) {
-            if (order.indexOf(first) !== order.indexOf(second)) {
-                if (first.name === second.name) {
-                    return true; // a shared name; stop the whole search
-                }
+            if (order.indexOf(first) !== order.indexOf(second) && first.name === second.name) {
+                return true; // a shared name; stop the whole search
             }
         }
     }

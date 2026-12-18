@@ -87,7 +87,7 @@ To get you started in this course, we propose a systematic process to turn a nat
 5. Write concrete examples to check your model.
 6. Look for generalisation.
 
-The rest of this chapter works through this process on the examples below, from the simplest to the most involved. As we go we will meet the building blocks TypeScript provides for specifying types: primitive values for atomic facts, unions of literals for fixed choices, types that group related values together, and self-reference for recursive structure. We won't grade you on following this process. Its purpose is to give you a way into a design problem when you are stuck.
+The rest of this chapter works through this process on the examples below, each a little more complicated than the last. As we go we will meet the building blocks TypeScript provides for specifying types: primitive values for atomic facts, unions of literals for fixed choices, types that group related values together, and self-reference for recursive structure. We won't grade you on following this process. Its purpose is to give you a way into a design problem when you are stuck.
 
 ### Traffic Lights
 
@@ -398,7 +398,7 @@ Use generics only when you see real duplication in your code. Until then they ad
 
 With the data defined, writing functions over it is far less open-ended than it first appears, because the structure of the code will mirror the structure of the data.
 
-The data definition provides a template. If the data has distinct cases, the function branches on the case, and if the data is recursive, the function is recursive. A precise data definition has already done much of the design of the functions that consume it.
+The data definition provides a template. If the data has distinct cases, the function branches on the case, and if the data is recursive, the function is recursive. A function over a `Playlist`, for example, needs one branch for `"empty"` and one for `"songs"`, and the `"songs"` branch calls the function again on `rest`. A precise data definition has already done much of the design of the functions that consume it.
 
 <details class="tooltip link-110">
   <summary>Function Templates</summary>
@@ -483,7 +483,7 @@ const noMatch: null = null;
 const notSet: undefined = undefined;
 ```
 
-Checking the discriminator also unlocks the case's data. This is called **type narrowing**: once a check on `p.kind` has ruled out `"empty"`, the compiler knows that `p.first` and `p.rest` exist in the other branch and lets you use them, while preventing you from accessing properties the `"empty"` case does not have. For instance, the following code would not pass the type checker:
+Checking the discriminator also gives you access to the case's data. This is called **type narrowing**: once a check on `p.kind` has ruled out `"empty"`, the compiler knows that `p.first` and `p.rest` exist in the other branch and lets you use them, while preventing you from accessing properties the `"empty"` case does not have. For instance, the following code would not pass the type checker:
 
 ```typescript
 function firstTitle(p: Playlist): string {
