@@ -1,8 +1,8 @@
 # Defining Boundaries with Interfaces
 
-The last two chapters removed two commitments from a class: how it stores its data, and what type of members it holds. But every design we have written still commits to one thing: the class's name.
+The last two chapters removed two commitments from a class: how it stores its data, and what type of members it holds. But every design we have written still commits to the class's name.
 
-A variable is declared `GuestList`, a parameter is typed `GuestList`, and the code around it depends on that one class even though it uses only the public methods. The representation is hidden, but the class itself is not.
+A variable is declared `GuestList`, a parameter is typed `GuestList`, and the surrounding code depends on that one class even though it uses only the public methods. The representation is hidden, but the class itself is not.
 
 An **interface** lets the class name be hidden as well. An interface is a named type that lists a set of operations, but not their implementation. Code written against an interface depends only on the operations it names, so any class that provides those operations can be used, and the class can change without the calling code being modified.
 

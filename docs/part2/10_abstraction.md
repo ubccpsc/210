@@ -77,7 +77,7 @@ function makePlaylist(): Playlist {
 
 </CollapsibleCode>
 
-The state (`songs` and `currentIndex`) is reachable only through the three returned operations, so the invariant is safe. But the language gives no help: the connection between the state, the constructor function, and the operations exists only because we arranged it by hand.
+The state (`songs` and `currentIndex`) is reachable only through the three returned operations, so the invariant is safe. But the language gives no help. The connection between the state, the constructor function, and the operations exists only because we arranged it by hand.
 
 A class expresses the same arrangement with support from the language. The same playlist, written as a class, looks like this:
 
@@ -630,7 +630,7 @@ Each test now gets its own `playlist`, so the tests stay independent of one anot
 
 A class is a unit of abstraction because it bundles state with the operations that maintain it. A client reasons about what a `Playlist` does, through its methods, without needing to know how it keeps the current index valid. Because those methods live alongside the state they protect, a client that uses only the methods cannot leave a `Playlist` in an inconsistent state, and the rest of the program no longer has to keep that state consistent.
 
-To use a class, a client only needs to find one that models what they care about and call its methods. Class names therefore deserve care: a good name lets an engineer find the abstraction they need without reading the code that implements it.
+To use a class, a client only needs to find one that models what they care about and call its methods. Class names therefore deserve care, because a good name lets an engineer find the abstraction they need without reading the code that implements it.
 
 <!--
 So far this is the class _offering_ an interface that a client has no need to look past. It is not yet a guarantee. Nothing in this chapter stops a determined caller from reaching in and writing `favourites.currentIndex = 99` directly, breaking the invariant from outside. Guaranteeing that a client _cannot_ reach past the interface, so that an object's state is truly the class's own, is the role of [encapsulation](./12_encapsulation).

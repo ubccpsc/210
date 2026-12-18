@@ -4,7 +4,7 @@ In [Chapter 5](./05_arrays#array-operations), you may have noticed that our arra
 
 The ability to change an existing value is called **mutation**. The syntax that enables mutation is short (most of it is a single `=` sign) but this small syntax change has large consequences for how you think about software.
 
-Mutation introduces the dimension of time into our programs: the answer to "what does this variable hold?" stops being something we can read directly from the source code and becomes a feature of a particular instant in time during the program's execution. No longer can you reason about functions by replacing variable names with values, as you did in mathematics courses. This requires a shift in how we view our programs: we will need to read the static text and simulate the effect of time on the code's behaviour.
+Mutation introduces the dimension of time into our programs: the answer to "what does this variable hold?" stops being something we can read directly from the source code and becomes a feature of a particular instant in time during the program's execution. No longer can you reason about functions by replacing variable names with values, as you did in mathematics courses. This requires a shift in how we view our programs. We will need to read the static text and simulate the effect of time on the code's behaviour.
 
 ## Reassignment
 
@@ -116,7 +116,7 @@ The counters `current` and `longest` are the loop's state: values that survive f
 | Hour 18, 2° | No | 0 | 2 |
 | Hour 21, -2° | Yes | 1 | 2 |
 
-The morning streak of two readings is recorded in `longest`, survives the warm afternoon, and is not beaten by the single freezing reading in the evening. A trace table like this one is a standard tool for understanding stateful code, when programs are small enough. Writing one out by hand is a reliable way to debug: it makes the program's state visible.
+The morning streak of two readings is recorded in `longest`, survives the warm afternoon, and is not beaten by the single freezing reading in the evening. A trace table like this one is a standard tool for understanding stateful code, when programs are small enough. Writing one out by hand is a reliable way to debug, because it makes the program's state visible.
 
 <details class="tooltip deep-dive">
 <summary>Use the Debugger for Larger Programs</summary>
@@ -449,7 +449,7 @@ The array was copied, but the readings were not. A copy that duplicates only the
 
 Concretely, the box holds a **memory address**. Every object lives somewhere in the computer's memory, and a reference is the number of the location where that object begins. The "arrow" in our box picture is the runtime following the address to the object.
 
-C, the language at the centre of CPSC 213, makes all of this explicit. Its references are called **pointers**, a pointer's numeric value can be printed, compared, and even used in arithmetic, and the language has dedicated operators for taking an address (`&x`) and for following one (`*p`). TypeScript runs on the same machinery but hides it completely: you cannot observe an address, manufacture one, or do arithmetic on one. Everything this chapter says about sharing and aliasing is the visible behaviour of that hidden machinery.
+C, the language at the centre of CPSC 213, makes all of this explicit. Its references are called **pointers**, a pointer's numeric value can be printed, compared, and even used in arithmetic, and the language has dedicated operators for taking an address (`&x`) and for following one (`*p`). TypeScript runs on the same machinery but hides it completely, so you cannot observe an address, manufacture one, or do arithmetic on one. Everything this chapter says about sharing and aliasing is the visible behaviour of that hidden machinery.
 
 The other thing C makes explicit is memory management. In this course we never think about where objects live or when their memory is reclaimed. In C, the programmer asks for memory when creating an object (`malloc`) and must announce when the program is finished with it (`free`), because nothing else will. Both directions of mistake are serious: freeing too early leaves _dangling pointers_, aliases to memory that may already be reused for something unrelated, and forgetting to free _leaks_ memory that can never be recovered while the program runs. Many serious security vulnerabilities in widely used software come from these mistakes.
 
@@ -678,14 +678,14 @@ Scope governs names, not objects. In TypeScript, an object lives as long as anyt
 <details class="tooltip deep-dive">
 <summary>Object Lifetimes and Garbage Collection</summary>
 
-An object's lifetime is determined by _reachability_, not scope. An object lives as long as some chain of references, starting from a live variable, leads to it. When the last reference is gone, the object can never be observed again, and the runtime reclaims its memory automatically, a mechanism called **garbage collection**. This is why TypeScript programs never explicitly destroy objects.
+An object's lifetime is determined by _reachability_. An object lives as long as some chain of references, starting from a live variable, leads to it, even after the scope that created it has ended. When the last reference is gone, the object can never be observed again, and the runtime reclaims its memory automatically, a mechanism called **garbage collection**. This is why TypeScript programs never explicitly destroy objects.
 
 </details>
 
 <details class="tooltip deep-dive">
 <summary>Mutability, Immutability, and Program Complexity</summary>
 
-A value that can never change after creation is called **immutable**, and much of this chapter's difficulty disappears when data is immutable. Aliasing causes problems only because some code can change the shared object: two arrows pointing at an object that nobody can change behave exactly like two private copies, so the copy-versus-reference distinction stops affecting what a program computes. A reader can treat every immutable value as a fact rather than a state: learn it once and rely on it anywhere, in any order. ISL had this property everywhere. With no mutation in the language, every value was a fact, which is part of why the substitution model worked and why no chapter before this one needed a trace table.
+A value that can never change after creation is called **immutable**, and much of this chapter's difficulty disappears when data is immutable. Aliasing causes problems only because some code can change the shared object: two arrows pointing at an object that nobody can change behave exactly like two private copies, so the copy-versus-reference distinction stops affecting what a program computes. A reader can treat every immutable value as a fact rather than a state, something to learn once and rely on anywhere, in any order. ISL had this property everywhere. With no mutation in the language, every value was a fact, which is part of why the substitution model worked and why no chapter before this one needed a trace table.
 
 Mutability provides efficient updates and direct modelling of change, at the cost of requiring this reasoning. Every alias to a mutable object is a potential writer, so the effort of understanding a value grows with the number of places that can reach it, and the order of operations starts to matter. The complexity is real enough that much of professional practice is organised around limiting it: declaring everything `const`, preferring operations like `map` and `filter` that return new values, and designing types whose instances are never modified after construction. Some languages go further. In Rust, values are immutable unless explicitly marked otherwise, and the compiler restricts shared mutable data.
 

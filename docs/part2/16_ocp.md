@@ -236,7 +236,7 @@ The addition was easy only because every one of these principles held in the exi
 
 The principles do not always agree. Applied without judgement, several of them pull against each other.
 
-Cohesion says to split a class that owns two invariants, but [Chapter 11](./11_decomposition#judgement-calls) also warned that every split adds a name to learn and a file to navigate, and that extracting a class for a rule that will never grow fragments a design without clarifying it. Small contracts says to prefer many small interfaces, but a system with twenty single-method interfaces can be harder to learn than one with five coherent ones. This chapter says to put an extension point where change is expected, but the speculative generality tooltip says that building an abstraction where change never comes is a mistake.
+Cohesion says to split a class that owns two invariants, but [Chapter 11](./11_decomposition#judgement-calls) also warned that every split adds a name to learn and a file to keep track of, and that extracting a class for a rule that will never grow fragments a design without clarifying it. Small contracts says to prefer many small interfaces, but a system with twenty single-method interfaces can be harder to learn than one with five coherent ones. This chapter says to put an extension point where change is expected, but the speculative generality tooltip says that building an abstraction where change never comes is a mistake.
 
 Usually, when the principles conflict, it is because there is a disagreement in the answer  to the question _what is likely to change?_ All our design decision are made following this question. We split a class where its reasons to change differ. We draw an interface where new variants are likely to appear. We hide what will vary and expose what will not. When we have a confident answer to the question _what is likely to change?_, the principles tend to agree, because they all follow from it. 
 
@@ -246,7 +246,7 @@ There are some signals we can use to answer the question more accurately. For on
 
 You'll get better at reading these signals as you gain more experience. Experienced engineers often seem to predict well not because they've memorized a checklist, but because they have seen similar systems before, and remember where the last design turned out to be rigid.
 
-We introduced the principles to you not so you could apply them as a checklist to your system, but to give you _language_ to describe systems. Humans create knowledge by giving names to things, so we can talk about them more precisely. When you find yourself making a tricky change or regretting an abstraction---perhaps in your project---having the language of these principles will allow you to link this tricky experience to all the other similar tricky experiences you have had and will have. 
+We introduced the principles mainly to give you _language_ to describe systems. Humans create knowledge by giving names to things, so we can talk about them more precisely. When you find yourself making a tricky change or regretting an abstraction---perhaps in your project---having the language of these principles will allow you to link this tricky experience to all the other similar tricky experiences you have had and will have. 
 
 #### Toward Evolution and Scale
 

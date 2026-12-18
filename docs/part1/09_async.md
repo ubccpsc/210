@@ -83,7 +83,7 @@ This order breaks the model we have used in every previous chapter, where statem
 
 Asynchronous programming requires a mental shift. While source code lists statements top to bottom, when each one runs is no longer the same as where it was written. This is another way the static and dynamic views of a program, from [Chapter 1](./01_new-language#static-and-dynamic-views), diverge.
 
-Timers are predictable: you register their duration when you start them. But callbacks are commonly used to allow programs to respond to unpredictable events. User interfaces (UIs) are the everyday example. Suppose the weather station's display has a refresh button. The program cannot know when the button will be clicked, or even whether it will be clicked at all. We could repeatedly check whether the button has been clicked, but checking constantly wastes computation, and checking only every few seconds makes the program slow to respond. Instead, to allow UIs to be responsive, the program registers a callback:
+Timers are predictable, because you register their duration when you start them. But callbacks are commonly used to allow programs to respond to unpredictable events. User interfaces (UIs) are the everyday example. Suppose the weather station's display has a refresh button. The program cannot know when the button will be clicked, or even whether it will be clicked at all. We could repeatedly check whether the button has been clicked, but checking constantly wastes computation, and checking only every few seconds makes the program slow to respond. Instead, to allow UIs to be responsive, the program registers a callback:
 
 ```typescript
 // refreshButton is an object representing the on-screen button

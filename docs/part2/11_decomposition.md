@@ -72,7 +72,7 @@ The two invariants have nothing to do with each other, yet they now live in one 
 Left unchecked, a class that keeps absorbing responsibilities becomes a **god class**, one type that knows about and does everything. Each addition seemed reasonable on its own, but the result is a class with many fields and methods serving several invariants. This happens because adding one more method to an existing class is easier than creating a new class and keeping each class cohesive.
 
 
-A god class is hard to maintain: there is no one invariant to reason about, so any change risks disturbing something unrelated. It is also hard to use.
+A god class is hard to maintain. There is no one invariant to reason about, so any change risks disturbing something unrelated. It is also hard to use.
 
 This usage cost is easy to overlook. Clients use a class by finding the one that models what they care about, and calling the methods that provide that behaviour. Effective reuse depends on a class having a clear, single purpose. When disparate functionality is included in one class with no organising invariant, an engineer cannot predict where a feature lives. In a god class, it could be anywhere! The engineer is left scrolling a long list of unrelated methods, hoping to recognize the right one.
 
@@ -425,7 +425,7 @@ A cohesive decomposition gives every invariant exactly one home. We can understa
 
 Then, we can use delegation, through composition or aggregation, to combine these small classes into a working system, while still keeping each class responsible for its own state and rules. As a result, a design can grow from one class to many while each class stays small enough to reason about and easy to find.
 
-Giving each invariant a single home settles which class is responsible for it, but it does not yet let that class defend it. Every class we have written keeps its state in fields: but so far, any code holding the object can read and write those fields. So, while the class owns the invariant, other code can break it.
+Giving each invariant a single home settles which class is responsible for it, but it does not yet let that class defend it. Every class we have written keeps its state in fields. But so far, any code holding the object can read and write those fields. So, while the class owns the invariant, other code can break it.
 
 <details class="tooltip exercise">
   <summary>Exercise: Finding the Classes</summary>

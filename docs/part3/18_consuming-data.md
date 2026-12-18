@@ -2,7 +2,7 @@
 
 The previous chapter was about dependencies between classes we wrote. If a contract was wrong, we changed it, and if a class was awkward to depend on, we redesigned it. This chapter is about dependencies we cannot change. 
 The same principles apply: depend on a contract rather than on the class behind it, and receive dependencies through the constructor instead of creating them. 
-An **API** is the contract that a body of code publishes for other code to call. In this chapter the API belongs to someone else: we call it, but we do not own it. APIs allow large systems to be built from code written by many different people and teams. An API exposes functionality without exposing its implementation, so a program can use code written by others without having to understand how it works. 
+An **API** is the contract that a body of code publishes for other code to call. In this chapter the API belongs to someone else. We call it, but we do not own it. APIs allow large systems to be built from code written by many different people and teams. An API exposes functionality without exposing its implementation, so a program can use code written by others without having to understand how it works. 
 Engineers spend much of their time reading, evaluating, and depending on APIs, and using them well is a distinct skill.
 
 Being the client of an API raises two problems. First, the data an API returns was constructed by code we did not write, so we cannot assume it satisfies our invariants until we check them. Second, the API we depend on can change, fail, or disappear. The next chapter takes the opposite position and designs an API for other clients to use.
@@ -11,7 +11,7 @@ Being the client of an API raises two problems. First, the data an API returns w
 
 The term API covers two situations that look different but share the same underlying idea.
 
-A **library API** is code we `import` and call directly. Most systems use many libraries, for everything from date arithmetic to encryption, so that their authors do not have to build that functionality themselves. Library calls are fast and behave like any other function call: the code runs in our system, and either returns or throws. It is common practice to need to evaluate whether a library is appropriate, and to figure out how to use it correctly. 
+A **library API** is code we `import` and call directly. Most systems use many libraries, for tasks such as date arithmetic and encryption, so that their authors do not have to build that functionality themselves. Library calls are fast and behave like any other function call: the code runs in our system, and either returns or throws. It is common practice to need to evaluate whether a library is appropriate, and to figure out how to use it correctly. 
 
 You have been using this skill since [Chapter 8](../part1/08_validation#from-checkexpect-to-expect). Every `expect(...).to.equal(...)` you have written is a call into Chai's `expect`, part of a library other engineers wrote. You read [its documentation](https://www.chaijs.com/api/bdd/) when you chose between `to.equal` and `to.deep.equal`, and again when you looked up whether the assertion you wanted was `to.include` or `to.have.members`. You depended on its contract when you wrote `to.throw` and trusted it to run your function, catch the error, and compare the message. You have not looked at its implementation, and never will. The same is true of `readFile`, of `JSON.parse`, and of every array operation from Part 1. 
 
@@ -226,7 +226,7 @@ const stored: string = JSON.stringify(guests);                 // {"capacity":2,
 const restored: GuestList = JSON.parse(stored) as GuestList;   // no methods on this
 ```
 
-Serialization records an object's fields, but not its class or its methods. Deserialization returns a plain object with the right property names and none of the behaviour. Calling a method on it fails at runtime, even though the claim made the code compile. The `Set` is worse: it serializes to `{}`, silently losing every guest. A `Map` does the same.
+Serialization records an object's fields, but not its class or its methods. Deserialization returns a plain object with the right property names and none of the behaviour. Calling a method on it fails at runtime, even though the claim made the code compile. The `Set` is worse. It serializes to `{}`, silently losing every guest. A `Map` does the same.
 
 An object with behaviour therefore needs an explicit reconstruction step, which is another conversion function. The function reads the deserialized fields, validates them, and passes them to the real constructor. The object is then created the same way as every other instance, and its invariant is established the same way. Saving state to a file and reading it back is the same problem as reading a carrier's response, and it has the same solution.
 

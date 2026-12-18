@@ -723,7 +723,7 @@ It is impossible to completely remove coupling in any non-toy software system. E
 
 What we tried to understand in this chapter is the difference between _necessary_ and _incidental_ coupling. `WeeklyRecap` must depend on some source of play history: this is a _necessary_ dependency, and if we tried to remove it, we'd lose functionality.   However,  `WeeklyRecap` does not need to depend on how that history is stored, on the class that stores it, or on the chain of objects used to reach it: all of this is _incidental_ coupling.
 
-Like many metrics, trying to optimize for low coupling in isolation from the other design principles can lead to a worse design. Sure, we can reduce coupling to zero by merging all the classes: a class containing the entire program has no coupling between classes at all! But it's probably now a god class, whose issues we dicussed in [Chapter 11](../part2/11_decomposition.html).
+Like many metrics, trying to optimize for low coupling in isolation from the other design principles can lead to a worse design. Sure, we can reduce coupling to zero by merging all the classes. A class containing the entire program has no coupling between classes at all! But it's probably now a god class, whose issues we dicussed in [Chapter 11](../part2/11_decomposition.html).
 
 Further, each interface we add adds indirection for future readers of the code: we discussed this abstraction cost at length in [Chapter 16](../part2/16_ocp.html). So we have the same advice on where to add this extra indirection: when the dependency is likely to change, when a second implementation is plausible, or when a test needs a stand-in. When a class collaborates with one stable class that no one expects to replace, depending on that class directly is often clearer.
 
@@ -731,7 +731,7 @@ Further, each interface we add adds indirection for future readers of the code: 
 
 When a system has low coupling, someone can change its parts without understanding the system as a whole. When each class depends on a small number of stable contracts, the effects of a change have clear limits, and one person can reason about whether the change is safe.
 
-In summary, this chapter described several coding patterns that help us reduce coupling:
+This chapter described several coding patterns that help us reduce coupling:
 
 - Ask a neighbour for what you want, instead of going through it to reach another object.
 - Tell an object what you need done, and let it make the decision.

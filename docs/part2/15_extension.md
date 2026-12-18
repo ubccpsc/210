@@ -33,7 +33,7 @@ like this:
 ```
 Notice the two methods repeat the same opening steps before doing anything specific to the channel. Copying that logic into every channel is contrary to the **don't repeat yourself** (DRY) principle. If we ever need to change these opening steps, we need to change them in each copy. Copies  easily drift apart as some are updated and others are missed. 
 
-An interface cannot hold this shared work, because it has no function bodies---but a *class* can.
+An interface cannot hold this shared work, because it has no function bodies, but a *class* can.
 
 Shared work goes in a **base class**, which holds the functionality common to a family of related classes so that each can build on it instead of repeating it. A class that builds on a base class is a **subclass** of it. 
 
@@ -405,7 +405,7 @@ A method's precondition is what it demands of callers. A subtype honours the sup
 A method's postcondition is what it guarantees to callers. A subtype honours the supertype's postcondition when it guarantees no less. If a subclass's `send(..)` does not deliver messages as the base promised, it would _weaken_ the postcondition. A `send(..)` that delivers messages and does some logging, by contrast, does not weaken the postcondition.
 
 
-In summary, substituting a subtype for its supertype is safe if:
+Substituting a subtype for its supertype is safe if:
 - subclass preserves any invariant the base maintains;
 - for every method a subclass overrides, it demands no more than the supertype's precondition
 - for every method a subclass overrides, it guarantees no less than the supertype's postcondition

@@ -152,7 +152,7 @@ AssertionError: expected [ 'CPSC213' ] to include 'CPSC210'
 <details class="tooltip deep-dive">
 <summary>What Developers Write in Practice</summary>
 
-These categories are not arbitrary. A study of 33,873 assertions drawn from 105 open-source JavaScript and TypeScript projects ([Zamprogno et al., 2022](https://www.cs.ubc.ca/~rtholmes/papers/tse_2022_zamprogno.pdf)) found that developer-written assertions, although numerous, are simple: the median test case contains a single assertion, and most assertions use a single operator. Almost all fell into twelve categories, with equality the most common at roughly 39%, followed by boolean, inclusion, length, and existence checks like the ones above. The same study found that nearly a quarter of the equality checks could have been written with a more specific operator that would read more clearly and fail more informatively. Two lessons carry over to your own tests: keep individual assertions simple, and prefer the operator that names what you mean.
+These categories are not arbitrary. A study of 33,873 assertions drawn from 105 open-source JavaScript and TypeScript projects ([Zamprogno et al., 2022](https://www.cs.ubc.ca/~rtholmes/papers/tse_2022_zamprogno.pdf)) found that developer-written assertions, although many, are simple: the median test case contains a single assertion, and most assertions use a single operator. Almost all fell into twelve categories, with equality the most common at roughly 39%, followed by boolean, inclusion, length, and existence checks like the ones above. The same study found that nearly a quarter of the equality checks could have been written with a more specific operator that would read more clearly and fail more informatively. Two lessons carry over to your own tests: keep individual assertions simple, and prefer the operator that names what you mean.
 </details>
 -->
 
@@ -752,7 +752,7 @@ function canPlay(viewer: Viewer, title: Title): boolean {
 }
 ```
 
-This version has four branches. A suite that checks an unpublished title, a premium title for a premium viewer, a premium title for a free viewer, and a published free title gets 100% coverage. But the code is wrong: a title that is not licensed in the viewer's region can be judged playable.
+This version has four branches. A suite that checks an unpublished title, a premium title for a premium viewer, a premium title for a free viewer, and a published free title gets 100% coverage. But the code is wrong. A title that is not licensed in the viewer's region can still be judged playable.
 
 Coverage cannot reveal this fault, because the problem is a missing branch. Coverage measures the code you wrote, and cannot tell you that the specification needs more. Structure-based testing adds to specification-based testing and cannot replace it, because only the specification says what the code ought to do.
 
@@ -803,7 +803,7 @@ function canPlay(viewer: Viewer, title: Title): boolean {
 }
 ```
 
-The assumption is wrong: `t2` is not published, yet it is now judged playable. The change looks harmless, and a quick manual check on a published title would pass. The test suite catches it immediately. The test `"an unpublished title is hidden"` gives a catalogue holding only `t2` and expects nothing back, and the changed version returns `[t2]`. The several-titles test fails too, because a premium viewer now sees three titles instead of two.
+The assumption is wrong. Although `t2` is not published, it is now judged playable. The change looks harmless, and a quick manual check on a published title would pass. The test suite catches it immediately. The test `"an unpublished title is hidden"` gives a catalogue holding only `t2` and expects nothing back, and the changed version returns `[t2]`. The several-titles test fails too, because a premium viewer now sees three titles instead of two.
 
 So far, the tests you have written helped you get an implementation right. Catching regressions is their second job, and over the life of a program it is the more important one. Re-running the whole suite after every change, even one that looks harmless, makes it safe to keep changing a program, and the effort of writing tests is repaid each time someone touches the code.
 

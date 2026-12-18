@@ -267,7 +267,7 @@ And if we run the tests again:
       Received: 14
 ```
 
-Four tests pass, but the last fails. The failure report tells us exactly where to look: `lateFee(30)` produced `14`. Re-reading the specification reveals the problem: our implementation handles the grace period and the per-day charge, but we forgot the maximum entirely. The fix adds the missing behaviour:
+Four tests pass, but the last fails. The failure report shows that `lateFee(30)` produced `14`, which points us in the right direction. Re-reading the specification reveals the problem: our implementation handles the grace period and the per-day charge, but we forgot the maximum entirely. The fix adds the missing behaviour:
 
 ```typescript
 function lateFee(daysLate: number): number {
@@ -333,7 +333,7 @@ The tests did not change. They were correct all along, because they were written
 <details class="tooltip deep-dive">
 <summary>Tests as Executable Specifications</summary>
 
-A test suite written before the implementation acts as an _executable specification_: a precise, runnable description of the intended behaviour. This is more useful than a written description alone, because the computer can check whether your implementation matches it, every time you run the suite.
+A test suite written before the implementation is an _executable specification_: a precise, runnable description of the intended behaviour. This is more useful than a written description alone, because the computer can check whether your implementation matches it, every time you run the suite.
 </details>
 
 <!--

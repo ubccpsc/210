@@ -194,7 +194,7 @@ public add(guestId: string): void {
 }
 ```
 
-The early return protects the duplicate invariant: now, inviting someone already present changes nothing. The `throw` protects the capacity invariant. The method's contract says the caller is responsible for checking space by calling `isFull` first, so reaching `add` on a full list is a programmer error, and `add` throws on the [precondition violation](../part1/07_errors#throwing-on-a-precondition-violation). `add` uses several helpers, which report on the state without exposing it:
+The early return protects the duplicate invariant. Now, inviting someone already present changes nothing. The `throw` protects the capacity invariant. The method's contract says the caller is responsible for checking space by calling `isFull` first, so reaching `add` on a full list is a programmer error, and `add` throws on the [precondition violation](../part1/07_errors#throwing-on-a-precondition-violation). `add` uses several helpers, which report on the state without exposing it:
 
 ```typescript
 // Note: this code should exist within the `GuestList`
@@ -468,7 +468,7 @@ tickets.size;                 // 2
 
 Because `get` may return `undefined`, its result type is `number | undefined`, and the compiler requires the missing-key case to be handled before the value is used.
 
-A plain object can also serve as a small table from string keys to values. Its type is written with an _index signature_: `{ [guestId: string]: number }` reads as "any string key maps to a number":
+A plain object can also be used as a small table that maps from string keys to values. Its type is written with an _index signature_: `{ [guestId: string]: number }` reads as "any string key maps to a number":
 
 ```typescript
 const tickets: { [guestId: string]: number } = {};
