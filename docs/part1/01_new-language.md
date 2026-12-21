@@ -568,7 +568,7 @@ What is new is mostly enforcement and form. We write types into the program and 
 <details class="tooltip exercise">
   <summary>Exercise: Battery Status</summary>
 
-_Note: End-of-chapter exercises will contain hints hidden like so: <span class="hint">hello I'm a hint!</span>. In general, these hints hide design decisions that, by the end of the course, we expect you to be able to make on your own. However, if you are going through the exercise for the first time and want coding practice, you can reveal the hints._
+_Note: End-of-chapter exercises will contain hints hidden like so: <span class="hint">hello I'm a hint!</span>. In general, these hints hide design decisions that, by the end of the course, we expect you to be able to make on your own. However, if you are going through the exercise for the first time and want coding practice, you can reveal the hints by clicking on them._
 
 Put this chapter's pieces together on a new problem: a typed function, an `if`/`return` chain, and a test.
 
