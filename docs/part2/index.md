@@ -54,19 +54,19 @@ Part 2 covers three connected themes.
 
 #### Building Abstractions
 
-1. [Building Abstractions with Classes](./01_abstraction) introduces classes as the direct language support for bundling state with the operations that maintain it.
-2. [Decomposing Systems into Cohesive Classes](./02_decomposition) shows how to split a system into classes and responsibilities that belong together.
+1. [Building Abstractions with Classes](./10_abstraction) introduces classes as the direct language support for bundling state with the operations that maintain it.
+2. [Decomposing Systems into Cohesive Classes](./11_decomposition) shows how to split a system into classes and responsibilities that belong together.
 
 #### Hiding What Can Change
 
-3. [Encapsulating What Varies](./03_encapsulation) uses access control to keep a representation private, so the invariant that makes an object meaningful cannot be broken from outside.
-4. [Preserving Implementation Freedom with Abstract Values](./04_flexibility) treats the freedom to change an implementation as something a design can lose, showing how a careless comparison gives it away, and how immutable values and generic classes extend it beyond the representation.
-5. [Defining Boundaries with Interfaces](./05_boundaries) establishes narrow contracts that let clients depend on a stable shape rather than on a concrete implementation.
+3. [Encapsulating What Varies](./12_encapsulation) uses access control to keep a representation private, so the invariant that makes an object meaningful cannot be broken from outside.
+4. [Preserving Implementation Freedom with Abstract Values](./13_flexibility) treats the freedom to change an implementation as something a design can lose, showing how a careless comparison gives it away, and how immutable values and generic classes extend it beyond the representation.
+5. [Defining Boundaries with Interfaces](./14_boundaries) establishes narrow contracts that let clients depend on a stable shape rather than on a concrete implementation.
 
 #### Designing for Growth
 
-6. [Extending Behaviour Through Polymorphism](./06_extension) uses inheritance and overriding to let related classes share behaviour while varying the parts that differ, and weighs inheritance against composition.
-7. [Growing Systems with the Open/Closed Principle](./07_ocp) brings the design ideas together, adds the Dependency Inversion Principle, and shows how polymorphism lets software grow by adding new code instead of rewriting code that already works.
+6. [Extending Behaviour Through Polymorphism](./15_extension) uses inheritance and overriding to let related classes share behaviour while varying the parts that differ, and weighs inheritance against composition.
+7. [Growing Systems with the Open/Closed Principle](./16_ocp) brings the design ideas together, adds the Dependency Inversion Principle, and shows how polymorphism lets software grow by adding new code instead of rewriting code that already works.
 
 ## Toward [Part 3](../part3/index): Evolution
 

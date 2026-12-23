@@ -173,7 +173,7 @@ CPSC 110 allowed a similar approach. A structure's fields could hold functions, 
 ```
 </details>
 
-Removing the `balance` property solves the preservation problem: nobody outside can reach `balance`. But it introduces a new problem. The operations themselves can no longer access a `balance` property either, which they need to do their job. We need a `balance` that only the operations can reach.
+Removing the `balance` property solves the preservation problem, because nobody outside can reach `balance` anymore. But it introduces a new problem. The operations themselves can no longer access a `balance` property either, which they need to do their job. We need a `balance` that only the operations can reach.
 
 ## Hiding State with a Closure
 
@@ -483,7 +483,7 @@ The operations and the balance coexist inside the closure. Because only the oper
             v  
     +--------------------------------------------+
     |    +------------------+                    |
-    |    | balance: number  |                    |
+    |    | balance꞉ number  |                    |
     |    +------------------+                    |
     |                                            |
     |  deposit(..)  withdraw(..)  getBalance()   |

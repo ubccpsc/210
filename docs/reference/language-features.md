@@ -18,6 +18,7 @@ The chapters deliberately leave these features out of their examples, and mentio
 * `switch`
 * The ternary operator
 * `break` and `continue`
+* `assert`
 
 ## Type Inference
 
@@ -78,7 +79,7 @@ const partial = { name: "Bob" };
 const bad: User = partial;       // error: property 'email' is missing
 ```
 
-We leave this out because it is atypical. Most statically typed languages, Java and C# among them, work the other way: a value belongs to a type only if it was declared to, which is called _nominal_ typing. TypeScript's behaviour follows from JavaScript, where an object is simply a collection of properties and nothing records which type it was meant to be. Building your intuition on the structural rule would not transfer to the next language you learn. It also has a consequence we would rather not rely on: a class can satisfy an interface without ever declaring that it implements it. The textbook always writes `implements` regardless, because declaring the intent makes it visible to a reader. [Chapter 14](../part2/05_boundaries#implementing-the-contract) notes this in a deep dive when it introduces `implements`.
+We leave this out because it is atypical. Most statically typed languages, Java and C# among them, work the other way: a value belongs to a type only if it was declared to, which is called _nominal_ typing. TypeScript's behaviour follows from JavaScript, where an object is simply a collection of properties and nothing records which type it was meant to be. Building your intuition on the structural rule would not transfer to the next language you learn. It also has a consequence we would rather not rely on: a class can satisfy an interface without ever declaring that it implements it. The textbook always writes `implements` regardless, because declaring the intent makes it visible to a reader. [Chapter 14](../part2/14_boundaries#implementing-the-contract) notes this in a deep dive when it introduces `implements`.
 
 ## `enum`
 
@@ -116,7 +117,7 @@ value = "thirty";            // allowed: any accepts anything
 value.toUpperCase();         // allowed at compile time; crashes at runtime if value is a number
 ```
 
-We never write `any` in this course, because it discards exactly the guarantee the type checker provides. The type checker is the mechanism that turns a promise into an enforced constraint, and `any` opts a value out of it while still looking like a type annotation. It also spreads: a value typed `any` makes every expression derived from it unchecked too, so a single `any` can quietly disable checking across a whole calculation. `any` exists so that large untyped JavaScript codebases can adopt TypeScript gradually, which is a real need and not one you have. When you are tempted to reach for it, the useful question is the modelling question from [Chapter 2](../part1/02_model-types#modelling-data): what _are_ the values this name can hold? [Chapter 18](../part3/02_consuming_data#json-and-the-type-hole) explains how `any` still enters your code through `JSON.parse`, and how `unknown` replaces it.
+We never write `any` in this course, because it discards exactly the guarantee the type checker provides. The type checker is the mechanism that turns a promise into an enforced constraint, and `any` opts a value out of it while still looking like a type annotation. It also spreads: a value typed `any` makes every expression derived from it unchecked too, so a single `any` can quietly disable checking across a whole calculation. `any` exists so that large untyped JavaScript codebases can adopt TypeScript gradually, which is a real need and not one you have. When you are tempted to reach for it, the useful question is the modelling question from [Chapter 2](../part1/02_model-types#modelling-data): what _are_ the values this name can hold? [Chapter 18](../part3/18_consuming-data#json-and-the-type-hole) explains how `any` still enters your code through `JSON.parse`, and how `unknown` replaces it.
 
 ## Tuple Return Types
 
@@ -252,7 +253,7 @@ if (channel instanceof SmsNotifier) {
 
 We leave it out because it reduces the benefits of the designs introduced in Chapters 14 and 15. A series of `instanceof` statements checking which implementations of an interface is really a tag switch with a different syntax: the caller asks which concrete class it was handed and branches on the answer. This introduces a dependency on concrete types that Chapter 17 warns about, and the shape that the Open/Closed Principle replaces in Chapter 16. When behaviour has to differ by kind, the difference belongs in a method that each class implements, so dispatch does the branching and no caller has to ask.
 
-There are two places where these are less problematic, both of them cases where the type system has lost track of a value rather than a design having failed to commit. The first is a `catch` block, where the caught value has no useful type because anything at all can be thrown, so a handler that wants to read an error's `message` has to establish first that it has one. [Chapter 8](../part1/08_errors#catching-an-exception) sidesteps this by logging the whole caught value, but real handlers often need the narrowing. The second is the edge of the program, where data arrives from a file or a service and nothing about its type has been checked yet, which is a subject of [Chapter 18](../part3/02_consuming_data#json-and-the-type-hole).
+There are two places where these are less problematic, both of them cases where the type system has lost track of a value rather than a design having failed to commit. The first is a `catch` block, where the caught value has no useful type because anything at all can be thrown, so a handler that wants to read an error's `message` has to establish first that it has one. [Chapter 7](../part1/07_errors#catching-an-exception) sidesteps this by logging the whole caught value, but real handlers often need the narrowing. The second is the edge of the program, where data arrives from a file or a service and nothing about its type has been checked yet, which is a subject of [Chapter 18](../part3/18_consuming-data#json-and-the-type-hole).
 
 ## `switch`
 
@@ -271,7 +272,7 @@ switch (light) {
 }
 ```
 
-Every `switch` can be written as the `if`/`else if` chain from Chapter 1, so it adds a second construct for a job you can already do. It also brings a failure mode of its own: a case that omits `break` falls through into the next one and runs it too, which is legal, occasionally intended, and a classic source of bugs. The deeper reason is that a `switch` on a tag is usually a design smell rather than a syntax choice. [Chapter 15](../part2/06_extension#replacing-branches) replaces exactly this shape with polymorphism, where each case becomes a class carrying its own behaviour and the branching disappears, so we would rather you learn to recognize the shape than get comfortable writing it.
+Every `switch` can be written as the `if`/`else if` chain from Chapter 1, so it adds a second construct for a job you can already do. It also brings a failure mode of its own: a case that omits `break` falls through into the next one and runs it too, which is legal, occasionally intended, and a classic source of bugs. The deeper reason is that a `switch` on a tag is usually a design smell rather than a syntax choice. [Chapter 15](../part2/15_extension#replacing-branches) replaces exactly this shape with polymorphism, where each case becomes a class carrying its own behaviour and the branching disappears, so we would rather you learn to recognize the shape than get comfortable writing it.
 
 ## The Ternary Operator
 
@@ -307,4 +308,22 @@ for (const song of songs) {
 }
 ```
 
-Both are convenient, and occasionally a `break` really is the clearest way to stop a search. We leave them out because a loop whose exit conditions all appear in its header is easier to reason about: you can read the header and know when the loop ends, without scanning the body for the statements that might end it early. Each `break` or `continue` also adds a path through the loop, and Chapter 9 asks you to enumerate those paths in order to judge whether a suite covers them. In most cases where you would reach for one, the array operations from Chapter 5 express the intent directly: `find` stops at the first match, and `filter` skips the elements you do not want.
+Both are convenient, and occasionally a `break` really is the clearest way to stop a search. We leave them out because a loop whose exit conditions all appear in its header is easier to reason about: you can read the header and know when the loop ends, without scanning the body for the statements that might end it early. Each `break` or `continue` also adds a path through the loop, and Chapter 8 asks you to enumerate those paths in order to judge whether a suite covers them. In most cases where you would reach for one, the array operations from Chapter 5 express the intent directly: `find` stops at the first match, and `filter` skips the elements you do not want.
+
+## `assert`
+
+`assert` comes from Node's `node:assert` module rather than from the language. It checks a condition while the program runs and throws an error when the condition is false:
+
+```typescript
+import assert from "node:assert/strict";
+
+assert(daysLate >= 0, "daysLate must not be negative");
+```
+
+The same check written with the statements of [Chapter 7](../part1/07_errors#throwing-on-a-precondition-violation) is an `if` that throws:
+
+```typescript
+if (daysLate < 0) {
+    throw new Error("daysLate must not be negative");
+}
+```

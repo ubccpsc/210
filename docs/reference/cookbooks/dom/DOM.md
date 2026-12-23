@@ -148,7 +148,7 @@ A misspelled selector does not result in a compile error. It will not match anyt
 
 The type in angle brackets after `querySelector` specifies which [element type](#elements-are-objects) you expect. The compiler takes your word for it and does not compare it with the page, so it is up to you to specify the type that matches the tag.
 
-A DOM element the program needs to function should be checked for once. This helper finds an element or throws, using the exceptions from [Chapter 8](../../../part1/08_errors#throwing-an-exception):
+A DOM element the program needs to function should be checked for once. This helper finds an element or throws, using the exceptions from [Chapter 7](../../../part1/07_errors#throwing-an-exception):
 
 ```typescript
 /**
@@ -189,13 +189,13 @@ const typed: string | undefined = document.querySelector<HTMLInputElement>("#thr
 
 The operator can be repeated. `item.parentElement?.parentElement` gives the element two levels above `item`, and stops with `undefined` at the first level that is missing.
 
-The result type always includes `undefined`, so the absent case still has to be handled by the code that uses the result. For an element the program cannot work without, `requireElement` is the better choice, because its error names the selector that did not match as expected. [Chapter 19](../../../part3/03_api_design#easy-to-use-hard-to-misuse) returns to `?.` with optional properties.
+The result type always includes `undefined`, so the absent case still has to be handled by the code that uses the result. For an element the program cannot work without, `requireElement` is the better choice, because its error names the selector that did not match as expected. [Chapter 19](../../../part3/19_api-design#easy-to-use-hard-to-misuse) returns to `?.` with optional properties.
 
 </details>
 
 ### Reading User Input
 
-An input's `value` is a string, independent of what the user typed. A user who types `5` has entered the string `"5"`, and a user who types nothing has entered `""`. Turning that into a number is the conversion described in [Chapter 7](../../../part1/07_async#converting-text-to-numbers), with the same checks:
+An input's `value` is a string, independent of what the user typed. A user who types `5` has entered the string `"5"`, and a user who types nothing has entered `""`. Turning that into a number is the conversion described in [Chapter 9](../../../part1/09_async#converting-text-to-numbers), with the same checks:
 
 ```typescript
 /**
@@ -290,7 +290,7 @@ A page does its work in response to what the user does. This section covers regi
 
 ### Responding to Events
 
-A page's script does not run from top to bottom and then finish. It runs once when the page loads, and in that run it configures the page and registers actions (callbacks) that respond to user input. After that, code runs only when something happens: the user clicks, types, or picks an option. [Chapter 7](../../../part1/07_async#callbacks) describes the mechanism. Each of these raises an event, and the browser runs the callbacks registered for it when its thread is free.
+A page's script does not run from top to bottom and then finish. It runs once when the page loads, and in that run it configures the page and registers actions (callbacks) that respond to user input. After that, code runs only when something happens: the user clicks, types, or picks an option. [Chapter 9](../../../part1/09_async#callbacks) describes the mechanism. Each of these raises an event, and the browser runs the callbacks registered for it when its thread is free.
 
 `addEventListener` registers a callback for one kind of event on one element:
 
@@ -412,7 +412,7 @@ this.refresh.addEventListener("click", (): void => {
 
 ### Repeating on a Timer
 
-`setTimeout`, from [Chapter 7](../../../part1/07_async#callbacks), runs a callback once. `setInterval` runs one repeatedly, and returns a handle that `clearInterval` uses to stop it:
+`setTimeout`, from [Chapter 9](../../../part1/09_async#callbacks), runs a callback once. `setInterval` runs one repeatedly, and returns a handle that `clearInterval` uses to stop it:
 
 ```typescript
 const handle = setInterval((): void => {
@@ -480,7 +480,7 @@ describe("StationDisplay", () => {
 });
 ```
 
-The `beforeEach` gives every test a new page and a new `StationDisplay`, as [Chapter 9](../../../part1/09_validation#shared-setup) recommends, so that each test case is independent of the others. Setting up the page is the one place these tests assign to `innerHTML`, since the string is the page's own HTML.
+The `beforeEach` gives every test a new page and a new `StationDisplay`, as [Chapter 8](../../../part1/08_validation#shared-setup) recommends, so that each test case is independent of the others. Setting up the page is the one place these tests assign to `innerHTML`, since the string is the page's own HTML.
 
 The helpers come from two libraries the labs install:
 

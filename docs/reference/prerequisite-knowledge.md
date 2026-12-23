@@ -107,7 +107,7 @@ Much of Part 1 and Part 2 is about what to do when that discipline is not enough
 
 - [Checking Invariants](../part1/03_checking-invariants) sorts out which constraints a type can enforce and what to do about the rest. A checked type still cannot express an interval, a non-empty list, or a relationship between two fields.
 - [Maintaining Invariants](../part1/04_maintaining-invariants) routes creation through a constructor that validates.
-- [Encapsulating What Varies](../part2/03_encapsulation) hides the representation so that outside code cannot reach past the operations you provide.
+- [Encapsulating What Varies](../part2/12_encapsulation) hides the representation so that outside code cannot reach past the operations you provide.
 
 Taken together, they trade programmer discipline for language enforcement.
 
@@ -117,7 +117,7 @@ The _wish list_ is a habit, not a language feature. When a function needs a help
 
 This lets you work on one detail at a time. It also means that while the helper is unwritten, its signature and purpose are all anyone can rely on: a contract standing in advance of an implementation.
 
-This textbook uses the idea in three ways. [Defining Boundaries with Interfaces](../part2/05_boundaries) makes that arrangement permanent and enforced. [Designing APIs to Provide Data and Services](../part3/03_api_design) turns the contract outward, to readers who are strangers rather than yourself an hour later. And [Adding New Features](../part3/06_new_features) uses it in reverse, as the discipline for reading an unfamiliar system.
+This textbook uses the idea in three ways. [Defining Boundaries with Interfaces](../part2/14_boundaries) makes that arrangement permanent and enforced. [Designing APIs to Provide Data and Services](../part3/19_api-design) turns the contract outward, to readers who are strangers rather than yourself an hour later. And [Adding New Features](../part3/22_new-features) uses it in reverse, as the discipline for reading an unfamiliar system.
 
 ## Constructing: From Description to Code
 
@@ -141,7 +141,7 @@ The first is that structure is derivable. When you do not know how to start, loo
 
 The second is that the dependency runs both ways. If every function's shape comes from a data definition, then changing that definition means revisiting every function derived from it, however unrelated they are to your reason for the change. 
 
-In CPSC 110 this was tedious. In CPSC 210 it is one of the central design concerns of the course, and we call it coupling. [Coupling and Dependencies](../part3/01_coupling) describes the same effect between classes rather than between functions and data definitions.
+In CPSC 110 this was tedious. In CPSC 210 it is one of the central design concerns of the course, and we call it coupling. [Coupling and Dependencies](../part3/17_coupling) describes the same effect between classes rather than between functions and data definitions.
 
 ### Arbitrary-Sized Information
 
@@ -214,7 +214,7 @@ CPSC 110 also provides a family of checks, and the idea behind the family is tha
 (check-error (require-section cat "missing") "no section with id")
 ```
 
-A number is close enough; a value is one of several; an expression must fail. Choosing the check that says what you mean matters most when a test fails, because the report then names the problem rather than showing an inequality you have to interpret. [Chapter 9](../part1/09_validation) has a much larger vocabulary of the same kind, and goes on to ask how you judge whether a suite checks comprehensively enough.
+A number is close enough; a value is one of several; an expression must fail. Choosing the check that says what you mean matters most when a test fails, because the report then names the problem rather than showing an inequality you have to interpret. [Chapter 8](../part1/08_validation) has a much larger vocabulary of the same kind, and goes on to ask how you judge whether a suite checks comprehensively enough.
 
 ### Signalling Failure
 
@@ -226,7 +226,7 @@ A number is close enough; a value is one of several; an expression must fail. Ch
         [else (find-section catalogue id)]))
 ```
 
-Raising an error is often what should happen when an invariant is violated, and `check-error` was how you tested for it. TypeScript's `throw` is the same idea with more machinery: a thrown error can be caught by any caller above it, and deciding which failures deserve one is a design question rather than a reflex. [Designing for Failure](../part1/08_errors) covers this process.
+Raising an error is often what should happen when an invariant is violated, and `check-error` was how you tested for it. TypeScript's `throw` is the same idea with more machinery: a thrown error can be caught by any caller above it, and deciding which failures deserve one is a design question rather than a reflex. [Designing for Failure](../part1/07_errors) covers this process.
 
 ### Reasoning About What a Program Does
 
@@ -234,7 +234,7 @@ In the teaching languages, a name is bound once. `(define course-name "CPSC 110"
 
 The stepper was a teaching tool, and it was also the first debugger you may have used: when a value came out wrong, stepping showed the point where it stopped being what you expected.
 
-[Debugging Failures and Localizing Faults](../part3/05_debugging) builds upon the stepper, applied under harder conditions, where the program holds state, the stack is deep, and you have to choose where to look.
+[Debugging Failures and Localizing Faults](../part3/21_debugging) builds upon the stepper, applied under harder conditions, where the program holds state, the stack is deep, and you have to choose where to look.
 
 Giving up single binding is the most significant change in Part 1, which is why [Mutation and Side Effects](../part1/06_state-mutation) works through it slowly. Once a name can be reassigned, it can no longer be replaced by "its value", because which value it holds depends on where the program has got to.
 
@@ -246,7 +246,7 @@ Seven ideas from CPSC 121 appear in this textbook, none under their CPSC 121 nam
 
 ### An Invariant Is a Predicate
 
-The invariants in this textbook are quantified statements, written in English. "No guest appears more than once", from the guest list in [Encapsulating What Varies](../part2/03_encapsulation), is a claim about all pairs of guests: no two have the same id. A precondition is a predicate over a function's arguments, and a postcondition is a predicate over its result.
+The invariants in this textbook are quantified statements, written in English. "No guest appears more than once", from the guest list in [Encapsulating What Varies](../part2/12_encapsulation), is a claim about all pairs of guests: no two have the same id. A precondition is a predicate over a function's arguments, and a postcondition is a predicate over its result.
 
 Two points from CPSC 121 matter in practice. First, the negation of "every element satisfies P" is "some element does not satisfy P", not "every element fails P". Get this wrong and your checks and error messages report a different condition from the one that failed.
 
@@ -264,7 +264,7 @@ In practice, this changes the question to ask when reviewing a class: not whethe
 
 ### Choosing a Set Is a Modelling Decision
 
-A `Set` holds each value at most once and can tell you whether a value is in it. [Encapsulating What Varies](../part2/03_encapsulation) changes a guest list from an array to a `Set` because the class was maintaining a uniqueness invariant by hand, and a set enforces that on its own. So choosing between an array and a set is a modelling decision: are order and repetition part of the information, or just a side effect of how it is stored?
+A `Set` holds each value at most once and can tell you whether a value is in it. [Encapsulating What Varies](../part2/12_encapsulation) changes a guest list from an array to a `Set` because the class was maintaining a uniqueness invariant by hand, and a set enforces that on its own. So choosing between an array and a set is a modelling decision: are order and repetition part of the information, or just a side effect of how it is stored?
 
 Sets also underlie testing. Equivalence class partitioning in [Checking Invariants](../part1/03_checking-invariants#deriving-tests) divides the inputs into classes where any member is as good as any other. A partition is disjoint and covering: covering is why one input per class is enough, and disjointness is why the number of classes is the number of tests you need.
 
@@ -272,7 +272,7 @@ Sets also underlie testing. Equivalence class partitioning in [Checking Invarian
 
 Every `if` tests a proposition. In an `if`/`else if` chain, a branch runs only when its own condition holds and every earlier condition failed, so the proposition that guards a branch is a conjunction, even though the code never writes one; the `isB` function in the same chapter writes the conjunction out with `&&`, because its condition has no earlier branch to lean on. This is why the order of the checks in `letterGrade` matters in [Chapter 1](../part1/01_new-language#return-statements).
 
-This view also applies to coverage. [Validating Behaviour](../part1/09_validation#code-coverage) asks for tests that reach every branch, and finding an input that reaches a branch means working backwards from that conjunction to values that make it true. When a branch is never taken, either no test tries those values or no such values exist.
+This view also applies to coverage. [Validating Behaviour](../part1/08_validation#code-coverage) asks for tests that reach every branch, and finding an input that reaches a branch means working backwards from that conjunction to values that make it true. When a branch is never taken, either no test tries those values or no such values exist.
 
 ### Numbers Are Stored, and Storage Is Finite
 
@@ -280,13 +280,13 @@ CPSC 121 covers how numbers are represented in binary. That is why `(11 / 20) * 
 
 ### A Stateful Object Is a Machine With States
 
-CPSC 121 introduces finite automata: a finite set of states, transitions driven by input, and distinguished accepting states. An object that holds state has the same structure. [Asynchronous Effects and Time](../part1/07_async) has a direct example: a promise has exactly three states and settles once and only once. Fulfilled and rejected have no outgoing transitions, which is why a settled promise cannot change.
+CPSC 121 introduces finite automata: a finite set of states, transitions driven by input, and distinguished accepting states. An object that holds state has the same structure. [Asynchronous Effects and Time](../part1/09_async) has a direct example: a promise has exactly three states and settles once and only once. Fulfilled and rejected have no outgoing transitions, which is why a settled promise cannot change.
 
 The same view applies to the types in [Mutation and Side Effects](../part1/06_state-mutation) and Part 2. Ask which states a value can be in, which transitions are allowed, and which are one-way, and you get a diagram you can draw and check. An invariant, in these terms, says that no state outside the intended set is reachable.
 
 ### Programs Run on a Machine
 
-The last part of CPSC 121 builds a working computer: memory, the fetch-decode-execute cycle, and Big-O notation for cost. CPSC 210 does no complexity analysis, but it does assume the model underneath: a program is instructions running against a memory hierarchy, and different operations cost wildly different amounts. [Asynchronous Effects and Time](../part1/07_async) depends on that: it traces a file read down through the runtime and the operating system and back. Asynchronous code exists because disk and network access are far slower than memory, so a program cannot afford to stop and wait.
+The last part of CPSC 121 builds a working computer: memory, the fetch-decode-execute cycle, and Big-O notation for cost. CPSC 210 does no complexity analysis, but it does assume the model underneath: a program is instructions running against a memory hierarchy, and different operations cost wildly different amounts. [Asynchronous Effects and Time](../part1/09_async) depends on that: it traces a file read down through the runtime and the operating system and back. Asynchronous code exists because disk and network access are far slower than memory, so a program cannot afford to stop and wait.
 
 ## Reference
 
@@ -345,26 +345,25 @@ There are some significant changes in how we think about computation in CPSC 210
 | Intervals and `Natural` as invariants | [Checking Invariants](../part1/03_checking-invariants) |
 | Examples before implementation | [Checking Invariants](../part1/03_checking-invariants) |
 | Deriving examples from the data definition | [Checking Invariants](../part1/03_checking-invariants) |
-| `check-error` | [Checking Invariants](../part1/03_checking-invariants) |
 | Structures that nothing validated on construction | [Maintaining Invariants](../part1/04_maintaining-invariants) |
 | Closures and hiding state | [Maintaining Invariants](../part1/04_maintaining-invariants) |
 | `map`, `filter`, `foldr` | [Arrays and Iteration](../part1/05_arrays) |
 | Recursive traversal | [Arrays and Iteration](../part1/05_arrays) |
 | Reasoning by substitution | [Mutation and Side Effects](../part1/06_state-mutation) |
 | Scope | [Mutation and Side Effects](../part1/06_state-mutation) |
-| `error` | [Designing for Failure](../part1/08_errors) |
-| The wider family of checks | [Validating Behaviour](../part1/09_validation) |
-| Data and operations kept apart | [Building Abstractions with Classes](../part2/01_abstraction) |
-| Invariants kept by discipline alone | [Encapsulating What Varies](../part2/03_encapsulation) |
-| The wish list as a contract | [Defining Boundaries with Interfaces](../part2/05_boundaries) |
-| Branching over the cases of a type | [Extending Behaviour Through Polymorphism](../part2/06_extension) |
-| The cost of adding a case | [Growing Systems with the Open/Closed Principle](../part2/07_ocp) |
-| Data definitions and the ripple | [Coupling and Dependencies](../part3/01_coupling) |
-| Data you built yourself | [Consuming Data and Services by Using APIs](../part3/02_consuming_data) |
-| Signatures and purpose statements | [Designing APIs to Provide Data and Services](../part3/03_api_design) |
-| Why code never needed cleaning up | [Code Quality and Refactoring](../part3/04_refactoring) |
-| The stepper | [Debugging Failures and Localizing Faults](../part3/05_debugging) |
-| The wish list, in reverse | [Adding New Features](../part3/06_new_features) |
+| `error` and `check-error` | [Designing for Failure](../part1/07_errors) |
+| The wider family of checks | [Validating Behaviour](../part1/08_validation) |
+| Data and operations kept apart | [Building Abstractions with Classes](../part2/10_abstraction) |
+| Invariants kept by discipline alone | [Encapsulating What Varies](../part2/12_encapsulation) |
+| The wish list as a contract | [Defining Boundaries with Interfaces](../part2/14_boundaries) |
+| Branching over the cases of a type | [Extending Behaviour Through Polymorphism](../part2/15_extension) |
+| The cost of adding a case | [Growing Systems with the Open/Closed Principle](../part2/16_ocp) |
+| Data definitions and the ripple | [Coupling and Dependencies](../part3/17_coupling) |
+| Data you built yourself | [Consuming Data and Services by Using APIs](../part3/18_consuming-data) |
+| Signatures and purpose statements | [Designing APIs to Provide Data and Services](../part3/19_api-design) |
+| Why code never needed cleaning up | [Code Quality and Refactoring](../part3/20_refactoring) |
+| The stepper | [Debugging Failures and Localizing Faults](../part3/21_debugging) |
+| The wish list, in reverse | [Adding New Features](../part3/22_new-features) |
 
 ### 121: Revisited
 
@@ -375,9 +374,9 @@ There are some significant changes in how we think about computation in CPSC 210
 | Partitions as disjoint and covering | [Checking Invariants](../part1/03_checking-invariants) |
 | Induction, base case and inductive step | [Maintaining Invariants](../part1/04_maintaining-invariants) |
 | Structural induction over recursive definitions | [Using Types to Model Problems](../part1/02_model-types) |
-| Sets, membership, and uniqueness | [Encapsulating What Varies](../part2/03_encapsulation) |
+| Sets, membership, and uniqueness | [Encapsulating What Varies](../part2/12_encapsulation) |
 | Conditions as propositions | [Learning a New Programming Language](../part1/01_new-language) |
-| Truth tables and satisfying assignments | [Validating Behaviour](../part1/09_validation) |
+| Truth tables and satisfying assignments | [Validating Behaviour](../part1/08_validation) |
 | Binary representation of numbers | [Learning a New Programming Language](../part1/01_new-language) |
-| Finite state machines: states, transitions, and absorbing states | [Asynchronous Effects and Time](../part1/07_async) |
-| The machine underneath the program | [Asynchronous Effects and Time](../part1/07_async) |
+| Finite state machines: states, transitions, and absorbing states | [Asynchronous Effects and Time](../part1/09_async) |
+| The machine underneath the program | [Asynchronous Effects and Time](../part1/09_async) |

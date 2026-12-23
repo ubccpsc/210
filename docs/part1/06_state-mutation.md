@@ -4,7 +4,7 @@ In [Chapter 5](./05_arrays#array-operations), you may have noticed that our arra
 
 The ability to change an existing value is called **mutation**. The syntax that enables mutation is short (most of it is a single `=` sign) but this small syntax change has large consequences for how you think about software.
 
-Mutation introduces the dimension of time into our programs: the answer to "what does this variable hold?" stops being something we can read directly from the source code and becomes a feature of a particular instant in time during the program's execution. No longer can you reason about functions by replacing variable names with values, as you did in mathematics courses. This requires a shift in how we view our programs: we will need to read the static text and simulate the effect of time on the code's behaviour.
+Mutation introduces the dimension of time into our programs: the answer to "what does this variable hold?" stops being something we can read directly from the source code and becomes a feature of a particular instant in time during the program's execution. No longer can you reason about functions by replacing variable names with values, as you did in mathematics courses. This requires a shift in how we view our programs. We will need to read the static text and simulate the effect of time on the code's behaviour.
 
 ## Reassignment
 
@@ -116,7 +116,7 @@ The counters `current` and `longest` are the loop's state: values that survive f
 | Hour 18, 2° | No | 0 | 2 |
 | Hour 21, -2° | Yes | 1 | 2 |
 
-The morning streak of two readings is recorded in `longest`, survives the warm afternoon, and is not beaten by the single freezing reading in the evening. A trace table like this one is a standard tool for understanding stateful code, when programs are small enough. Writing one out by hand is a reliable way to debug: it makes the program's state visible.
+The morning streak of two readings is recorded in `longest`, survives the warm afternoon, and is not beaten by the single freezing reading in the evening. A trace table like this one is a standard tool for understanding stateful code, when programs are small enough. Writing one out by hand is a reliable way to debug, because it makes the program's state visible.
 
 <details class="tooltip deep-dive">
 <summary>Use the Debugger for Larger Programs</summary>
@@ -194,6 +194,107 @@ test("a streak at the end of the day is counted",
 3. Both versions give 2 for `day`. Many readers find the loop easier to follow, because the trace table maps directly onto `current` and `longest`. The `reduce` version makes the reader work out that each returned object is the state after one reading. In exchange, nothing in it is mutated.
 
 </details>
+
+</details>
+
+### `while` Loops
+
+A `for of` loop runs its body once for each element of an array, so the array determines how many passes there are. Some loops have no array to iterate over, so the number of passes can't depend on needing that number.
+
+> As a weather forecaster, I want to estimate how many hours it will be until the temperature is no longer below freezing, so that I can tell road crews when to expect a thaw.
+
+A `while` loop repeats its body for as long as a condition holds:
+
+```typescript
+/**
+ * Estimates how many whole hours pass before a temperature is no
+ * longer below freezing, when it rises by the same amount every hour.
+ *
+ * Precondition: risePerHour > 0.
+ *
+ * @param {number} tempCelsius the temperature now.
+ * @param {number} risePerHour the degrees the temperature rises each hour.
+ * @returns {number} the number of hours until the temperature is at least 0.
+ */
+function hoursToThaw(tempCelsius: number, risePerHour: number): number {
+    let temp: number = tempCelsius; // the estimated temperature after `hours` hours
+    let hours: number = 0;
+
+    while (temp < 0) {
+        temp = temp + risePerHour;
+        hours = hours + 1;
+    }
+    return hours;
+}
+```
+
+<details class="tooltip ts-tips">
+<summary><code>while</code> Loops</summary>
+
+A `while` loop of the form:
+
+```typescript
+while (<condition>) {
+    <statement-1>;
+    <statement-2>;
+}
+```
+is a statement that executes as follows:
+
+1. Evaluates `<condition>`. If it is `false`, the loop ends, and execution continues with the statement after the loop.
+2. Otherwise, runs the statements in the body of the loop in order, then returns to step 1.
+
+The condition is evaluated before every pass, including the first, so the body of a `while` loop may run zero times.
+
+</details>
+
+`temp` and `hours` are the loop's state, as `current` and `longest` were in `longestFreezingStreak`. A trace of `hoursToThaw(-4, 1.5)` shows the condition being evaluated before each pass:
+
+| `temp` before | `temp < 0`? | `temp` after | `hours` after |
+|---|---|---|---|
+| -4 | Yes | -2.5 | 1 |
+| -2.5 | Yes | -1 | 2 |
+| -1 | Yes | 0.5 | 3 |
+| 0.5 | No | the loop ends | |
+
+```typescript
+test("a cold morning thaws in three hours",
+    checkExpect(() => hoursToThaw(-4, 1.5), 3)
+);
+
+test("a temperature above freezing needs no hours",
+    checkExpect(() => hoursToThaw(3, 1.5), 0)
+);
+```
+
+In the second test, the condition is `false` the first time it is evaluated so the body never runs and the function returns `0`.
+
+A `for of` loop always ends, because an array has a last element. A `while` loop ends only if its body eventually makes the condition `false`. With a `risePerHour` of `0`, a below-freezing `temp` would never change and the loop would never end. A loop that cannot end is called an **infinite loop**, and the program runs until someone stops it. The precondition `risePerHour > 0` rules this out, because every pass then moves `temp` closer to `0`. When you write a `while` loop, it is important to ensure that every pass brings its condition closer to `false`.
+
+<details class="tooltip ts-tips">
+<summary>Index-Based <code>for</code> Loops</summary>
+
+A `while` loop that counts has three parts: a variable with a starting value, a condition on that variable, and an update at the end of every pass. This loop visits the indexes of `day` in order:
+
+```typescript
+let i: number = 0;
+while (i < day.length) {
+    // use day[i]
+    i = i + 1;
+}
+```
+
+An index-based `for` statement provides this in a structured form:
+
+```typescript
+for (let i: number = 0; i < day.length; i = i + 1) {
+    // use day[i]
+}
+```
+
+The two loops do the same work. The condition is evaluated before every pass, and the update runs after every pass. This kind of loop is sometimes called a traditional or C-style `for` loop, and its update is often written `i++`, which means `i = i + 1`.
+
+`for of` is generally preferred for visiting the elements of an array. Use the index-based `for` when the body needs the value of `i`, for example to compare `day[i]` with its neighbour `day[i - 1]` or if you need to do something less common like iterating backwards (e.g., using `i--` instead of `i++`).
 
 </details>
 
@@ -341,14 +442,14 @@ test("the change reaches back into the original array",
 );
 ```
 
-The array was copied, but the readings were not. A copy that duplicates only the top level and shares everything beneath it is called a _shallow copy_, and [Chapter 12](../part2/03_encapsulation#when-references-escape) returns to it when the question becomes how to hand data out safely.
+The array was copied, but the readings were not. A copy that duplicates only the top level and shares everything beneath it is called a _shallow copy_, and [Chapter 12](../part2/12_encapsulation#when-references-escape) returns to it when the question becomes how to hand data out safely.
 
 <details class="tooltip deep-dive">
 <summary>References Are Pointers (a Preview of CPSC 213)</summary>
 
 Concretely, the box holds a **memory address**. Every object lives somewhere in the computer's memory, and a reference is the number of the location where that object begins. The "arrow" in our box picture is the runtime following the address to the object.
 
-C, the language at the centre of CPSC 213, makes all of this explicit. Its references are called **pointers**, a pointer's numeric value can be printed, compared, and even used in arithmetic, and the language has dedicated operators for taking an address (`&x`) and for following one (`*p`). TypeScript runs on the same machinery but hides it completely: you cannot observe an address, manufacture one, or do arithmetic on one. Everything this chapter says about sharing and aliasing is the visible behaviour of that hidden machinery.
+C, the language at the centre of CPSC 213, makes all of this explicit. Its references are called **pointers**, a pointer's numeric value can be printed, compared, and even used in arithmetic, and the language has dedicated operators for taking an address (`&x`) and for following one (`*p`). TypeScript runs on the same machinery but hides it completely, so you cannot observe an address, manufacture one, or do arithmetic on one. Everything this chapter says about sharing and aliasing is the visible behaviour of that hidden machinery.
 
 The other thing C makes explicit is memory management. In this course we never think about where objects live or when their memory is reclaimed. In C, the programmer asks for memory when creating an object (`malloc`) and must announce when the program is finished with it (`free`), because nothing else will. Both directions of mistake are serious: freeing too early leaves _dangling pointers_, aliases to memory that may already be reused for something unrelated, and forgetting to free _leaks_ memory that can never be recovered while the program runs. Many serious security vulnerabilities in widely used software come from these mistakes.
 
@@ -489,13 +590,8 @@ The three cases side by side:
 
 Here is a visual representation of this distinction:
 
-<!---- CL: ditaa interprets : as a contol character, using ∶ instead ---->
-<!---- CL: unfortunately that replacement doesn't work within ditaa boxes
-       because it is slightly different width. ꞉ might work, but doesn't
-       render in vitepress. Fine, use ;        --->
-
 ```ditaa
- Primitive argument; the parameter is a separate copy.
+ Primitive argument꞉ the parameter is a separate copy.
 
     caller            function
     +------+          +------+
@@ -504,7 +600,7 @@ Here is a visual representation of this distinction:
     (independent; changing one cannot affect the other)
 
 
- Object argument; the parameter copies the arrow, not the object.
+ Object argument꞉ the parameter copies the arrow, not the object.
 
     caller  ---+
                |
@@ -582,14 +678,14 @@ Scope governs names, not objects. In TypeScript, an object lives as long as anyt
 <details class="tooltip deep-dive">
 <summary>Object Lifetimes and Garbage Collection</summary>
 
-An object's lifetime is determined by _reachability_, not scope. An object lives as long as some chain of references, starting from a live variable, leads to it. When the last reference is gone, the object can never be observed again, and the runtime reclaims its memory automatically, a mechanism called **garbage collection**. This is why TypeScript programs never explicitly destroy objects.
+An object's lifetime is determined by _reachability_. An object lives as long as some chain of references, starting from a live variable, leads to it, even after the scope that created it has ended. When the last reference is gone, the object can never be observed again, and the runtime reclaims its memory automatically, a mechanism called **garbage collection**. This is why TypeScript programs never explicitly destroy objects.
 
 </details>
 
 <details class="tooltip deep-dive">
 <summary>Mutability, Immutability, and Program Complexity</summary>
 
-A value that can never change after creation is called **immutable**, and much of this chapter's difficulty disappears when data is immutable. Aliasing causes problems only because some code can change the shared object: two arrows pointing at an object that nobody can change behave exactly like two private copies, so the copy-versus-reference distinction stops affecting what a program computes. A reader can treat every immutable value as a fact rather than a state: learn it once and rely on it anywhere, in any order. ISL had this property everywhere. With no mutation in the language, every value was a fact, which is part of why the substitution model worked and why no chapter before this one needed a trace table.
+A value that can never change after creation is called **immutable**, and much of this chapter's difficulty disappears when data is immutable. Aliasing causes problems only because some code can change the shared object: two arrows pointing at an object that nobody can change behave exactly like two private copies, so the copy-versus-reference distinction stops affecting what a program computes. A reader can treat every immutable value as a fact rather than a state, something to learn once and rely on anywhere, in any order. ISL had this property everywhere. With no mutation in the language, every value was a fact, which is part of why the substitution model worked and why no chapter before this one needed a trace table.
 
 Mutability provides efficient updates and direct modelling of change, at the cost of requiring this reasoning. Every alias to a mutable object is a potential writer, so the effort of understanding a value grows with the number of places that can reach it, and the order of operations starts to matter. The complexity is real enough that much of professional practice is organised around limiting it: declaring everything `const`, preferring operations like `map` and `filter` that return new values, and designing types whose instances are never modified after construction. Some languages go further. In Rust, values are immutable unless explicitly marked otherwise, and the compiler restricts shared mutable data.
 
@@ -631,11 +727,11 @@ test("the second reading is shifted by the offset",
 );
 ```
 
-Each check builds its own readings, which repeats the setup. [Chapter 9](./09_validation#richer-test-cases) shows two ways to avoid this: one test can make several checks against the same values, and a test runner can build fresh values before each test.
+Each check builds its own readings, which repeats the setup. [Chapter 8](./08_validation#richer-test-cases) shows two ways to avoid this: one test can make several checks against the same values, and a test runner can build fresh values before each test.
 
 There is one more consequence that we have been building towards in Part 1. The invariants chapters established a practice: validate a value when it is constructed, and rely on the invariant afterwards. Mutation breaks the "afterwards". `reading.hour = 99` is a legal statement that violates the `Reading` invariant long after construction, and aliasing means any part of the program holding a reference can do it, at any time. With mutation, an invariant is no longer established once. It must be preserved by every operation that touches the data.
 
-Keeping that promise requires controlling who is allowed to mutate state at all. [Chapter 4](./04_maintaining-invariants#hiding-state-with-a-closure) already showed one way to do that: hold the invariant-relevant state inside a closure, where no other code can reach it, so there is no reference to alias in the first place. That technique protects data by never handing it out, but the readings in this chapter are passed from function to function because callers need them. [Chapter 12](../part2/03_encapsulation#hiding-the-representation) takes up the general version of the problem, replacing the closure pattern with language syntax that lets data be shared while still restricting who may change it.
+Keeping that promise requires controlling who is allowed to mutate state at all. [Chapter 4](./04_maintaining-invariants#hiding-state-with-a-closure) already showed one way to do that: hold the invariant-relevant state inside a closure, where no other code can reach it, so there is no reference to alias in the first place. That technique protects data by never handing it out, but the readings in this chapter are passed from function to function because callers need them. [Chapter 12](../part2/12_encapsulation#hiding-the-representation) takes up the general version of the problem, replacing the closure pattern with language syntax that lets data be shared while still restricting who may change it.
 
 Until then, we will continue to follow a discipline-based approach:
 

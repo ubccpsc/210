@@ -267,7 +267,7 @@ And if we run the tests again:
       Received: 14
 ```
 
-Four tests pass, but the last fails. The failure report tells us exactly where to look: `lateFee(30)` produced `14`. Re-reading the specification reveals the problem: our implementation handles the grace period and the per-day charge, but we forgot the maximum entirely. The fix adds the missing behaviour:
+Four tests pass, but the last fails. The failure report shows that `lateFee(30)` produced `14`, which points us in the right direction. Re-reading the specification reveals the problem: our implementation handles the grace period and the per-day charge, but we forgot the maximum entirely. The fix adds the missing behaviour:
 
 ```typescript
 function lateFee(daysLate: number): number {
@@ -333,7 +333,7 @@ The tests did not change. They were correct all along, because they were written
 <details class="tooltip deep-dive">
 <summary>Tests as Executable Specifications</summary>
 
-A test suite written before the implementation acts as an _executable specification_: a precise, runnable description of the intended behaviour. This is more useful than a written description alone, because the computer can check whether your implementation matches it, every time you run the suite.
+A test suite written before the implementation is an _executable specification_: a precise, runnable description of the intended behaviour. This is more useful than a written description alone, because the computer can check whether your implementation matches it, every time you run the suite.
 </details>
 
 <!--
@@ -500,28 +500,37 @@ test("renewal is refused when no renewals remain",
 
 The values each check needs are named above the tests rather than inside them, because the body of a test case is a single check.
 
-The second test confirms that a refused renewal produces the result the contract specifies.
+The second test confirms that a refused renewal produces the result the contract specifies. For an `ok: false` result, `checkExpect` checks that the result is an error but does not compare the message, so rewording a message does not break the test.
 
 ### Precondition Violations
 
 What about a call that breaks the precondition: `renew` on a `Loan` whose `renewalsRemaining` is `-1`, or `lateFee(-5)`? These are neither successful nor erroneous outcomes, because the contract says nothing about them. The caller has broken their half of the bargain, and the function makes no promises about how it will respond in these cases. Our `lateFee` returns `1.75` for `lateFee(5.5)`, a number with no meaning under the policy, and the caller has no way to tell that anything went wrong.
 
-A call like this is a bug in the calling code, and it is easier to find if it is reported at the call that caused it. A function can check its own precondition with **`assert`**. An `assert` call takes a condition and a description. If the condition is true, `assert` does nothing and the function continues. If it is false, the program stops immediately and reports the description:
+A call like this is a bug in the calling code. A precondition is a good design when every caller is code you control and can trust to respect it. The doc comment tells each caller what it must guarantee. [Chapter 7](./07_errors#throwing-on-a-precondition-violation) shows how a function can also check its precondition and stop at the call that broke it.
+
+When callers cannot be trusted to respect a restriction, the restriction should not be a precondition. The usual case is a value that arrives from a user, a file, a network, or another system. The function checks the input itself and reports a bad value as an erroneous outcome. Suppose the library records late returns with a scanner that sometimes misreads a date:
 
 ```typescript
-import assert from "node:assert/strict";
-
-function lateFee(daysLate: number): number {
-    assert(daysLate % 1 === 0, "daysLate must be a whole number");
-    assert(daysLate >= 0, "daysLate must not be negative");
-    if (daysLate <= 2) {
-        return 0;
+/**
+ * Computes the late fee for a return recorded by the scanner, which may
+ * have misread the return date.
+ *
+ * Postcondition: returns ok: true with the fee, from 0 to 10, when daysLate
+ * is a whole number and daysLate >= 0; otherwise returns ok: false with an
+ * explanatory error.
+ *
+ * @param {number} daysLate the number of days past the due date, as scanned.
+ * @returns {Result<number, string>} the fee in dollars on success, or an
+ * error explaining why daysLate could not be used.
+ */
+function scannedLateFee(daysLate: number): Result<number, string> {
+    if (daysLate % 1 !== 0) {
+        return { ok: false, error: "daysLate must be a whole number" };
     }
-    const fee: number = 0.5 * (daysLate - 2);
-    if (fee > 10) {
-        return 10;
+    if (daysLate < 0) {
+        return { ok: false, error: "daysLate must not be negative" };
     }
-    return fee;
+    return { ok: true, value: lateFee(daysLate) };
 }
 ```
 
@@ -532,59 +541,29 @@ function lateFee(daysLate: number): number {
 
 </details>
 
-The first condition uses the remainder operator `%` from [Chapter 1](./01_new-language#types-in-typescript): `daysLate % 1` is the remainder after dividing `daysLate` by 1, which is `0` exactly when `daysLate` is a whole number. With these two lines, `lateFee(5.5)` stops with the message `daysLate must be a whole number` instead of returning `1.75`, so the mistake is reported at the call that made it. `renew` could check the `Loan` invariant in the same way.
-
-The condition states what should hold, and the description is printed only when it does not, so the description usually says what went wrong. Note also where `assert` lives. A `checkExpect` sits in `test/` and checks the inputs a test chose. An `assert` sits in the source code in `src/`, and runs on every call to the function, whoever the caller is.
-
-<details class="tooltip ts-tips">
-<summary><code>assert</code></summary>
-
-`assert` is not part of the TypeScript language. In this course we use the standard `assert` function provided by Node, the **runtime environment** (usually just called the runtime) that runs our compiled programs. A source file imports it at the top:
+The first condition uses the remainder operator `%` from [Chapter 1](./01_new-language#types-in-typescript): `daysLate % 1` is the remainder after dividing `daysLate` by 1, which is `0` exactly when `daysLate` is a whole number. Once both checks pass, `daysLate` meets the precondition of `lateFee`, so `scannedLateFee` can call it safely. `scannedLateFee` itself has no precondition: the restriction that `lateFee` leaves to its callers appears in the postcondition of `scannedLateFee`, where it is tested like any other outcome:
 
 ```typescript
-import assert from "node:assert/strict";
-```
-
-The description is optional: `assert(daysLate >= 0)` also works, but when it fails it reports only the expression that was false, not what the failure means. [Chapter 8](./08_errors#throwing-an-exception) shows how `assert` stops the program, using a mechanism called an exception.
-
-</details>
-
-An `assert` call is part of what the function does, so it can be tested. The test checks that a call breaking the precondition is refused. There is no value to compare against, because the correct behaviour is to produce no value at all, so `checkExpect` cannot express it. For this we use `checkError`, which runs the call it is given and passes only if the call stops with an error:
-
-```typescript
-test("a negative number of days is refused",
-    checkError(() => lateFee(-5))
+test("a misread fraction of a day is an erroneous outcome",
+    checkExpect(() => scannedLateFee(5.5), {
+        ok: false,
+        error: "daysLate must be a whole number"
+    })
 );
 
-test("a fraction of a day is refused",
-    checkError(() => lateFee(5.5))
+test("a misread negative number of days is an erroneous outcome",
+    checkExpect(() => scannedLateFee(-5), {
+        ok: false,
+        error: "daysLate must not be negative"
+    })
+);
+
+test("a valid scan is charged as before",
+    checkExpect(() => scannedLateFee(5), { ok: true, value: 1.5 })
 );
 ```
 
-Run against the earlier version of `lateFee` without assertions, both tests fail, because `lateFee(-5)` returns `0` and `lateFee(5.5)` returns `1.75`.
-
-Like `checkExpect`, `checkError` takes the call wrapped in `() =>`. Without the wrapper, `lateFee(-5)` would run, and stop the program, before `checkError` was ever called. `checkError` checks only that an error occurred, not which one, so the test's description should say what is being refused.
-
-<details class="tooltip ts-tips">
-<summary><code>checkError</code></summary>
-
-`checkError` is provided by the course toolkit alongside `test` and `checkExpect`:
-
-```typescript
-import {
-    test,
-    checkExpect,
-    checkError
-} from "@ubccpsc/210-toolkit/testing";
-```
-
-You may also see `checkError` given a second argument naming the expected message, as in `checkError(() => lateFee(-5), "daysLate must not be negative")`. The current toolkit records that message for readers but does not check it.
-
-`checkExpect` treats an `ok: false` result the same way: it checks that the result is an error, but does not compare the message.
-
-</details>
-
-So a restriction on an input can be handled in two ways, and choosing between them is a design decision. A precondition, enforced with `assert`, keeps the function simple. It is appropriate when every caller is code you control and can trust to respect the restriction, so that a violation means a bug and stopping is the right response. An erroneous outcome costs a check and a `Result`, and is appropriate when callers cannot be trusted to respect the restriction. This is especially important when a value arrives from somewhere you cannot trust: a user, a file, a network, or another system. In that case the function checks the input and returns `ok: false`, so the caller receives a result it can act on. Whichever you choose, write the restriction down in the precondition or the postcondition, where callers and test authors will look for it.
+Choosing between a precondition and an erroneous outcome is a design decision. A precondition keeps the function simple and leaves the responsibility with the caller. An erroneous outcome costs a check and a `Result`, and the function takes the responsibility itself. Whichever you choose, write the restriction down in the precondition or the postcondition, where callers and test authors will look for it.
 
 <details class="tooltip deep-dive">
 <summary>Failing with User-Specified Inputs: Give More Detail</summary>
@@ -592,13 +571,11 @@ So a restriction on an input can be handled in two ways, and choosing between th
 Functions that take _user-specified input_ should almost always report bad input as an erroneous outcome rather than rely on a precondition, because users will do things you did not expect. The error should also say enough to fix the problem. For example, when you pass a TypeScript program with invalid syntax to `tsc`, it tells you where the error is, rather than reporting only `SyntaxError`.
 </details>
 
-#### Triangulating Quality: Type Checking, Testing, and Assertions
+#### Type Checking and Testing
 
 The type checker and the test suite operate at different times. The type checker works statically on the source code, ruling out whole categories of invalid calls before the program runs. Tests work dynamically, checking specific behaviours by executing the function. They are complementary approaches: a program that passes every type check can still return the wrong value for a given input. And a program that passes all its tests may still fail on an input the test suite did not evaluate. Together they give confidence. Types narrow the space of programs that can even be written, and tests validate that the program you wrote does what you intended.
 
-`assert` calls add a third check. Like tests, they run dynamically, but on every call instead of only on the inputs a test chose, so a broken precondition is reported wherever it happens, including in calls no test anticipated.
-
-The preconditions and postconditions in a function's doc comment connect all three. They record the part of the specification the compiler cannot see, they are what the tests should check, and the preconditions are what `assert` calls can enforce. An invariant that is written down can be turned into a test suite, but one that lives only in someone's head cannot be checked by anything.
+The preconditions and postconditions in a function's doc comment connect the two. They record the part of the specification the compiler cannot see, and they are what the tests should check. An invariant that is written down can be turned into a test suite, but one that lives only in someone's head cannot be checked by anything.
 
 <details class="tooltip exercise">
   <summary>Exercise: Parking Fees</summary>
@@ -613,8 +590,7 @@ Parking is free for the first hour. After that, each additional hour costs $4, a
 2. Derive the tests first. Use equivalence class partitioning to find the input classes the policy treats alike, and pick one representative of each. Then use boundary value analysis to add the edges: where the free hour ends, and where the cap is reached.
 3. Stub `parkingFee` so it returns a clearly wrong value, run your tests, and confirm they all fail.
 4. Implement `parkingFee`, run the tests again, and confirm they pass.
-5. Enforce the precondition. Add `assert` calls to `parkingFee` that check its precondition, and write `checkError` tests confirming that <span class="hint">`parkingFee(-1)` and `parkingFee(1.5)`</span> are refused. Run the new tests against your version without assertions first, and confirm that they fail.
-6. Handle bad input as an erroneous outcome instead. Suppose the hours come from a ticket machine that sometimes misreads a ticket, so `parkingFee` cannot trust its input. Change the return type to <span class="hint">`Result<number, string>`</span>, replace the assertions with checks that return `ok: false`, document the error in the contract, and write a `checkExpect` test that confirms `parkingFee(-1)` returns `ok: false`.
+5. Handle bad input as an erroneous outcome. Suppose the hours come from a ticket machine that sometimes misreads a ticket, so `parkingFee` cannot trust its input. Change the return type to <span class="hint">`Result<number, string>`</span>, add checks that return `ok: false`, document the error in the contract, and write a `checkExpect` test that confirms `parkingFee(-1)` returns `ok: false`.
 
 <details class="tooltip deep-dive">
 <summary>Solution</summary>
@@ -623,10 +599,9 @@ Parking is free for the first hour. After that, each additional hour costs $4, a
 
 
 ```typescript
-import assert from "node:assert/strict";
-import { test, checkExpect, checkError } from "@ubccpsc/210-toolkit/testing";
+import { test, checkExpect } from "@ubccpsc/210-toolkit/testing";
 
-// Exercise: Parking Fees, steps 1 to 5
+// Exercise: Parking Fees, steps 1 to 4
 /**
  * Computes the parking fee for a stay of the given number of whole hours.
  *
@@ -638,8 +613,6 @@ import { test, checkExpect, checkError } from "@ubccpsc/210-toolkit/testing";
  * @returns {number} the fee in dollars, from 0 to 24.
  */
 function parkingFee(hours: number): number {
-    assert(hours % 1 === 0, "hours must be a whole number");
-    assert(hours >= 0, "hours must not be negative");
     if (hours <= 1) {
         return 0;
     }
@@ -659,11 +632,8 @@ test("the whole first hour is free", checkExpect(() => parkingFee(1), 0));
 test("the second hour is the first charged", checkExpect(() => parkingFee(2), 4));
 test("the last hour under the cap", checkExpect(() => parkingFee(6), 20));
 test("the first hour at the cap", checkExpect(() => parkingFee(7), 24));
-// step 5: the precondition is enforced
-test("a negative number of hours is refused", checkError(() => parkingFee(-1)));
-test("a fraction of an hour is refused", checkError(() => parkingFee(1.5)));
 
-// Exercise: Parking Fees, step 6
+// Exercise: Parking Fees, step 5
 /**
  * Computes the parking fee for a stay of the given number of whole hours,
  * as read from a ticket that may have been misread.
@@ -702,7 +672,7 @@ test("a valid ticket is charged as before",
 ```
 </CollapsibleCode>
 
-Step 2: the policy treats three classes alike: the free first hour (`0` and `1`), accruing hours (`2` to `6`) and the cap (`7` and above). The boundaries are `1`/`2`, where the free hour ends, and `6`/`7`, where the cap is reached. Step 3: with `return -1;` as the body, all seven `checkExpect` tests fail. Step 5: against the version without the `assert` calls, both `checkError` tests fail, because `parkingFee(-1)` returns `0` and `parkingFee(1.5)` returns `2`. Step 6 is shown as a second function so both versions can sit in one file; the student replaces `parkingFee`.
+Step 2: the policy treats three classes alike: the free first hour (`0` and `1`), accruing hours (`2` to `6`) and the cap (`7` and above). The boundaries are `1`/`2`, where the free hour ends, and `6`/`7`, where the cap is reached. Step 3: with `return -1;` as the body, all seven `checkExpect` tests fail. Step 5 is shown as a second function so both versions can sit in one file; the student replaces `parkingFee`.
 
 </details>
 </details>

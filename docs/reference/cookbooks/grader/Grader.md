@@ -9,7 +9,7 @@ In an exam setting, we can only grade the state of your code either when a) you 
 
 ![The Save & Grade button](https://raw.githubusercontent.com/ubccpsc/210/main/docs/reference/cookbooks/grader/img/saveAndGrade.jpg)
 
-The grader is a pipeline of six checks that run in order. Each check gets a card on the report, every card has a status, and the blue headline at the top summarises the quality of your submission. The report is designed to be read from the top down: fixing errors higher in the report will improve the odds of the steps lower in the report doing better.
+The grader is a pipeline of six checks that run in order. Each check gets a card on the report, every card has a status, and the blue headline at the top summarizes the quality of your submission. The report is designed to be read from the top down: fixing errors higher in the report will improve the odds of the steps lower in the report doing better.
 
 **IMPORTANT:** While the main goal of the report is to provide formative feedback for you to learn how your solution can be improved, the best means of success is always focusing on the specification, and your own test suite, rather than treating the grader as a task list.
 
